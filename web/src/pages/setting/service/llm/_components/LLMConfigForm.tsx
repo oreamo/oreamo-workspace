@@ -320,9 +320,14 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
           <Button type="button" status="cancel" onClick={handleCancelClick}>
             {translate(TRANSLATION_KEY.common.label.CANCEL)}
           </Button>
-          <Button type="button" status="submit" onClick={handleSubmit}>
+          <ActionButton
+            actionCodes={[ACTION.ACT_LLM_CONFIG_CREATE]}
+            type="button"
+            status="submit"
+            onClick={handleSubmit}
+          >
             {translate(TRANSLATION_KEY.common.label.SAVE)}
-          </Button>
+          </ActionButton>
         </Flex>
       ) : isArchived ? (
         <Flex justify="end" gap={2}>
