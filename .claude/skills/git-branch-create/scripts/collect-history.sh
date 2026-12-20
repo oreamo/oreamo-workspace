@@ -52,3 +52,7 @@ echo
 
 echo "### Uncommitted Diff"
 git diff HEAD
+
+git ls-files --others --exclude-standard | while IFS= read -r file; do
+  git diff --no-index /dev/null "$file" || true
+done
