@@ -7,7 +7,7 @@ on:
     branches: [develop]
 
 jobs:
-  changes:
+  determine-changes:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,9 +33,9 @@ jobs:
               - "agent/**"
               - ".github/workflows/check.yml"
 
-  api:
-    needs: changes
-    if: needs.changes.outputs.api == 'true'
+  verify-api:
+    needs: determine-changes
+    if: needs.determine-changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -53,9 +53,9 @@ jobs:
       - name: Format
         run: make format api
 
-  web:
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
+  verify-web:
+    needs: determine-changes
+    if: needs.determine-changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -82,9 +82,9 @@ jobs:
       - name: Type check
         run: pnpm --dir web exec tsc -b
 
-  agent:
-    needs: changes
-    if: needs.changes.outputs.agent == 'true'
+  verify-agent:
+    needs: determine-changes
+    if: needs.determine-changes.outputs.agent == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -105,8 +105,8 @@ jobs:
       - name: Type check
         run: make build agent
 
-  check:
-    needs: [api, web, agent]
+  finalize:
+    needs: [verify-api, verify-web, verify-agent]
     if: always()
     runs-on: ubuntu-latest
     steps:
