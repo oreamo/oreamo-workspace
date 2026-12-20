@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { styled } from "@mui/material";
 
-import { Button } from "@/components/common/button/Button";
+import { ActionButton } from "@/components/common/button/ActionButton";
 import { Accordion } from "@/components/common/display/Accordion";
 import { Callout } from "@/components/common/display/Callout";
 import { Card } from "@/components/common/display/Card";
@@ -10,7 +10,6 @@ import { Text } from "@/components/common/display/Text";
 import { Flex } from "@/components/common/layout/Flex";
 import { ACTION } from "@/constants/action-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { DataStatus } from "@/models/common-model";
@@ -22,7 +21,6 @@ import { useLLMConfigs } from "@/resources/llm/useLLMConfigs";
 export function LLMPage() {
   const [isAdding, setIsAdding] = useState(false);
 
-  const { hasAction } = useAuthorization();
   const { translate } = useTranslate();
   const { getCodeOptions } = useCodeOptions(["LLM_TYPE"]);
 
@@ -38,7 +36,6 @@ export function LLMPage() {
 
   if (isPending) return null;
 
-  const hasCreateAction = hasAction(ACTION.ACT_LLM_CONFIG_CREATE);
   const enabledLLMConfigs = llmConfigs?.filter((llmConfig) => {
     return llmConfig.dataStatus === DataStatus.ENABLED;
   });
@@ -107,15 +104,15 @@ export function LLMPage() {
       )}
       {!isAdding && (
         <StyledLLMPageContainer direction="column">
-          <Button
+          <ActionButton
+            actionCodes={[ACTION.ACT_LLM_CONFIG_CREATE]}
             status="navigate"
             fullWidth
             startIconName="Add"
-            disabled={!hasCreateAction}
             onClick={handleAddClick}
           >
             {translate(TRANSLATION_KEY.llm.label.LLM_ADD)}
-          </Button>
+          </ActionButton>
         </StyledLLMPageContainer>
       )}
       {!!archivedLLMConfigs?.length && (

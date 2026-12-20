@@ -1,5 +1,6 @@
 import { useFormState } from "react-hook-form";
 
+import { ActionButton } from "@/components/common/button/ActionButton";
 import { Button } from "@/components/common/button/Button";
 import { IconButton } from "@/components/common/button/IconButton";
 import { Text } from "@/components/common/display/Text";
@@ -41,10 +42,6 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
   const { translate } = useTranslate();
 
   const hasUpdateAction = hasAction(ACTION.ACT_LLM_CONFIG_UPDATE);
-  const hasArchiveAction = hasAction(ACTION.ACT_LLM_CONFIG_ARCHIVE);
-  const hasRestoreAction = hasAction(ACTION.ACT_LLM_CONFIG_RESTORE);
-  const hasDeleteAction = hasAction(ACTION.ACT_LLM_CONFIG_DELETE);
-  const hasSetDefaultAction = hasAction(ACTION.ACT_LLM_CONFIG_SET_DEFAULT);
   const hasConnectionTestAction = hasAction(
     ACTION.ACT_LLM_CONFIG_CONNECTION_TEST,
   );
@@ -329,40 +326,44 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
         </Flex>
       ) : isArchived ? (
         <Flex justify="end" gap={2}>
-          {hasDeleteAction && (
-            <Button type="button" status="caution" onClick={handleDeleteClick}>
-              {translate(TRANSLATION_KEY.common.label.DELETE)}
-            </Button>
-          )}
-          <Button
+          <ActionButton
+            actionCodes={[ACTION.ACT_LLM_CONFIG_DELETE]}
+            type="button"
+            status="caution"
+            onClick={handleDeleteClick}
+          >
+            {translate(TRANSLATION_KEY.common.label.DELETE)}
+          </ActionButton>
+          <ActionButton
+            actionCodes={[ACTION.ACT_LLM_CONFIG_RESTORE]}
             type="button"
             status="submit"
-            disabled={!hasRestoreAction}
             onClick={handleRestoreClick}
           >
             {translate(TRANSLATION_KEY.llm.label.LLM_RESTORE)}
-          </Button>
+          </ActionButton>
         </Flex>
       ) : (
         <Flex justify="between" gap={2}>
           <Flex align="center" gap={2}>
-            <Button
+            <ActionButton
+              actionCodes={[ACTION.ACT_LLM_CONFIG_CONNECTION_TEST]}
               type="button"
-              disabled={!hasConnectionTestAction || isDirty}
+              disabled={isDirty}
               loading={isTesting}
               disabledTooltip={testDisabledTooltip}
               onClick={handleTestClick}
             >
               {translate(TRANSLATION_KEY.llm.label.LLM_TEST)}
-            </Button>
+            </ActionButton>
             {showDefaultButton && (
-              <Button
+              <ActionButton
+                actionCodes={[ACTION.ACT_LLM_CONFIG_SET_DEFAULT]}
                 type="button"
-                disabled={!hasSetDefaultAction}
                 onClick={handleDefaultClick}
               >
                 {translate(TRANSLATION_KEY.llm.label.SET_DEFAULT)}
-              </Button>
+              </ActionButton>
             )}
             {isDirty && (
               <IconButton
@@ -373,32 +374,32 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
             )}
           </Flex>
           <Flex gap={2}>
-            <Button
+            <ActionButton
+              actionCodes={[ACTION.ACT_LLM_CONFIG_ARCHIVE]}
               type="button"
               status="caution"
-              disabled={!hasArchiveAction || isDefault}
+              disabled={isDefault}
               onClick={handleArchiveClick}
             >
               {translate(TRANSLATION_KEY.llm.label.LLM_ARCHIVE)}
-            </Button>
-            {hasDeleteAction && (
-              <Button
-                type="button"
-                status="caution"
-                disabled={isDefault}
-                onClick={handleDeleteClick}
-              >
-                {translate(TRANSLATION_KEY.common.label.DELETE)}
-              </Button>
-            )}
-            <Button
+            </ActionButton>
+            <ActionButton
+              actionCodes={[ACTION.ACT_LLM_CONFIG_DELETE]}
+              type="button"
+              status="caution"
+              disabled={isDefault}
+              onClick={handleDeleteClick}
+            >
+              {translate(TRANSLATION_KEY.common.label.DELETE)}
+            </ActionButton>
+            <ActionButton
+              actionCodes={[ACTION.ACT_LLM_CONFIG_UPDATE]}
               type="button"
               status="submit"
-              disabled={!hasUpdateAction}
               onClick={handleSubmit}
             >
               {translate(TRANSLATION_KEY.common.label.SAVE)}
-            </Button>
+            </ActionButton>
           </Flex>
         </Flex>
       )}
