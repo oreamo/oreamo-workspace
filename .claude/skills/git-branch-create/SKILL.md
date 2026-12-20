@@ -17,7 +17,7 @@ Creates a new branch from the latest `develop`, or renames the current branch by
   - `{short-description}`: the work in short English kebab-case.
 - Work
   - `Create`: If there are `Changes`, analyze them for the work. If `Changes` is `None`, ask the work with the `AskUserQuestion` tool.
-  - `Rename`: Analyze the `Commits` for the work. If `Commits` is `None` or there is an `Existing Pull Request`, stop.
+  - `Rename`: Analyze the `Commits` and the `Uncommitted Changes` for the work. If both are `None` or there is an `Existing Pull Request`, stop.
 - Script Only: Never switch, pull, create or rename branches directly. Use only the scripts below.
 - Stop On Failure: If a script fails, show its output and stop.
 
