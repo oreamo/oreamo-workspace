@@ -9,7 +9,7 @@ import { useScrollFadeEffect } from "@/components/common/input/_hooks/useScrollF
 import { Dropdown } from "@/components/common/overlay/Dropdown";
 import { useMedia } from "@/hooks/useMedia";
 
-type SelectBoxValue = string | number | boolean;
+export type SelectBoxValue = string | number | boolean;
 
 export interface SelectInputOption {
   value: SelectBoxValue;
