@@ -13,8 +13,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -37,8 +37,7 @@ export function GroupCodeGrid({
   const [openGroupCodeDialog, setOpenGroupCodeDialog] = useState(false);
   const [editGroupCodeTarget, setEditGroupCodeTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions, getActiveName } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -64,14 +63,14 @@ export function GroupCodeGrid({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
           sortOrder: row.sortOrder,
         })),
         groupCodeUpdates: editedRows.map((row) => ({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         groupCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -153,8 +152,8 @@ export function GroupCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -162,11 +161,11 @@ export function GroupCodeGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return getActiveName(params.value);
             },
           },
           {

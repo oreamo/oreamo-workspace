@@ -95,7 +95,7 @@ public class GroupCodeService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        if (groupCodeUpdate.hasDataStatusChanged(groupCode)) {
+        if (groupCodeUpdate.hasIsActiveChanged(groupCode)) {
             groupCodeRepository.updateCommonCodesByGroupCodeUpdate(groupCodeUpdate);
         }
 

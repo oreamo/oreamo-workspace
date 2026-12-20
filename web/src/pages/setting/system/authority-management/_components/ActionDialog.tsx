@@ -4,6 +4,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { Action } from "@/models/authority-model";
@@ -26,10 +27,8 @@ export function ActionDialog({
   readonly = false,
   onClose,
 }: ActionDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
-    "ACTION_TYPE",
-  ]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["ACTION_TYPE"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { data: action, isEnabled: isEditMode } = useAction({
@@ -52,7 +51,7 @@ export function ActionDialog({
           actionName: data.actionName,
           actionDescription: data.actionDescription,
           sortOrder: data.sortOrder,
-          dataStatus: data.dataStatus,
+          isActive: data.isActive,
         },
         options,
       );
@@ -66,7 +65,7 @@ export function ActionDialog({
         actionType: data.actionType,
         actionDescription: data.actionDescription,
         sortOrder: data.sortOrder,
-        dataStatus: data.dataStatus,
+        isActive: data.isActive,
       },
       options,
     );
@@ -149,15 +148,15 @@ export function ActionDialog({
         />
       </DetailForm.Item>
       <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
         required
       >
-        <SelectInputField<Action, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        <SelectInputField<Action, "isActive">
+          name="isActive"
+          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
           required
           readonly={readonly}
-          options={getOptions("DATA_STATUS")}
+          options={activeOptions}
         />
       </DetailForm.Item>
     </DetailFormModal>

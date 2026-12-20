@@ -2,7 +2,7 @@ import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { User } from "@/models/user-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
@@ -25,7 +25,7 @@ export function UserDialog({
   readonly = false,
   onClose,
 }: UserDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { data: user, isEnabled: isEditMode } = useUser({
@@ -51,7 +51,7 @@ export function UserDialog({
           name: data.name,
           email: data.email,
           roleCode: data.roleCode,
-          dataStatus: data.dataStatus,
+          isActive: data.isActive,
         },
         options,
       );
@@ -64,7 +64,7 @@ export function UserDialog({
         name: data.name,
         email: data.email,
         roleCode: data.roleCode,
-        dataStatus: data.dataStatus,
+        isActive: data.isActive,
       },
       options,
     );
@@ -149,15 +149,15 @@ export function UserDialog({
         />
       </DetailForm.Item>
       <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
         required
       >
-        <SelectInputField<User, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        <SelectInputField<User, "isActive">
+          name="isActive"
+          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
           required
           readonly={readonly}
-          options={getOptions("DATA_STATUS")}
+          options={activeOptions}
         />
       </DetailForm.Item>
     </DetailFormModal>

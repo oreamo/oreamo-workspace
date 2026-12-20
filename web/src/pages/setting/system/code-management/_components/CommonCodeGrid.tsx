@@ -12,8 +12,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { CommonCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -36,8 +36,7 @@ export function CommonCodeGrid({
   const [openCommonCodeDialog, setOpenCommonCodeDialog] = useState(false);
   const [editCommonCodeTarget, setEditCommonCodeTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions, getActiveName } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -64,7 +63,7 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
           sortOrder: row.sortOrder,
         })),
         commonCodeUpdates: editedRows.map((row) => ({
@@ -72,7 +71,7 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         commonCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -154,8 +153,8 @@ export function CommonCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -163,11 +162,11 @@ export function CommonCodeGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return getActiveName(params.value);
             },
           },
           {

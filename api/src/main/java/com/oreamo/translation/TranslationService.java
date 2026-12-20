@@ -33,7 +33,7 @@ public class TranslationService {
 
     @Transactional(readOnly = true)
     public List<TranslationInfo> getTranslationInfos() {
-        TranslationSearch translationSearch = TranslationSearch.ofEnabled();
+        TranslationSearch translationSearch = TranslationSearch.ofActive();
         List<Translation> translations = translationRepository.selectTranslations(translationSearch);
         return translations.stream().map(Translation::toTranslationInfo).toList();
     }

@@ -10,7 +10,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_ACTIVE
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -24,8 +24,8 @@
                   AND RA.ROLE_CODE = #{roleCode}
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND A.IS_ACTIVE   = #{isActive}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -40,9 +40,9 @@
          INNER JOIN TB_ACTION A
                  ON RA.ACTION_CODE = A.ACTION_CODE
          WHERE RA.ROLE_CODE = #{roleCode}
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND R.IS_ACTIVE   = #{isActive}
+           AND A.IS_ACTIVE   = #{isActive}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -55,7 +55,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_ACTIVE
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -74,7 +74,7 @@
           , ACTION_NAME
           , ACTION_TYPE
           , ACTION_DESC
-          , DATA_STATUS
+          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -83,7 +83,7 @@
           , #{actionName}
           , #{actionType}
           , #{actionDescription}
-          , #{dataStatus}
+          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -95,7 +95,7 @@
         UPDATE TB_ACTION
            SET ACTION_NAME = #{actionName}
              , ACTION_DESC = #{actionDescription}
-             , DATA_STATUS = #{dataStatus}
+             , IS_ACTIVE   = #{isActive}
              , SORT_ORDER  = #{sortOrder}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()

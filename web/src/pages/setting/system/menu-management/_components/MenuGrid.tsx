@@ -13,6 +13,7 @@ import { ACTION_TYPE } from "@/constants/code-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -37,8 +38,8 @@ export function MenuGrid({
   const [openMenuDialog, setOpenMenuDialog] = useState(false);
   const [editMenuTarget, setEditMenuTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "MENU_TYPE"]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
+  const { activeOptions, getActiveName } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { data: actionInfos = [] } = useActionInfos();
@@ -74,14 +75,14 @@ export function MenuGrid({
           sortOrder: row.sortOrder,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         menuUpdates: editedRows.map((row) => ({
           menuId: row.menuId,
           menuName: row.menuName,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         menuDeletes: deletedRows.map((row) => ({
           menuId: row.menuId,
@@ -209,8 +210,8 @@ export function MenuGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -218,11 +219,11 @@ export function MenuGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return getActiveName(params.value);
             },
           },
           {

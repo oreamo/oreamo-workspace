@@ -9,7 +9,7 @@ import { useScrollFadeEffect } from "@/components/common/input/_hooks/useScrollF
 import { Dropdown } from "@/components/common/overlay/Dropdown";
 import { useMedia } from "@/hooks/useMedia";
 
-type SelectBoxValue = string | number;
+type SelectBoxValue = string | number | boolean;
 
 export interface SelectInputOption {
   value: SelectBoxValue;
@@ -108,7 +108,11 @@ export function SelectInput({
         getOptionLabel={(option) => String(option.label)}
         isOptionEqualToValue={(option, val) => option.value === val.value}
         renderOption={(props, option) => (
-          <MenuItem {...props} key={option.value} disabled={option.disabled}>
+          <MenuItem
+            {...props}
+            key={String(option.value)}
+            disabled={option.disabled}
+          >
             {option.label}
           </MenuItem>
         )}

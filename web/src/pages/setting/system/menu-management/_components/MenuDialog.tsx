@@ -6,6 +6,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { ACTION_TYPE } from "@/constants/code-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { Menu } from "@/models/menu-model";
@@ -30,10 +31,8 @@ export function MenuDialog({
   readonly = false,
   onClose,
 }: MenuDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
-    "MENU_TYPE",
-  ]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
   const { isIconName } = useIcon();
 
@@ -62,7 +61,7 @@ export function MenuDialog({
           menuName: data.menuName,
           iconName: data.iconName,
           actionCode: data.actionCode,
-          dataStatus: data.dataStatus,
+          isActive: data.isActive,
         },
         options,
       );
@@ -194,15 +193,15 @@ export function MenuDialog({
         />
       </DetailForm.Item>
       <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
         required
       >
-        <SelectInputField<Menu, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        <SelectInputField<Menu, "isActive">
+          name="isActive"
+          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
           required
           readonly={readonly}
-          options={getOptions("DATA_STATUS")}
+          options={activeOptions}
         />
       </DetailForm.Item>
     </DetailFormModal>

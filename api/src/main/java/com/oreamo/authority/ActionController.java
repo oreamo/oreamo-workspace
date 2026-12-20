@@ -44,7 +44,7 @@ public class ActionController {
     @Operation(summary = "Get Action Infos")
     @GetMapping("/infos")
     public RestResponse<List<ActionInfo>> getActionInfos() {
-        Page<Action> actions = actionService.getActions(ActionsSearch.ofEnabled());
+        Page<Action> actions = actionService.getActions(ActionsSearch.ofActive());
         List<ActionInfo> actionInfos =
                 actions.stream().map(Action::toActionInfo).toList();
         return RestResponse.ofSuccess(actionInfos);

@@ -26,9 +26,9 @@ public class RoleSave extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE_NAME)
     private String roleName;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Is Active", example = "true")
+    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
+    private Boolean isActive;
 
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)

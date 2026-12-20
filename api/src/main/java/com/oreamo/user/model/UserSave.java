@@ -2,6 +2,7 @@ package com.oreamo.user.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -44,9 +45,9 @@ public class UserSave extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Is Active", example = "true")
+    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
+    private Boolean isActive;
 
     public void encodePassword(PasswordEncoder passwordEncoder, String initialPassword) {
         String rawPassword = StringUtils.hasText(password) ? password : initialPassword;

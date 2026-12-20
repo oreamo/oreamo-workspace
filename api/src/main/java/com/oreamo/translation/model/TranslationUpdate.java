@@ -1,6 +1,7 @@
 package com.oreamo.translation.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
@@ -36,7 +37,7 @@ public class TranslationUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
 
-    @Schema(description = "Data Status")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Is Active")
+    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
+    private Boolean isActive;
 }

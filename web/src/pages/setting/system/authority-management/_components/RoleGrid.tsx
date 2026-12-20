@@ -13,8 +13,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { Role } from "@/models/authority-model";
 import { PageInfo } from "@/models/common-model";
@@ -37,8 +37,7 @@ export function RoleGrid({
   const [openRoleDialog, setOpenRoleDialog] = useState(false);
   const [editRoleTarget, setEditRoleTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions, getActiveName } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -64,13 +63,13 @@ export function RoleGrid({
           roleCode: row.roleCode,
           roleName: row.roleName,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         roleUpdates: editedRows.map((row) => ({
           roleCode: row.roleCode,
           roleName: row.roleName,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         roleDeletes: deletedRows.map((row) => ({
           roleCode: row.roleCode,
@@ -144,8 +143,8 @@ export function RoleGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -153,11 +152,11 @@ export function RoleGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return getActiveName(params.value);
             },
           },
           {

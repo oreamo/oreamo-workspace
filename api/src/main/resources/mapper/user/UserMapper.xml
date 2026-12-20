@@ -9,7 +9,7 @@
              , U.NAME
              , U.EMAIL
              , U.ROLE_CODE
-             , U.DATA_STATUS
+             , U.IS_ACTIVE
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
@@ -22,8 +22,8 @@
         <if test="roleCode != null and roleCode != ''">
            AND U.ROLE_CODE = #{roleCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND U.DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND U.IS_ACTIVE   = #{isActive}
         </if>
          ORDER BY U.USERNAME
     </select>
@@ -38,7 +38,7 @@
              , U.PASSWORD_CHANGED_AT
              , U.ROLE_CODE
              , U.PROFILE_IMAGE_FILE_GROUP_ID
-             , U.DATA_STATUS
+             , U.IS_ACTIVE
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
@@ -57,7 +57,7 @@
           , EMAIL
           , PASSWORD
           , ROLE_CODE
-          , DATA_STATUS
+          , IS_ACTIVE
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -66,7 +66,7 @@
           , #{email}
           , #{password}
           , #{roleCode}
-          , #{dataStatus}
+          , #{isActive}
           , #{author}
           , #{author}
         )
@@ -83,8 +83,8 @@
         <if test="email != null and email != ''">
              , EMAIL       = #{email}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-             , DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+             , IS_ACTIVE   = #{isActive}
         </if>
         <if test="roleCode != null and roleCode != ''">
              , ROLE_CODE   = #{roleCode}

@@ -8,7 +8,7 @@
              , LC.LLM_PROVIDER
              , LC.LLM_MODEL
              , LC.IS_DEFAULT
-             , LC.DATA_STATUS
+             , LC.IS_ACTIVE
              , LC.CREATED_BY
              , LC.CREATED_AT
              , LC.UPDATED_BY
@@ -50,7 +50,7 @@
           , LLM_MODEL
           , LLM_API_KEY
           , IS_DEFAULT
-          , DATA_STATUS
+          , IS_ACTIVE
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -60,7 +60,7 @@
           , #{llmModel}
           , #{llmApiKey}
           , NOT EXISTS (SELECT 1 FROM TB_LLM_CONFIG WHERE LLM_TYPE = #{llmType} AND IS_DEFAULT = TRUE)
-          , 'ENABLED'
+          , TRUE
           , #{author}
           , #{author}
         )
@@ -80,8 +80,8 @@
             <if test="llmApiKey != null">
              , LLM_API_KEY  = #{llmApiKey}
             </if>
-            <if test="dataStatus != null">
-             , DATA_STATUS  = #{dataStatus}
+            <if test="isActive != null">
+             , IS_ACTIVE    = #{isActive}
             </if>
             <if test="isDefault != null">
              , IS_DEFAULT   = #{isDefault}

@@ -4,7 +4,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { CommonCode } from "@/models/code-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
@@ -28,7 +28,7 @@ export function CommonCodeDialog({
   readonly = false,
   onClose,
 }: CommonCodeDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { data: commonCode, isEnabled: isEditMode } = useCommonCode({
@@ -55,7 +55,7 @@ export function CommonCodeDialog({
           commonCode: data.commonCode,
           commonCodeName: data.commonCodeName,
           commonCodeDescription: data.commonCodeDescription,
-          dataStatus: data.dataStatus,
+          isActive: data.isActive,
         },
         options,
       );
@@ -147,15 +147,15 @@ export function CommonCodeDialog({
         </DetailForm.Item>
       )}
       <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
         required
       >
-        <SelectInputField<CommonCode, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        <SelectInputField<CommonCode, "isActive">
+          name="isActive"
+          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
           required
           readonly={readonly}
-          options={getOptions("DATA_STATUS")}
+          options={activeOptions}
         />
       </DetailForm.Item>
     </DetailFormModal>

@@ -38,7 +38,7 @@ public class UserUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotNull(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Is Active", example = "true")
+    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
+    private Boolean isActive;
 }

@@ -55,7 +55,7 @@ class CommonCodeService {
                     commonCodeSave.getCommonCode());
         }
 
-        if (commonCodeSave.isEnabled()) {
+        if (commonCodeSave.getIsActive()) {
             validateGroupCodeEnabled(commonCodeSave.getGroupCode());
         }
 
@@ -80,7 +80,7 @@ class CommonCodeService {
                 .orElseThrow(() -> new RestException(
                         TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.COMMON_CODE));
 
-        if (commonCodeUpdate.isEnabled()) {
+        if (commonCodeUpdate.getIsActive()) {
             validateGroupCodeEnabled(commonCodeUpdate.getGroupCode());
         }
 
@@ -131,7 +131,7 @@ class CommonCodeService {
                 .orElseThrow(() -> new RestException(
                         TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.GROUP_CODE));
 
-        if (foundGroupCode.isDisabled()) {
+        if (!foundGroupCode.getIsActive()) {
             throw new RestException(TranslationKey.Code.Message.COMMON_CODE_ENABLE_FAILURE_BY_DISABLED_GROUP_CODE);
         }
     }

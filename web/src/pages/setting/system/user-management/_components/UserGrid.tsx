@@ -12,8 +12,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { PageInfo } from "@/models/common-model";
 import { User } from "@/models/user-model";
@@ -41,7 +41,7 @@ export function UserGrid({
   const confirm = useSystemConfirm();
   const toast = useSystemToast();
 
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { hasAction, hasActions } = useAuthorization();
@@ -68,14 +68,14 @@ export function UserGrid({
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         userUpdates: editedRows.map((row) => ({
           username: row.username,
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         userDeletes: deletedRows.map((row) => ({
           username: row.username,
@@ -211,8 +211,8 @@ export function UserGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -220,7 +220,7 @@ export function UserGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
           },

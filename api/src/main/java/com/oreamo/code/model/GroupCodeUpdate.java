@@ -1,6 +1,7 @@
 package com.oreamo.code.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -29,11 +30,11 @@ public class GroupCodeUpdate extends OperationAuthor {
     @Schema(description = "Group Code Description")
     private String groupCodeDescription;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Is Active", example = "true")
+    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
+    private Boolean isActive;
 
-    public boolean hasDataStatusChanged(GroupCode groupCode) {
-        return !dataStatus.equals(groupCode.getDataStatus());
+    public boolean hasIsActiveChanged(GroupCode groupCode) {
+        return !isActive.equals(groupCode.getIsActive());
     }
 }

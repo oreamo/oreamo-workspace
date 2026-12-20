@@ -21,7 +21,7 @@ export function SelectOptionList({
     <MenuList>
       {options.map((option) => (
         <MenuItem
-          key={option.value}
+          key={String(option.value)}
           selected={selectedValues.includes(option.value)}
           disabled={option.disabled}
           onClick={() => handleSelect(option.value)}

@@ -12,6 +12,7 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -35,7 +36,8 @@ export function ActionGrid({
   const [editActionTarget, setEditActionTarget] = useState<string>();
 
   const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "ACTION_TYPE"]);
+    useCodeOptions(["ACTION_TYPE"]);
+  const { activeOptions, getActiveName } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -63,14 +65,14 @@ export function ActionGrid({
           actionType: row.actionType,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         actionUpdates: editedRows.map((row) => ({
           actionCode: row.actionCode,
           actionName: row.actionName,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
+          isActive: row.isActive,
         })),
         actionDeletes: deletedRows.map((row) => ({
           actionCode: row.actionCode,
@@ -162,8 +164,8 @@ export function ActionGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isActive",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
             width: GRID_WIDTH.md,
             editable: true,
             context: {
@@ -171,11 +173,11 @@ export function ActionGrid({
               required: true,
               cell: {
                 type: "select",
-                options: getOptions("DATA_STATUS"),
+                options: activeOptions,
               },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return getActiveName(params.value);
             },
           },
           {

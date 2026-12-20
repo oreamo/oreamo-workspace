@@ -44,7 +44,7 @@ public class RoleController {
     @Operation(summary = "Get Role Infos")
     @GetMapping("/infos")
     public RestResponse<List<RoleInfo>> getRoleInfos() {
-        Page<Role> roles = roleService.getRoles(RolesSearch.ofEnabled());
+        Page<Role> roles = roleService.getRoles(RolesSearch.ofActive());
         List<RoleInfo> roleInfos = roles.stream().map(Role::toRoleInfo).toList();
         return RestResponse.ofSuccess(roleInfos);
     }

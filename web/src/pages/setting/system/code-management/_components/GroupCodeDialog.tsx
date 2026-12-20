@@ -4,7 +4,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
+import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
@@ -26,7 +26,7 @@ export function GroupCodeDialog({
   readonly = false,
   onClose,
 }: GroupCodeDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
+  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
 
   const { data: groupCode, isEnabled: isEditMode } = useGroupCode({
@@ -114,15 +114,15 @@ export function GroupCodeDialog({
         />
       </DetailForm.Item>
       <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
         required
       >
-        <SelectInputField<GroupCode, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        <SelectInputField<GroupCode, "isActive">
+          name="isActive"
+          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
           required
           readonly={readonly}
-          options={getOptions("DATA_STATUS")}
+          options={activeOptions}
         />
       </DetailForm.Item>
     </DetailFormModal>

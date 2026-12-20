@@ -115,7 +115,7 @@ public class UserService {
         UserSearch userSearch = UserSearch.ofUsername(userPasswordChange.getUsername());
         User foundUser = getUser(userSearch);
 
-        if (foundUser.isDisabled()) {
+        if (!foundUser.getIsActive()) {
             throw new RestException(TranslationKey.User.Message.AUTHENTICATION_FAILURE);
         }
 

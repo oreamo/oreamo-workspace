@@ -36,7 +36,7 @@ public class GroupCode extends DataRecord {
         if (CollectionUtils.isEmpty(commonCodes)) {
             return false;
         }
-        return commonCodes.stream().anyMatch(DataRecord::isEnabled);
+        return commonCodes.stream().anyMatch(DataRecord::getIsActive);
     }
 
     public boolean hasCommonCodes() {

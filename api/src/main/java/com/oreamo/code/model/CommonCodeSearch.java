@@ -26,8 +26,8 @@ public class CommonCodeSearch {
     @Schema(description = "Common Code")
     private String commonCode;
 
-    @Schema(description = "Data Status")
-    private String dataStatus;
+    @Schema(description = "Is Active")
+    private Boolean isActive;
 
     public static CommonCodeSearch ofCode(String groupCode, String commonCode) {
         return CommonCodeSearch.builder()

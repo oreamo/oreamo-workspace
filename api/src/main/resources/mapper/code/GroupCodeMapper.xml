@@ -7,7 +7,7 @@
         <collection property="commonCodes" ofType="com.oreamo.code.model.CommonCode">
             <id property="commonCode" column="COMMON_CODE" />
             <result property="groupCode" column="COMMON_CODE_GROUP_CODE" />
-            <result property="dataStatus" column="COMMON_CODE_DATA_STATUS" />
+            <result property="isActive" column="COMMON_CODE_IS_ACTIVE" />
             <result property="sortOrder" column="COMMON_CODE_SORT_ORDER" />
             <result property="createdAt" column="COMMON_CODE_CREATED_AT" />
             <result property="createdBy" column="COMMON_CODE_CREATED_BY" />
@@ -22,7 +22,7 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.DATA_STATUS
+             , GC.IS_ACTIVE
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
@@ -49,8 +49,8 @@
                   AND CC.COMMON_CODE_NAME ILIKE CONCAT('%', #{commonCodeName}, '%')
            )
             </if>
-            <if test="dataStatus != null and dataStatus != ''">
-           AND GC.DATA_STATUS = #{dataStatus}
+            <if test="isActive != null">
+           AND GC.IS_ACTIVE   = #{isActive}
             </if>
          ORDER BY GC.SORT_ORDER
     </select>
@@ -61,7 +61,7 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.DATA_STATUS
+             , GC.IS_ACTIVE
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
@@ -71,7 +71,7 @@
              , CC.COMMON_CODE
              , CC.COMMON_CODE_NAME
              , CC.COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , CC.DATA_STATUS AS COMMON_CODE_DATA_STATUS
+             , CC.IS_ACTIVE AS COMMON_CODE_IS_ACTIVE
              , CC.SORT_ORDER AS COMMON_CODE_SORT_ORDER
              , CC.CREATED_AT AS COMMON_CODE_CREATED_AT
              , CC.CREATED_BY AS COMMON_CODE_CREATED_BY
@@ -84,8 +84,8 @@
             <if test="groupCode != null and groupCode != ''">
            AND GC.GROUP_CODE = #{groupCode}
             </if>
-            <if test="dataStatus != null and dataStatus != ''">
-           AND GC.DATA_STATUS = #{dataStatus}
+            <if test="isActive != null">
+           AND GC.IS_ACTIVE   = #{isActive}
             </if>
          ORDER BY GC.SORT_ORDER, CC.SORT_ORDER
     </select>
@@ -96,7 +96,7 @@
             GROUP_CODE
           , GROUP_CODE_NAME
           , GROUP_CODE_DESC
-          , DATA_STATUS
+          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -104,7 +104,7 @@
             #{groupCode}
           , #{groupCodeName}
           , #{groupCodeDescription}
-          , #{dataStatus}
+          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -116,7 +116,7 @@
         UPDATE TB_GROUP_CODE
            SET GROUP_CODE_NAME = #{groupCodeName}
              , GROUP_CODE_DESC = #{groupCodeDescription}
-             , DATA_STATUS     = #{dataStatus}
+             , IS_ACTIVE       = #{isActive}
              , UPDATED_BY      = #{author}
              , UPDATED_AT      = NOW()
          WHERE GROUP_CODE      = #{groupCode}
@@ -125,7 +125,7 @@
     <update id="updateCommonCodesByGroupCodeUpdate"
             parameterType="com.oreamo.code.model.GroupCodeUpdate">
         UPDATE TB_COMMON_CODE
-           SET DATA_STATUS = #{dataStatus}
+           SET IS_ACTIVE   = #{isActive}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE GROUP_CODE  = #{groupCode}

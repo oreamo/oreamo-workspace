@@ -10,7 +10,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_ACTIVE
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -29,8 +29,8 @@
         <if test="translationLocale != null and translationLocale != ''">
            AND TRANSLATION_LOCALE = #{translationLocale}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND IS_ACTIVE   = #{isActive}
         </if>
         <if test="translationKey != null and translationKey != ''">
            AND CONCAT(TRANSLATION_GROUP, '.', TRANSLATION_TYPE, '.', TRANSLATION_CODE) ILIKE CONCAT('%', #{translationKey}, '%')
@@ -46,7 +46,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_ACTIVE
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -66,7 +66,7 @@
           , TRANSLATION_CODE
           , TRANSLATION_LOCALE
           , TRANSLATION_CONTENT
-          , DATA_STATUS
+          , IS_ACTIVE
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -75,7 +75,7 @@
           , #{translationCode}
           , #{translationLocale}
           , #{translationContent}
-          , #{dataStatus}
+          , #{isActive}
           , #{author}
           , #{author}
         )
@@ -85,7 +85,7 @@
             parameterType="com.oreamo.translation.model.TranslationUpdate">
         UPDATE TB_TRANSLATION
            SET TRANSLATION_CONTENT = #{translationContent}
-             , DATA_STATUS         = #{dataStatus}
+             , IS_ACTIVE           = #{isActive}
              , UPDATED_BY          = #{author}
              , UPDATED_AT          = NOW()
          WHERE TRANSLATION_GROUP   = #{translationGroup}

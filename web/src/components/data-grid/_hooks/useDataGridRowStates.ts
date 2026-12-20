@@ -9,7 +9,6 @@ import type { AgGridReact } from "ag-grid-react";
 
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useTranslate } from "@/hooks/useTranslate";
-import { DataStatus } from "@/models/common-model";
 import { useSystemConfirm } from "@/stores/system-dialog-store";
 import { RowEditState } from "@/types/ag-grid";
 
@@ -125,7 +124,7 @@ export function useDataGridRowStates<R extends object>({
       });
       node.setData({
         ...node.data,
-        dataStatus: DataStatus.DISABLED,
+        isActive: false,
       } as R);
     });
 

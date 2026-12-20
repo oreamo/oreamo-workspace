@@ -50,7 +50,7 @@ public class MenuService {
     @Transactional(readOnly = true)
     public List<MenuTreeNode> getMenuTree(String roleCode) {
         List<String> grantedActionCodes =
-                actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(roleCode)).stream()
+                actionService.getRoleActions(ActionsSearch.ofActiveRoleCode(roleCode)).stream()
                         .map(RoleAction::getActionCode)
                         .toList();
         if (CollectionUtils.isEmpty(grantedActionCodes)) {
@@ -90,7 +90,7 @@ public class MenuService {
                     menuSave.getMenuId());
         }
 
-        if (menuSave.isEnabled() && menuSave.hasParentMenu()) {
+        if (menuSave.getIsActive() && menuSave.hasParentMenu()) {
             validateParentMenuEnabled(menuSave.getParentMenuId());
         }
 
@@ -112,7 +112,7 @@ public class MenuService {
         MenuSearch menuSearch = MenuSearch.ofMenuId(menuUpdate.getMenuId());
         Menu menu = getMenu(menuSearch);
 
-        if (menuUpdate.isEnabled() && menu.hasParentMenu()) {
+        if (menuUpdate.getIsActive() && menu.hasParentMenu()) {
             validateParentMenuEnabled(menu.getParentMenuId());
         }
 
@@ -123,7 +123,7 @@ public class MenuService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        if (menuUpdate.hasDataStatusChanged(menu)) {
+        if (menuUpdate.hasIsActiveChanged(menu)) {
             menuRepository.updateSubMenusByMenuUpdate(menuUpdate);
         }
     }
@@ -199,7 +199,7 @@ public class MenuService {
         MenuSearch parentMenuSearch = MenuSearch.ofMenuId(parentMenuId);
         Menu parentMenu = getMenu(parentMenuSearch);
 
-        if (parentMenu.isDisabled()) {
+        if (!parentMenu.getIsActive()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ENABLE_FAILURE_BY_DISABLED_PARENT_MENU);
         }
     }

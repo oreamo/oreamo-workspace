@@ -45,7 +45,7 @@ public class CommonCodeController {
     @Operation(summary = "Get Common Code Infos")
     @GetMapping("/infos")
     public RestResponse<List<CommonCodeInfo>> getCommonCodeInfos(@RequestParam List<String> groupCodes) {
-        CommonCodesSearch commonCodesSearch = CommonCodesSearch.ofEnabledGroupCodes(groupCodes);
+        CommonCodesSearch commonCodesSearch = CommonCodesSearch.ofActiveGroupCodes(groupCodes);
         Page<CommonCode> commonCodes = commonCodeService.getCommonCodes(commonCodesSearch);
         List<CommonCodeInfo> commonCodeInfos =
                 commonCodes.stream().map(CommonCode::toCommonCodeInfo).toList();

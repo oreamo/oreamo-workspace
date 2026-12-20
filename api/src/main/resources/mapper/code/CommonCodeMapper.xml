@@ -9,7 +9,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_ACTIVE
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -29,8 +29,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND IS_ACTIVE   = #{isActive}
         </if>
          ORDER BY SORT_ORDER
     </select>
@@ -42,7 +42,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_ACTIVE
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -56,8 +56,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND IS_ACTIVE   = #{isActive}
         </if>
     </select>
 
@@ -68,7 +68,7 @@
           , COMMON_CODE
           , COMMON_CODE_NAME
           , COMMON_CODE_DESC
-          , DATA_STATUS
+          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -77,7 +77,7 @@
           , #{commonCode}
           , #{commonCodeName}
           , #{commonCodeDescription}
-          , #{dataStatus}
+          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -89,7 +89,7 @@
         UPDATE TB_COMMON_CODE
            SET COMMON_CODE_NAME = #{commonCodeName}
              , COMMON_CODE_DESC = #{commonCodeDescription}
-             , DATA_STATUS      = #{dataStatus}
+             , IS_ACTIVE        = #{isActive}
              , UPDATED_BY       = #{author}
              , UPDATED_AT       = NOW()
          WHERE GROUP_CODE       = #{groupCode}

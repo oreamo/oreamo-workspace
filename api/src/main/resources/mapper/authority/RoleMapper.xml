@@ -8,7 +8,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_ACTIVE
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -28,8 +28,8 @@
                 </foreach>
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
+        <if test="isActive != null">
+           AND R.IS_ACTIVE   = #{isActive}
         </if>
          ORDER BY R.SORT_ORDER
     </select>
@@ -40,7 +40,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_ACTIVE
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -58,14 +58,14 @@
         INSERT INTO TB_ROLE (
             ROLE_CODE
           , ROLE_NAME
-          , DATA_STATUS
+          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
             #{roleCode}
           , #{roleName}
-          , #{dataStatus}
+          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -76,7 +76,7 @@
             parameterType="com.oreamo.authority.model.RoleUpdate">
         UPDATE TB_ROLE
            SET ROLE_NAME   = #{roleName}
-             , DATA_STATUS = #{dataStatus}
+             , IS_ACTIVE   = #{isActive}
              , SORT_ORDER  = #{sortOrder}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
