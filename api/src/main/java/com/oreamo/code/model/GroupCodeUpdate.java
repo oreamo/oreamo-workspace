@@ -11,14 +11,14 @@ import com.oreamo.common.model.OperationAuthor;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 public class GroupCodeUpdate extends OperationAuthor {
@@ -43,12 +43,11 @@ public class GroupCodeUpdate extends OperationAuthor {
     private boolean enabledOnly;
 
     public static GroupCodeUpdate ofIsEnabled(String groupCode, Boolean isEnabled, String author) {
-        GroupCodeUpdate groupCodeUpdate = GroupCodeUpdate.builder()
+        return GroupCodeUpdate.builder()
                 .groupCode(groupCode)
                 .isEnabled(isEnabled)
                 .enabledOnly(true)
+                .author(author)
                 .build();
-        groupCodeUpdate.setAuthor(author);
-        return groupCodeUpdate;
     }
 }

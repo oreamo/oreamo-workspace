@@ -11,14 +11,14 @@ import com.oreamo.common.model.OperationAuthor;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 public class LLMConfigUpdate extends OperationAuthor {
@@ -55,36 +55,34 @@ public class LLMConfigUpdate extends OperationAuthor {
     }
 
     public static LLMConfigUpdate ofDefault(String llmKey, boolean isDefault, String author) {
-        LLMConfigUpdate llmConfigUpdate =
-                LLMConfigUpdate.builder().llmKey(llmKey).isDefault(isDefault).build();
-        llmConfigUpdate.setAuthor(author);
-        return llmConfigUpdate;
+        return LLMConfigUpdate.builder()
+                .llmKey(llmKey)
+                .isDefault(isDefault)
+                .author(author)
+                .build();
     }
 
     public static LLMConfigUpdate ofArchive(LLMConfigArchive llmConfigArchive) {
-        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+        return LLMConfigUpdate.builder()
                 .llmKey(llmConfigArchive.getLlmKey())
                 .isArchived(true)
+                .author(llmConfigArchive.getAuthor())
                 .build();
-        llmConfigUpdate.setAuthor(llmConfigArchive.getAuthor());
-        return llmConfigUpdate;
     }
 
     public static LLMConfigUpdate ofDelete(LLMConfigDelete llmConfigDelete) {
-        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+        return LLMConfigUpdate.builder()
                 .llmKey(llmConfigDelete.getLlmKey())
                 .isEnabled(false)
+                .author(llmConfigDelete.getAuthor())
                 .build();
-        llmConfigUpdate.setAuthor(llmConfigDelete.getAuthor());
-        return llmConfigUpdate;
     }
 
     public static LLMConfigUpdate ofRestore(LLMConfigRestore llmConfigRestore) {
-        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+        return LLMConfigUpdate.builder()
                 .llmKey(llmConfigRestore.getLlmKey())
                 .isArchived(false)
+                .author(llmConfigRestore.getAuthor())
                 .build();
-        llmConfigUpdate.setAuthor(llmConfigRestore.getAuthor());
-        return llmConfigUpdate;
     }
 }

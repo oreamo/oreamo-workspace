@@ -11,14 +11,14 @@ import com.oreamo.common.model.OperationAuthor;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoleUpdate extends OperationAuthor {
@@ -44,12 +44,11 @@ public class RoleUpdate extends OperationAuthor {
     private boolean enabledOnly;
 
     public static RoleUpdate ofIsEnabled(String roleCode, Boolean isEnabled, String author) {
-        RoleUpdate roleUpdate = RoleUpdate.builder()
+        return RoleUpdate.builder()
                 .roleCode(roleCode)
                 .isEnabled(isEnabled)
                 .enabledOnly(true)
+                .author(author)
                 .build();
-        roleUpdate.setAuthor(author);
-        return roleUpdate;
     }
 }
