@@ -319,7 +319,7 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
       </DetailForm>
       {!isRegistered ? (
         <Flex justify="end" gap={2}>
-          <Button type="button" status="cancel" onClick={handleCancelClick}>
+          <Button type="button" status="default" onClick={handleCancelClick}>
             {translate(TRANSLATION_KEY.common.label.CANCEL)}
           </Button>
           <Button type="button" status="submit" onClick={handleSubmit}>

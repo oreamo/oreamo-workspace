@@ -108,7 +108,7 @@ export function DevOverlayPage() {
         size="medium"
         actions={[
           {
-            status: "cancel",
+            status: "default",
             label: "Cancel",
             onClick: handleModalClose,
           },

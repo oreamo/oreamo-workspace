@@ -27,7 +27,7 @@ export function SearchModal({
       actions={[
         {
           label: translate(TRANSLATION_KEY.common.label.CANCEL),
-          status: "cancel",
+          status: "default",
           onClick: onCancel,
         },
         {

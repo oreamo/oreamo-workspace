@@ -55,7 +55,7 @@ export function SystemModal() {
         if (type === "confirm") {
           return [
             {
-              status: "cancel",
+              status: "default",
               label: translate(TRANSLATION_KEY.common.label.CANCEL),
               onClick: handleCancel,
             },

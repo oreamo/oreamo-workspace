@@ -147,7 +147,7 @@ export function PasswordChangeForm({
           <DataForm.Column span>
             <Button
               type="button"
-              status="cancel"
+              status="default"
               size="large"
               fullWidth
               onClick={handleCancelClick}

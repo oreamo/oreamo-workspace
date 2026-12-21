@@ -20,7 +20,6 @@ type ButtonSize = NonNullable<ButtonProps["size"]>;
 const STATUSES = [
   "submit",
   "default",
-  "cancel",
   "navigate",
   "caution",
 ] as const satisfies ButtonStatus[];
