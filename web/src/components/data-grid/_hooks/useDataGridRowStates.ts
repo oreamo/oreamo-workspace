@@ -15,13 +15,13 @@ import { RowEditState } from "@/types/ag-grid";
 interface UseDataGridRowStatesOptions<R extends object> {
   gridRef: RefObject<AgGridReact<R> | null>;
   rowDefaultValue?: Partial<R>;
-  archiveWarning?: string;
+  deleteWarning?: string;
 }
 
 export function useDataGridRowStates<R extends object>({
   gridRef,
   rowDefaultValue,
-  archiveWarning,
+  deleteWarning,
 }: UseDataGridRowStatesOptions<R>) {
   const rowStatesRef = useRef<
     Map<string, { state: RowEditState; original?: R }>
@@ -111,14 +111,11 @@ export function useDataGridRowStates<R extends object>({
     }
   };
 
-  const stageArchiveRows = () => {
+  const stageDeleteRows = () => {
     const selectedNodes = (
       gridRef.current?.api.getSelectedNodes() ?? []
     ).filter((node) => {
-      return (
-        (node.data as { dataStatus?: string } | undefined)?.dataStatus !==
-        "ARCHIVED"
-      );
+      return (node.data as { isUsed?: boolean } | undefined)?.isUsed !== false;
     });
     const otherNodes = removeNewNodesFromGrid(selectedNodes);
 
@@ -128,7 +125,7 @@ export function useDataGridRowStates<R extends object>({
       const current = rowStatesRef.current.get(node.id);
 
       rowStatesRef.current.set(node.id, {
-        state: "archived",
+        state: "deleted",
         original:
           current?.original ?? (node.data ? { ...node.data } : undefined),
       });
@@ -138,17 +135,17 @@ export function useDataGridRowStates<R extends object>({
     gridRef.current?.api.deselectAll();
   };
 
-  const archiveRow = () => {
-    if (!archiveWarning) {
-      stageArchiveRows();
+  const deleteRow = () => {
+    if (!deleteWarning) {
+      stageDeleteRows();
       return;
     }
 
     if ((gridRef.current?.api.getSelectedNodes() ?? []).length === 0) return;
 
     confirm({
-      content: archiveWarning,
-      onConfirm: stageArchiveRows,
+      content: deleteWarning,
+      onConfirm: stageDeleteRows,
     });
   };
 
@@ -201,12 +198,12 @@ export function useDataGridRowStates<R extends object>({
       .map(([id]) => gridRef.current?.api.getRowNode(id)?.data)
       .filter((data): data is R => !!data);
 
-    const archivedRows = entries
-      .filter(([, rowState]) => rowState.state === "archived")
+    const deletedRows = entries
+      .filter(([, rowState]) => rowState.state === "deleted")
       .map(([id]) => gridRef.current?.api.getRowNode(id)?.data)
       .filter((data): data is R => !!data);
 
-    return { newRows, editedRows, archivedRows };
+    return { newRows, editedRows, deletedRows };
   };
 
   const resetChanges = () => {
@@ -241,7 +238,7 @@ export function useDataGridRowStates<R extends object>({
   return {
     rowStatesRef,
     addRow,
-    archiveRow,
+    deleteRow,
     restoreRow,
     hasPendingChanges,
     discardChanges,

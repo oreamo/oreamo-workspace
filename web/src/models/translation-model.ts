@@ -22,7 +22,7 @@ export interface TranslationSearch {
   translationType?: string;
   translationCode?: string;
   translationLocale?: string;
-  dataStatus?: string;
+  isUsed?: boolean;
 }
 
 export interface TranslationSave {
@@ -39,6 +39,7 @@ export interface TranslationUpdate {
   translationCode: string;
   translationLocale: string;
   translationContent: string;
+  isUsed: boolean;
 }
 
 export interface TranslationDelete {
@@ -48,22 +49,8 @@ export interface TranslationDelete {
   translationLocale: string;
 }
 
-export interface TranslationArchive {
-  translationGroup: string;
-  translationType: string;
-  translationCode: string;
-  translationLocale: string;
-}
-
-export interface TranslationRestore {
-  translationGroup: string;
-  translationType: string;
-  translationCode: string;
-  translationLocale: string;
-}
-
 export interface TranslationOperate {
   translationSaves?: TranslationSave[];
   translationUpdates?: TranslationUpdate[];
-  translationArchives?: TranslationArchive[];
+  translationDeletes?: TranslationDelete[];
 }

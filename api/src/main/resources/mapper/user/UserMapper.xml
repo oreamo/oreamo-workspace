@@ -9,21 +9,21 @@
              , U.NAME
              , U.EMAIL
              , U.ROLE_CODE
-             , U.DATA_STATUS
+             , U.IS_USED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
              , U.UPDATED_AT
           FROM TB_USER U
-         WHERE U.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="username != null and username != ''">
            AND U.USERNAME = #{username}
         </if>
         <if test="roleCode != null and roleCode != ''">
            AND U.ROLE_CODE = #{roleCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND U.DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND U.IS_USED = #{isUsed}
         </if>
          ORDER BY U.USERNAME
     </select>
@@ -38,13 +38,13 @@
              , U.PASSWORD_CHANGED_AT
              , U.ROLE_CODE
              , U.PROFILE_IMAGE_FILE_GROUP_ID
-             , U.DATA_STATUS
+             , U.IS_USED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
              , U.UPDATED_AT
           FROM TB_USER U
-         WHERE U.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="username != null and username != ''">
            AND U.USERNAME = #{username}
         </if>
@@ -81,6 +81,17 @@
         )
     </insert>
 
+    <select id="existsUsedUserByRoleCode"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_USER
+             WHERE ROLE_CODE = #{roleCode}
+               AND IS_USED = TRUE
+        )
+    </select>
+
     <update id="updateUser"
             parameterType="com.oreamo.user.model.UserUpdate">
         UPDATE TB_USER
@@ -92,11 +103,13 @@
         <if test="email != null and email != ''">
              , EMAIL       = #{email}
         </if>
+        <if test="isUsed != null">
+             , IS_USED = #{isUsed}
+        </if>
         <if test="roleCode != null and roleCode != ''">
              , ROLE_CODE   = #{roleCode}
         </if>
          WHERE USERNAME    = #{username}
-           AND DATA_STATUS = 'ENABLED'
     </update>
 
     <update id="updateUserPassword"
@@ -123,36 +136,6 @@
              , UPDATED_BY                  = #{author}
              , UPDATED_AT                  = NOW()
          WHERE USERNAME                    = #{username}
-    </update>
-
-    <update id="archiveUser"
-            parameterType="com.oreamo.user.model.UserArchive">
-        UPDATE TB_USER
-           SET DATA_STATUS = 'ARCHIVED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE USERNAME = #{username}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="restoreUser"
-            parameterType="com.oreamo.user.model.UserRestore">
-        UPDATE TB_USER
-           SET DATA_STATUS = 'ENABLED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE USERNAME = #{username}
-           AND DATA_STATUS = 'ARCHIVED'
-    </update>
-
-    <update id="deleteUser"
-            parameterType="com.oreamo.user.model.UserDelete">
-        UPDATE TB_USER
-           SET DATA_STATUS = 'DELETED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE USERNAME = #{username}
-           AND DATA_STATUS = 'ARCHIVED'
     </update>
 
 </mapper>

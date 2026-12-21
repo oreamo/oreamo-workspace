@@ -13,7 +13,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { PageInfo } from "@/models/common-model";
 import { User } from "@/models/user-model";
@@ -41,14 +40,13 @@ export function UserGrid({
   const confirm = useSystemConfirm();
   const toast = useSystemToast();
 
-  const { getCodeName: getOptionName } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasAction, hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_USER_CREATE,
     ACTION.ACT_USER_UPDATE,
-    ACTION.ACT_USER_ARCHIVE,
+    ACTION.ACT_USER_DELETE,
   ]);
   const hasPasswordResetAction = hasAction(ACTION.ACT_USER_PASSWORD_RESET);
 
@@ -58,7 +56,7 @@ export function UserGrid({
   const { mutate: resetUserPassword } = useUserPasswordReset();
 
   const handleSaveUsers = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<User>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<User>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateUsers(
@@ -74,8 +72,9 @@ export function UserGrid({
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
+          isUsed: row.isUsed,
         })),
-        userArchives: archivedRows.map((row) => ({
+        userDeletes: deletedRows.map((row) => ({
           username: row.username,
         })),
       },
@@ -209,14 +208,16 @@ export function UserGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

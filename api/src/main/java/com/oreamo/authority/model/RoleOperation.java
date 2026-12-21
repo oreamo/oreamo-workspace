@@ -24,7 +24,7 @@ public class RoleOperation extends OperationAuthor {
     private List<RoleUpdate> roleUpdates;
 
     @Valid
-    private List<RoleArchive> roleArchives;
+    private List<RoleDelete> roleDeletes;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(roleSaves);
@@ -34,8 +34,8 @@ public class RoleOperation extends OperationAuthor {
         return !CollectionUtils.isEmpty(roleUpdates);
     }
 
-    public boolean hasArchiveTargets() {
-        return !CollectionUtils.isEmpty(roleArchives);
+    public boolean hasDeleteTargets() {
+        return !CollectionUtils.isEmpty(roleDeletes);
     }
 
     @Override
@@ -50,8 +50,8 @@ public class RoleOperation extends OperationAuthor {
             roleUpdates.forEach(roleUpdate -> roleUpdate.setAuthor(author));
         }
 
-        if (hasArchiveTargets()) {
-            roleArchives.forEach(roleArchive -> roleArchive.setAuthor(author));
+        if (hasDeleteTargets()) {
+            roleDeletes.forEach(roleDelete -> roleDelete.setAuthor(author));
         }
     }
 }

@@ -2,16 +2,15 @@ package com.oreamo.authority;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Role;
-import com.oreamo.authority.model.RoleArchive;
 import com.oreamo.authority.model.RoleDelete;
 import com.oreamo.authority.model.RoleOperation;
-import com.oreamo.authority.model.RoleRestore;
 import com.oreamo.authority.model.RoleSave;
 import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.authority.model.RoleUpdate;
 import com.oreamo.authority.model.RolesSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
+import com.oreamo.user.UserService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 public class RoleService {
 
     private final RoleRepository roleRepository;
+
+    private final UserService userService;
 
     @Transactional(readOnly = true)
     public Page<Role> getRoles(RolesSearch rolesSearch) {
@@ -61,7 +62,10 @@ public class RoleService {
     @Transactional
     public void updateRole(RoleUpdate roleUpdate) {
         RoleSearch roleSearch = RoleSearch.ofRoleCode(roleUpdate.getRoleCode());
-        getRole(roleSearch);
+        Role role = getRole(roleSearch);
+        if (role.isDeleting(roleUpdate.getIsUsed())) {
+            validateDeletable(role.getRoleCode());
+        }
 
         int updatedCount = roleRepository.updateRole(roleUpdate);
         if (updatedCount == 0) {
@@ -70,30 +74,13 @@ public class RoleService {
     }
 
     @Transactional
-    public void archiveRole(RoleArchive roleArchive) {
-        getRole(RoleSearch.ofRoleCode(roleArchive.getRoleCode()));
-
-        int archivedCount = roleRepository.archiveRole(roleArchive);
-        if (archivedCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
-        }
-    }
-
-    @Transactional
-    public void restoreRole(RoleRestore roleRestore) {
-        getRole(RoleSearch.ofRoleCode(roleRestore.getRoleCode()));
-
-        int restoredCount = roleRepository.restoreRole(roleRestore);
-        if (restoredCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
-        }
-    }
-
-    @Transactional
     public void deleteRole(RoleDelete roleDelete) {
-        getRole(RoleSearch.ofRoleCode(roleDelete.getRoleCode()));
+        Role role = getRole(RoleSearch.ofRoleCode(roleDelete.getRoleCode()));
+        role.delete();
+        validateDeletable(role.getRoleCode());
 
-        int deletedCount = roleRepository.deleteRole(roleDelete);
+        int deletedCount = roleRepository.updateRole(
+                RoleUpdate.ofIsUsed(role.getRoleCode(), role.getIsUsed(), roleDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -101,8 +88,8 @@ public class RoleService {
 
     @Transactional
     public void operateRoles(RoleOperation roleOperation) {
-        if (roleOperation.hasArchiveTargets()) {
-            roleOperation.getRoleArchives().forEach(this::archiveRole);
+        if (roleOperation.hasDeleteTargets()) {
+            roleOperation.getRoleDeletes().forEach(this::deleteRole);
         }
 
         if (roleOperation.hasUpdateTargets()) {
@@ -111,6 +98,12 @@ public class RoleService {
 
         if (roleOperation.hasSaveTargets()) {
             roleOperation.getRoleSaves().forEach(this::saveRole);
+        }
+    }
+
+    private void validateDeletable(String roleCode) {
+        if (userService.existsUsedUserByRoleCode(roleCode)) {
+            throw new RestException(TranslationKey.Authority.Message.ROLE_DELETE_FAILURE_BY_USERS);
         }
     }
 }

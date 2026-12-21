@@ -24,7 +24,7 @@ public class TranslationOperation extends OperationAuthor {
     private List<TranslationUpdate> translationUpdates;
 
     @Valid
-    private List<TranslationArchive> translationArchives;
+    private List<TranslationDelete> translationDeletes;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(translationSaves);
@@ -34,8 +34,8 @@ public class TranslationOperation extends OperationAuthor {
         return !CollectionUtils.isEmpty(translationUpdates);
     }
 
-    public boolean hasArchiveTargets() {
-        return !CollectionUtils.isEmpty(translationArchives);
+    public boolean hasDeleteTargets() {
+        return !CollectionUtils.isEmpty(translationDeletes);
     }
 
     @Override
@@ -50,8 +50,8 @@ public class TranslationOperation extends OperationAuthor {
             translationUpdates.forEach(translationUpdate -> translationUpdate.setAuthor(author));
         }
 
-        if (hasArchiveTargets()) {
-            translationArchives.forEach(translationArchive -> translationArchive.setAuthor(author));
+        if (hasDeleteTargets()) {
+            translationDeletes.forEach(translationDelete -> translationDelete.setAuthor(author));
         }
     }
 }

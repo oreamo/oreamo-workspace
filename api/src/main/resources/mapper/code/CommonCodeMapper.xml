@@ -9,14 +9,14 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_USED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
              , UPDATED_AT
           FROM TB_COMMON_CODE
-         WHERE DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="groupCodes != null and !groupCodes.isEmpty()">
            AND GROUP_CODE IN
             <foreach collection="groupCodes" item="groupCode" open="(" separator="," close=")">
@@ -29,8 +29,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND IS_USED = #{isUsed}
         </if>
          ORDER BY SORT_ORDER
     </select>
@@ -42,22 +42,22 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_USED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
              , UPDATED_AT
           FROM TB_COMMON_CODE
-         WHERE DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="groupCode != null and groupCode != ''">
            AND GROUP_CODE = #{groupCode}
         </if>
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND IS_USED = #{isUsed}
         </if>
     </select>
 
@@ -96,46 +96,15 @@
     <update id="updateCommonCode"
             parameterType="com.oreamo.code.model.CommonCodeUpdate">
         UPDATE TB_COMMON_CODE
-           SET COMMON_CODE_NAME = #{commonCodeName}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+             , IS_USED = #{isUsed}
+        <if test="!usedOnly">
+             , COMMON_CODE_NAME = #{commonCodeName}
              , COMMON_CODE_DESC = #{commonCodeDescription}
-             , UPDATED_BY       = #{author}
-             , UPDATED_AT       = NOW()
-         WHERE GROUP_CODE       = #{groupCode}
-           AND COMMON_CODE      = #{commonCode}
-           AND DATA_STATUS      = 'ENABLED'
-    </update>
-
-    <update id="archiveCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeArchive">
-        UPDATE TB_COMMON_CODE
-           SET DATA_STATUS = 'ARCHIVED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE GROUP_CODE  = #{groupCode}
+        </if>
+         WHERE GROUP_CODE = #{groupCode}
            AND COMMON_CODE = #{commonCode}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="restoreCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeRestore">
-        UPDATE TB_COMMON_CODE
-           SET DATA_STATUS = 'ENABLED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE GROUP_CODE  = #{groupCode}
-           AND COMMON_CODE = #{commonCode}
-           AND DATA_STATUS = 'ARCHIVED'
-    </update>
-
-    <update id="deleteCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeDelete">
-        UPDATE TB_COMMON_CODE
-           SET DATA_STATUS = 'DELETED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE GROUP_CODE  = #{groupCode}
-           AND COMMON_CODE = #{commonCode}
-           AND DATA_STATUS = 'ARCHIVED'
     </update>
 
 </mapper>

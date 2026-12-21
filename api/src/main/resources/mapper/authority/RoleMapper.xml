@@ -8,13 +8,13 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_USED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
              , R.UPDATED_AT
           FROM TB_ROLE R
-         WHERE R.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="roleName != null and roleName != ''">
            AND R.ROLE_NAME ILIKE CONCAT('%', #{roleName}, '%')
         </if>
@@ -28,8 +28,8 @@
                 </foreach>
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND R.IS_USED = #{isUsed}
         </if>
          ORDER BY R.SORT_ORDER
     </select>
@@ -40,13 +40,13 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_USED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
              , R.UPDATED_AT
           FROM TB_ROLE R
-         WHERE R.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="roleCode != null and roleCode != ''">
            AND R.ROLE_CODE = #{roleCode}
         </if>
@@ -83,42 +83,14 @@
     <update id="updateRole"
             parameterType="com.oreamo.authority.model.RoleUpdate">
         UPDATE TB_ROLE
-           SET ROLE_NAME   = #{roleName}
-             , SORT_ORDER  = #{sortOrder}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ROLE_CODE   = #{roleCode}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="archiveRole"
-            parameterType="com.oreamo.authority.model.RoleArchive">
-        UPDATE TB_ROLE
-           SET DATA_STATUS = 'ARCHIVED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+             , IS_USED = #{isUsed}
+        <if test="!usedOnly">
+             , ROLE_NAME = #{roleName}
+             , SORT_ORDER = #{sortOrder}
+        </if>
          WHERE ROLE_CODE = #{roleCode}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="restoreRole"
-            parameterType="com.oreamo.authority.model.RoleRestore">
-        UPDATE TB_ROLE
-           SET DATA_STATUS = 'ENABLED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ROLE_CODE = #{roleCode}
-           AND DATA_STATUS = 'ARCHIVED'
-    </update>
-
-    <update id="deleteRole"
-            parameterType="com.oreamo.authority.model.RoleDelete">
-        UPDATE TB_ROLE
-           SET DATA_STATUS = 'DELETED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ROLE_CODE = #{roleCode}
-           AND DATA_STATUS = 'ARCHIVED'
     </update>
 
 </mapper>

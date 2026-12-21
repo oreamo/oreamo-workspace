@@ -4,9 +4,6 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Role;
-import com.oreamo.authority.model.RoleArchive;
-import com.oreamo.authority.model.RoleDelete;
-import com.oreamo.authority.model.RoleRestore;
 import com.oreamo.authority.model.RoleSave;
 import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.authority.model.RoleUpdate;
@@ -26,10 +23,4 @@ public interface RoleRepository {
     int insertRole(RoleSave roleSave);
 
     int updateRole(RoleUpdate roleUpdate);
-
-    int archiveRole(RoleArchive roleArchive);
-
-    int restoreRole(RoleRestore roleRestore);
-
-    int deleteRole(RoleDelete roleDelete);
 }

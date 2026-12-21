@@ -6,15 +6,13 @@ public class TranslationKey {
 
         public static class Label {
             public static final String SORT_ORDER = "common.label.SORT_ORDER";
-            public static final String DATA_STATUS = "common.label.DATA_STATUS";
+            public static final String IS_USED = "common.label.IS_USED";
         }
 
         public static class Message {
 
             public static final String CREATE_FAILURE = "common.message.CREATE_FAILURE";
             public static final String UPDATE_FAILURE = "common.message.UPDATE_FAILURE";
-            public static final String ARCHIVE_FAILURE = "common.message.ARCHIVE_FAILURE";
-            public static final String RESTORE_FAILURE = "common.message.RESTORE_FAILURE";
             public static final String DELETE_FAILURE = "common.message.DELETE_FAILURE";
             public static final String DUPLICATE_FAILURE = "common.message.DUPLICATE_FAILURE";
             public static final String REQUEST_VALIDATION_FAILURE = "common.message.REQUEST_VALIDATION_FAILURE";
@@ -37,8 +35,8 @@ public class TranslationKey {
         }
 
         public static class Message {
-            public static final String COMMON_CODE_ENABLE_FAILURE_BY_ARCHIVED_GROUP_CODE =
-                    "code.message.COMMON_CODE_ENABLE_FAILURE_BY_ARCHIVED_GROUP_CODE";
+            public static final String COMMON_CODE_USE_FAILURE_BY_DELETED_GROUP_CODE =
+                    "code.message.COMMON_CODE_USE_FAILURE_BY_DELETED_GROUP_CODE";
         }
     }
 
@@ -83,7 +81,11 @@ public class TranslationKey {
             public static final String ACTION_TYPE = "authority.label.ACTION_TYPE";
         }
 
-        public static class Message {}
+        public static class Message {
+            public static final String ROLE_DELETE_FAILURE_BY_USERS = "authority.message.ROLE_DELETE_FAILURE_BY_USERS";
+            public static final String ACTION_DELETE_FAILURE_BY_MENUS =
+                    "authority.message.ACTION_DELETE_FAILURE_BY_MENUS";
+        }
     }
 
     public static class LLM {
@@ -120,8 +122,8 @@ public class TranslationKey {
         }
 
         public static class Message {
-            public static final String MENU_ENABLE_FAILURE_BY_ARCHIVED_PARENT_MENU =
-                    "menu.message.MENU_ENABLE_FAILURE_BY_ARCHIVED_PARENT_MENU";
+            public static final String MENU_USE_FAILURE_BY_DELETED_PARENT_MENU =
+                    "menu.message.MENU_USE_FAILURE_BY_DELETED_PARENT_MENU";
             public static final String MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION =
                     "menu.message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION";
         }

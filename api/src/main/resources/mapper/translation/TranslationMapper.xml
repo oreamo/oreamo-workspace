@@ -10,13 +10,13 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_USED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
              , UPDATED_AT
           FROM TB_TRANSLATION
-         WHERE DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="translationGroup != null and translationGroup != ''">
            AND TRANSLATION_GROUP = #{translationGroup}
         </if>
@@ -29,8 +29,8 @@
         <if test="translationLocale != null and translationLocale != ''">
            AND TRANSLATION_LOCALE = #{translationLocale}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND IS_USED = #{isUsed}
         </if>
         <if test="translationKey != null and translationKey != ''">
            AND CONCAT(TRANSLATION_GROUP, '.', TRANSLATION_TYPE, '.', TRANSLATION_CODE) ILIKE CONCAT('%', #{translationKey}, '%')
@@ -46,7 +46,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_USED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -56,7 +56,6 @@
            AND TRANSLATION_TYPE   = #{translationType}
            AND TRANSLATION_CODE   = #{translationCode}
            AND TRANSLATION_LOCALE = #{translationLocale}
-           AND DATA_STATUS != 'DELETED'
     </select>
 
     <select id="existsTranslation"
@@ -96,53 +95,16 @@
     <update id="updateTranslation"
             parameterType="com.oreamo.translation.model.TranslationUpdate">
         UPDATE TB_TRANSLATION
-           SET TRANSLATION_CONTENT = #{translationContent}
-             , UPDATED_BY          = #{author}
-             , UPDATED_AT          = NOW()
-         WHERE TRANSLATION_GROUP   = #{translationGroup}
-           AND TRANSLATION_TYPE    = #{translationType}
-           AND TRANSLATION_CODE    = #{translationCode}
-           AND TRANSLATION_LOCALE  = #{translationLocale}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="archiveTranslation"
-            parameterType="com.oreamo.translation.model.TranslationArchive">
-        UPDATE TB_TRANSLATION
-           SET DATA_STATUS = 'ARCHIVED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+             , IS_USED = #{isUsed}
+        <if test="!usedOnly">
+             , TRANSLATION_CONTENT = #{translationContent}
+        </if>
          WHERE TRANSLATION_GROUP = #{translationGroup}
            AND TRANSLATION_TYPE = #{translationType}
            AND TRANSLATION_CODE = #{translationCode}
            AND TRANSLATION_LOCALE = #{translationLocale}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="restoreTranslation"
-            parameterType="com.oreamo.translation.model.TranslationRestore">
-        UPDATE TB_TRANSLATION
-           SET DATA_STATUS = 'ENABLED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE TRANSLATION_GROUP = #{translationGroup}
-           AND TRANSLATION_TYPE = #{translationType}
-           AND TRANSLATION_CODE = #{translationCode}
-           AND TRANSLATION_LOCALE = #{translationLocale}
-           AND DATA_STATUS = 'ARCHIVED'
-    </update>
-
-    <update id="deleteTranslation"
-            parameterType="com.oreamo.translation.model.TranslationDelete">
-        UPDATE TB_TRANSLATION
-           SET DATA_STATUS = 'DELETED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE TRANSLATION_GROUP = #{translationGroup}
-           AND TRANSLATION_TYPE = #{translationType}
-           AND TRANSLATION_CODE = #{translationCode}
-           AND TRANSLATION_LOCALE = #{translationLocale}
-           AND DATA_STATUS = 'ARCHIVED'
     </update>
 
 </mapper>

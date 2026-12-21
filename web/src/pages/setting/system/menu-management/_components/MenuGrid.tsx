@@ -37,8 +37,7 @@ export function MenuGrid({
   const [openMenuDialog, setOpenMenuDialog] = useState(false);
   const [editMenuTarget, setEditMenuTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "MENU_TYPE"]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
   const { translate } = useTranslate();
 
   const { data: actionInfos = [] } = useActionInfos();
@@ -50,7 +49,7 @@ export function MenuGrid({
   const hasWriteActions = hasActions([
     ACTION.ACT_MENU_CREATE,
     ACTION.ACT_MENU_UPDATE,
-    ACTION.ACT_MENU_ARCHIVE,
+    ACTION.ACT_MENU_DELETE,
   ]);
 
   const { mutate: operateMenus } = useMenuOperation();
@@ -60,7 +59,7 @@ export function MenuGrid({
   };
 
   const handleSaveMenus = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<Menu>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<Menu>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateMenus(
@@ -80,8 +79,9 @@ export function MenuGrid({
           menuName: row.menuName,
           iconName: row.iconName,
           actionCode: row.actionCode,
+          isUsed: row.isUsed,
         })),
-        menuArchives: archivedRows.map((row) => ({
+        menuDeletes: deletedRows.map((row) => ({
           menuId: row.menuId,
         })),
       },
@@ -207,14 +207,16 @@ export function MenuGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {
@@ -252,8 +254,8 @@ export function MenuGrid({
             },
           },
         ]}
-        archiveWarning={translate(
-          TRANSLATION_KEY.menu.message.MENU_ARCHIVE_WARNING,
+        deleteWarning={translate(
+          TRANSLATION_KEY.menu.message.MENU_DELETE_WARNING,
         )}
         onAdd={handleAddMenu}
         onDetail={handleDetailMenu}

@@ -1,18 +1,13 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
-import { ACTION } from "@/constants/action-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { User } from "@/models/user-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
 import { useRoleInfos } from "@/resources/authority/useRoleInfos";
 import { useUser } from "@/resources/user/useUser";
-import { useUserArchive } from "@/resources/user/useUserArchive";
-import { useUserDelete } from "@/resources/user/useUserDelete";
-import { useUserRestore } from "@/resources/user/useUserRestore";
 import { useUserSave } from "@/resources/user/useUserSave";
 import { useUserUpdate } from "@/resources/user/useUserUpdate";
 
@@ -29,27 +24,16 @@ export function UserDialog({
   readonly = false,
   onClose,
 }: UserDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
-  const { hasActions } = useAuthorization();
 
   const { data: user, isEnabled: isEditMode } = useUser({
     username: userValue,
   });
 
-  const isArchived = user?.dataStatus === "ARCHIVED";
-  const formReadonly = readonly || isArchived;
-  const canArchive = hasActions([ACTION.ACT_USER_ARCHIVE]);
-  const canRestore = hasActions([ACTION.ACT_USER_RESTORE]);
-  const canDelete = hasActions([ACTION.ACT_USER_DELETE]);
-
   const { data: roleInfos } = useRoleInfos();
 
   const { mutate: saveUser } = useUserSave();
   const { mutate: updateUser } = useUserUpdate({ username: userValue });
-  const { mutate: archiveUser } = useUserArchive({ username: userValue });
-  const { mutate: restoreUser } = useUserRestore({ username: userValue });
-  const { mutate: deleteUser } = useUserDelete({ username: userValue });
 
   const roleOptions = (roleInfos ?? []).map((roleInfo) => ({
     value: roleInfo.roleCode,
@@ -64,6 +48,7 @@ export function UserDialog({
           name: data.name,
           email: data.email,
           roleCode: data.roleCode,
+          isUsed: data.isUsed,
         },
         options,
       );
@@ -81,31 +66,15 @@ export function UserDialog({
     );
   };
 
-  const handleArchive = (options: { onSuccess: () => void }) => {
-    archiveUser({ username: userValue as string }, options);
-  };
-
-  const handleRestore = (options: { onSuccess: () => void }) => {
-    restoreUser({ username: userValue as string }, options);
-  };
-
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteUser({ username: userValue as string }, options);
-  };
-
   return (
     <DetailFormModal<User>
       open={open}
-      keyValue={userValue}
       labelKey={TRANSLATION_KEY.user.label.USER}
       formValue={user ?? ({} as User)}
       isEditMode={isEditMode}
-      readonly={formReadonly}
+      readonly={readonly}
       getTargetValue={(data) => data.username}
       onSubmit={handleSubmit}
-      onArchive={canArchive ? handleArchive : undefined}
-      onRestore={canRestore ? handleRestore : undefined}
-      onDelete={canDelete ? handleDelete : undefined}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -116,7 +85,7 @@ export function UserDialog({
           name="username"
           label={translate(TRANSLATION_KEY.user.label.USERNAME)}
           required
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           maxLength={50}
           validation={{
             minLength: (value) => {
@@ -141,7 +110,7 @@ export function UserDialog({
           name="name"
           label={translate(TRANSLATION_KEY.user.label.NAME)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           maxLength={100}
         />
       </DetailForm.Item>
@@ -153,7 +122,7 @@ export function UserDialog({
           name="email"
           label={translate(TRANSLATION_KEY.user.label.EMAIL)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           maxLength={100}
         />
       </DetailForm.Item>
@@ -165,19 +134,18 @@ export function UserDialog({
           name="roleCode"
           label={translate(TRANSLATION_KEY.authority.label.ROLE)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           options={roleOptions}
         />
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
         >
-          <SelectInputField<User, "dataStatus">
-            name="dataStatus"
-            label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-            readonly
-            options={getOptions("DATA_STATUS")}
+          <BooleanInputField<User, "isUsed">
+            name="isUsed"
+            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+            readonly={readonly}
           />
         </DetailForm.Item>
       )}

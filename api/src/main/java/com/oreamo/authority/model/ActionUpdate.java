@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -33,4 +34,20 @@ public class ActionUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
+
+    @Schema(description = "Whether the data is used")
+    @NotNull(message = TranslationKey.Common.Label.IS_USED)
+    private Boolean isUsed;
+
+    @JsonIgnore
+    private boolean usedOnly;
+
+    public static ActionUpdate ofIsUsed(String actionCode, Boolean isUsed, String author) {
+        ActionUpdate actionUpdate = new ActionUpdate();
+        actionUpdate.setActionCode(actionCode);
+        actionUpdate.setIsUsed(isUsed);
+        actionUpdate.setUsedOnly(true);
+        actionUpdate.setAuthor(author);
+        return actionUpdate;
+    }
 }

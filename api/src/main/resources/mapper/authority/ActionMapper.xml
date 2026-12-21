@@ -10,13 +10,13 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_USED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
              , A.UPDATED_AT
           FROM TB_ACTION A
-         WHERE A.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="roleCode != null and roleCode != ''">
            AND EXISTS (
                SELECT 1 FROM TB_ROLE_ACTION RA
@@ -24,8 +24,8 @@
                   AND RA.ROLE_CODE = #{roleCode}
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND A.IS_USED = #{isUsed}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -40,9 +40,9 @@
          INNER JOIN TB_ACTION A
                  ON RA.ACTION_CODE = A.ACTION_CODE
          WHERE RA.ROLE_CODE = #{roleCode}
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isUsed != null">
+           AND R.IS_USED = #{isUsed}
+           AND A.IS_USED = #{isUsed}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -55,13 +55,13 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_USED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
              , A.UPDATED_AT
           FROM TB_ACTION A
-         WHERE A.DATA_STATUS != 'DELETED'
+         WHERE TRUE
         <if test="actionCode != null and actionCode != ''">
            AND A.ACTION_CODE = #{actionCode}
         </if>
@@ -101,43 +101,15 @@
     <update id="updateAction"
             parameterType="com.oreamo.authority.model.ActionUpdate">
         UPDATE TB_ACTION
-           SET ACTION_NAME = #{actionName}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+             , IS_USED = #{isUsed}
+        <if test="!usedOnly">
+             , ACTION_NAME = #{actionName}
              , ACTION_DESC = #{actionDescription}
-             , SORT_ORDER  = #{sortOrder}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
+             , SORT_ORDER = #{sortOrder}
+        </if>
          WHERE ACTION_CODE = #{actionCode}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="archiveAction"
-            parameterType="com.oreamo.authority.model.ActionArchive">
-        UPDATE TB_ACTION
-           SET DATA_STATUS = 'ARCHIVED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ACTION_CODE = #{actionCode}
-           AND DATA_STATUS = 'ENABLED'
-    </update>
-
-    <update id="restoreAction"
-            parameterType="com.oreamo.authority.model.ActionRestore">
-        UPDATE TB_ACTION
-           SET DATA_STATUS = 'ENABLED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ACTION_CODE = #{actionCode}
-           AND DATA_STATUS = 'ARCHIVED'
-    </update>
-
-    <update id="deleteAction"
-            parameterType="com.oreamo.authority.model.ActionDelete">
-        UPDATE TB_ACTION
-           SET DATA_STATUS = 'DELETED'
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ACTION_CODE = #{actionCode}
-           AND DATA_STATUS = 'ARCHIVED'
     </update>
 
 </mapper>

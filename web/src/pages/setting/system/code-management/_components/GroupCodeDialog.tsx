@@ -1,19 +1,14 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { NumberInputField } from "@/components/data-form/components/NumberInputField";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
-import { ACTION } from "@/constants/action-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
 import { useGroupCode } from "@/resources/code/useGroupCode";
-import { useGroupCodeArchive } from "@/resources/code/useGroupCodeArchive";
-import { useGroupCodeDelete } from "@/resources/code/useGroupCodeDelete";
-import { useGroupCodeRestore } from "@/resources/code/useGroupCodeRestore";
 import { useGroupCodeSave } from "@/resources/code/useGroupCodeSave";
 import { useGroupCodeUpdate } from "@/resources/code/useGroupCodeUpdate";
 
@@ -30,30 +25,14 @@ export function GroupCodeDialog({
   readonly = false,
   onClose,
 }: GroupCodeDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
-  const { hasActions } = useAuthorization();
 
   const { data: groupCode, isEnabled: isEditMode } = useGroupCode({
     groupCode: groupCodeValue,
   });
 
-  const isArchived = groupCode?.dataStatus === "ARCHIVED";
-  const formReadonly = readonly || isArchived;
-  const canArchive = hasActions([ACTION.ACT_GROUP_CODE_ARCHIVE]);
-  const canRestore = hasActions([ACTION.ACT_GROUP_CODE_RESTORE]);
-  const canDelete = hasActions([ACTION.ACT_GROUP_CODE_DELETE]);
   const { mutate: saveGroupCode } = useGroupCodeSave();
   const { mutate: updateGroupCode } = useGroupCodeUpdate({
-    groupCode: groupCodeValue,
-  });
-  const { mutate: archiveGroupCode } = useGroupCodeArchive({
-    groupCode: groupCodeValue,
-  });
-  const { mutate: restoreGroupCode } = useGroupCodeRestore({
-    groupCode: groupCodeValue,
-  });
-  const { mutate: deleteGroupCode } = useGroupCodeDelete({
     groupCode: groupCodeValue,
   });
 
@@ -66,37 +45,15 @@ export function GroupCodeDialog({
     mutate(data, options);
   };
 
-  const handleArchive = (options: { onSuccess: () => void }) => {
-    archiveGroupCode({ groupCode: groupCodeValue as string }, options);
-  };
-
-  const handleRestore = (options: { onSuccess: () => void }) => {
-    restoreGroupCode({ groupCode: groupCodeValue as string }, options);
-  };
-
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteGroupCode({ groupCode: groupCodeValue as string }, options);
-  };
-
   return (
     <DetailFormModal<GroupCode>
       open={open}
-      keyValue={groupCodeValue}
       labelKey={TRANSLATION_KEY.code.label.GROUP_CODE}
       formValue={groupCode}
       isEditMode={isEditMode}
-      readonly={formReadonly}
+      readonly={readonly}
       getTargetValue={(data) => data.groupCode}
       onSubmit={handleSubmit}
-      archiveWarning={translate(
-        TRANSLATION_KEY.code.message.GROUP_CODE_ARCHIVE_WARNING,
-      )}
-      deleteWarning={translate(
-        TRANSLATION_KEY.code.message.GROUP_CODE_DELETE_WARNING,
-      )}
-      onArchive={canArchive ? handleArchive : undefined}
-      onRestore={canRestore ? handleRestore : undefined}
-      onDelete={canDelete ? handleDelete : undefined}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -107,7 +64,7 @@ export function GroupCodeDialog({
           name="groupCode"
           label={translate(TRANSLATION_KEY.code.label.GROUP_CODE)}
           required
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           maxLength={50}
         />
       </DetailForm.Item>
@@ -119,7 +76,7 @@ export function GroupCodeDialog({
           name="groupCodeName"
           label={translate(TRANSLATION_KEY.code.label.GROUP_CODE_NAME)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           maxLength={100}
         />
       </DetailForm.Item>
@@ -129,7 +86,7 @@ export function GroupCodeDialog({
         <TextareaField<GroupCode, "groupCodeDescription">
           name="groupCodeDescription"
           label={translate(TRANSLATION_KEY.common.label.DESCRIPTION)}
-          readonly={formReadonly}
+          readonly={readonly}
         />
       </DetailForm.Item>
       <DetailForm.Item
@@ -140,7 +97,7 @@ export function GroupCodeDialog({
           name="sortOrder"
           label={translate(TRANSLATION_KEY.common.label.SORT_ORDER)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           renderProps={{
             min: 1,
           }}
@@ -148,13 +105,12 @@ export function GroupCodeDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
         >
-          <SelectInputField<GroupCode, "dataStatus">
-            name="dataStatus"
-            label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-            readonly
-            options={getOptions("DATA_STATUS")}
+          <BooleanInputField<GroupCode, "isUsed">
+            name="isUsed"
+            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+            readonly={readonly}
           />
         </DetailForm.Item>
       )}

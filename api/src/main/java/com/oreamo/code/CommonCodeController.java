@@ -11,7 +11,6 @@ import com.oreamo.common.dto.PageResponse;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -76,37 +75,13 @@ public class CommonCodeController {
         return RestResponse.ofSuccess(updatedCommonCode);
     }
 
-    @Operation(summary = "Put Common Code Archive")
-    @PutMapping("/{commonCode}/archive")
-    @Authorize(actions = ActionCode.ACT_COMMON_CODE_ARCHIVE)
-    public RestResponse<Boolean> putCommonCodeArchive(@Valid @RequestBody CommonCodeArchive commonCodeArchive) {
-        commonCodeService.archiveCommonCode(commonCodeArchive);
-        return RestResponse.ofSuccess(true);
-    }
-
-    @Operation(summary = "Put Common Code Restore")
-    @PutMapping("/{commonCode}/restore")
-    @Authorize(actions = ActionCode.ACT_COMMON_CODE_RESTORE)
-    public RestResponse<Boolean> putCommonCodeRestore(@Valid @RequestBody CommonCodeRestore commonCodeRestore) {
-        commonCodeService.restoreCommonCode(commonCodeRestore);
-        return RestResponse.ofSuccess(true);
-    }
-
-    @Operation(summary = "Delete Common Code")
-    @DeleteMapping("/{commonCode}")
-    @Authorize(actions = ActionCode.ACT_COMMON_CODE_DELETE)
-    public RestResponse<Boolean> deleteCommonCode(@Valid @RequestBody CommonCodeDelete commonCodeDelete) {
-        commonCodeService.deleteCommonCode(commonCodeDelete);
-        return RestResponse.ofSuccess(true);
-    }
-
     @Operation(summary = "Operate Common Codes")
     @PostMapping("/operation")
     @Authorize(
             actions = {
                 ActionCode.ACT_COMMON_CODE_CREATE,
                 ActionCode.ACT_COMMON_CODE_UPDATE,
-                ActionCode.ACT_COMMON_CODE_ARCHIVE
+                ActionCode.ACT_COMMON_CODE_DELETE
             })
     public RestResponse<Boolean> operateCommonCodes(@Valid @RequestBody CommonCodeOperation commonCodeOperation) {
         commonCodeService.operateCommonCodes(commonCodeOperation);

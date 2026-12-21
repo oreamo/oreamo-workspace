@@ -1,8 +1,10 @@
 package com.oreamo.code.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -32,4 +34,21 @@ public class CommonCodeUpdate extends OperationAuthor {
 
     @Schema(description = "Common Code Description")
     private String commonCodeDescription;
+
+    @Schema(description = "Whether the data is used")
+    @NotNull(message = TranslationKey.Common.Label.IS_USED)
+    private Boolean isUsed;
+
+    @JsonIgnore
+    private boolean usedOnly;
+
+    public static CommonCodeUpdate ofIsUsed(String groupCode, String commonCode, Boolean isUsed, String author) {
+        CommonCodeUpdate commonCodeUpdate = new CommonCodeUpdate();
+        commonCodeUpdate.setGroupCode(groupCode);
+        commonCodeUpdate.setCommonCode(commonCode);
+        commonCodeUpdate.setIsUsed(isUsed);
+        commonCodeUpdate.setUsedOnly(true);
+        commonCodeUpdate.setAuthor(author);
+        return commonCodeUpdate;
+    }
 }

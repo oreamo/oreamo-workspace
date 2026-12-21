@@ -1,13 +1,12 @@
 import { useIcon } from "@/components/common/display/hooks/useIcon";
 import { Flex } from "@/components/common/layout/Flex";
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { NumberInputField } from "@/components/data-form/components/NumberInputField";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
-import { ACTION } from "@/constants/action-constant";
 import { ACTION_TYPE } from "@/constants/code-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { Menu } from "@/models/menu-model";
@@ -15,9 +14,6 @@ import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormMo
 import { MenuIconGuideButton } from "@/pages/setting/system/menu-management/_components/MenuIconGuideButton";
 import { useActionInfos } from "@/resources/authority/useActionInfos";
 import { useMenu } from "@/resources/menu/useMenu";
-import { useMenuArchive } from "@/resources/menu/useMenuArchive";
-import { useMenuDelete } from "@/resources/menu/useMenuDelete";
-import { useMenuRestore } from "@/resources/menu/useMenuRestore";
 import { useMenuSave } from "@/resources/menu/useMenuSave";
 import { useMenuUpdate } from "@/resources/menu/useMenuUpdate";
 
@@ -34,12 +30,8 @@ export function MenuDialog({
   readonly = false,
   onClose,
 }: MenuDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
-    "MENU_TYPE",
-  ]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
   const { translate } = useTranslate();
-  const { hasActions } = useAuthorization();
   const { isIconName } = useIcon();
 
   const { data: actionInfos = [] } = useActionInfos();
@@ -51,23 +43,8 @@ export function MenuDialog({
     menuId: menuValue,
   });
 
-  const isArchived = menu?.dataStatus === "ARCHIVED";
-  const formReadonly = readonly || isArchived;
-  const canArchive = hasActions([ACTION.ACT_MENU_ARCHIVE]);
-  const canRestore = hasActions([ACTION.ACT_MENU_RESTORE]);
-  const canDelete = hasActions([ACTION.ACT_MENU_DELETE]);
-
   const { mutate: saveMenu } = useMenuSave();
   const { mutate: updateMenu } = useMenuUpdate({
-    menuId: menuValue,
-  });
-  const { mutate: archiveMenu } = useMenuArchive({
-    menuId: menuValue,
-  });
-  const { mutate: restoreMenu } = useMenuRestore({
-    menuId: menuValue,
-  });
-  const { mutate: deleteMenu } = useMenuDelete({
     menuId: menuValue,
   });
 
@@ -79,6 +56,7 @@ export function MenuDialog({
           menuName: data.menuName,
           iconName: data.iconName,
           actionCode: data.actionCode,
+          isUsed: data.isUsed,
         },
         options,
       );
@@ -88,37 +66,15 @@ export function MenuDialog({
     saveMenu(data, options);
   };
 
-  const handleArchive = (options: { onSuccess: () => void }) => {
-    archiveMenu({ menuId: menuValue as string }, options);
-  };
-
-  const handleRestore = (options: { onSuccess: () => void }) => {
-    restoreMenu({ menuId: menuValue as string }, options);
-  };
-
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteMenu({ menuId: menuValue as string }, options);
-  };
-
   return (
     <DetailFormModal<Menu>
       open={open}
-      keyValue={menuValue}
       labelKey={TRANSLATION_KEY.menu.label.MENU}
       formValue={menu ?? ({} as Menu)}
       isEditMode={isEditMode}
-      readonly={formReadonly}
+      readonly={readonly}
       getTargetValue={(data) => data.menuId}
       onSubmit={handleSubmit}
-      archiveWarning={translate(
-        TRANSLATION_KEY.menu.message.MENU_ARCHIVE_WARNING,
-      )}
-      deleteWarning={translate(
-        TRANSLATION_KEY.menu.message.MENU_DELETE_WARNING,
-      )}
-      onArchive={canArchive ? handleArchive : undefined}
-      onRestore={canRestore ? handleRestore : undefined}
-      onDelete={canDelete ? handleDelete : undefined}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -128,7 +84,7 @@ export function MenuDialog({
         <TextInputField<Menu, "menuId">
           name="menuId"
           label={translate(TRANSLATION_KEY.menu.label.MENU_ID)}
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           required
           maxLength={50}
         />
@@ -141,7 +97,7 @@ export function MenuDialog({
           name="menuName"
           label={translate(TRANSLATION_KEY.menu.label.MENU_NAME)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           maxLength={100}
         />
       </DetailForm.Item>
@@ -152,7 +108,7 @@ export function MenuDialog({
         <SelectInputField<Menu, "menuType">
           name="menuType"
           label={translate(TRANSLATION_KEY.menu.label.MENU_TYPE)}
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           required
           options={getOptions("MENU_TYPE")}
         />
@@ -164,7 +120,7 @@ export function MenuDialog({
         <TextInputField<Menu, "url">
           name="url"
           label={translate(TRANSLATION_KEY.menu.label.URL)}
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           required
         />
       </DetailForm.Item>
@@ -174,7 +130,7 @@ export function MenuDialog({
         <TextInputField<Menu, "parentMenuId">
           name="parentMenuId"
           label={translate(TRANSLATION_KEY.menu.label.PARENT_MENU_ID)}
-          readonly={isEditMode || formReadonly}
+          readonly={isEditMode || readonly}
           maxLength={50}
         />
       </DetailForm.Item>
@@ -186,7 +142,7 @@ export function MenuDialog({
           name="sortOrder"
           label={translate(TRANSLATION_KEY.common.label.SORT_ORDER)}
           required
-          readonly={formReadonly}
+          readonly={readonly}
           renderProps={{
             min: 1,
           }}
@@ -198,7 +154,7 @@ export function MenuDialog({
             <TextInputField<Menu, "iconName">
               name="iconName"
               label={translate(TRANSLATION_KEY.menu.label.ICON_NAME)}
-              readonly={formReadonly}
+              readonly={readonly}
               maxLength={50}
               validation={{
                 iconName: (value) => {
@@ -218,7 +174,7 @@ export function MenuDialog({
         <SelectInputField<Menu, "actionCode">
           name="actionCode"
           label={translate(TRANSLATION_KEY.authority.label.ACTION_CODE)}
-          readonly={formReadonly}
+          readonly={readonly}
           options={accessActionInfos.map((actionInfo) => ({
             value: actionInfo.actionCode,
             label: actionInfo.actionCode,
@@ -227,13 +183,12 @@ export function MenuDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
         >
-          <SelectInputField<Menu, "dataStatus">
-            name="dataStatus"
-            label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-            readonly
-            options={getOptions("DATA_STATUS")}
+          <BooleanInputField<Menu, "isUsed">
+            name="isUsed"
+            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+            readonly={readonly}
           />
         </DetailForm.Item>
       )}

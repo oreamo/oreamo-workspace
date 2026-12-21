@@ -35,20 +35,18 @@ export function TranslationGrid({
   const [editTranslationTarget, setEditTranslationTarget] =
     useState<Translation>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions([
-      "DATA_STATUS",
-      "TRANSLATION_GROUP",
-      "TRANSLATION_TYPE",
-      "TRANSLATION_LOCALE",
-    ]);
+  const { getCodeOptions: getOptions } = useCodeOptions([
+    "TRANSLATION_GROUP",
+    "TRANSLATION_TYPE",
+    "TRANSLATION_LOCALE",
+  ]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_TRANSLATION_CREATE,
     ACTION.ACT_TRANSLATION_UPDATE,
-    ACTION.ACT_TRANSLATION_ARCHIVE,
+    ACTION.ACT_TRANSLATION_DELETE,
   ]);
 
   const { mutate: operateTranslations } = useTranslationOperation();
@@ -58,7 +56,7 @@ export function TranslationGrid({
   };
 
   const handleSaveTranslations = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<Translation>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<Translation>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateTranslations(
@@ -76,8 +74,9 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
+          isUsed: row.isUsed,
         })),
-        translationArchives: archivedRows.map((row) => ({
+        translationDeletes: deletedRows.map((row) => ({
           translationGroup: row.translationGroup,
           translationType: row.translationType,
           translationCode: row.translationCode,
@@ -184,14 +183,16 @@ export function TranslationGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

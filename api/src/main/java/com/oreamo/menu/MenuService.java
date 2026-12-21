@@ -79,6 +79,11 @@ public class MenuService {
         return roots;
     }
 
+    @Transactional(readOnly = true)
+    public boolean existsUsedMenuByActionCode(String actionCode) {
+        return menuRepository.existsUsedMenuByActionCode(actionCode);
+    }
+
     @Transactional
     public Menu saveMenu(MenuSave menuSave) {
         if (menuRepository.existsMenu(menuSave.getMenuId())) {
@@ -89,7 +94,7 @@ public class MenuService {
         }
 
         if (menuSave.hasParentMenu()) {
-            validateParentMenuEnabled(menuSave.getParentMenuId());
+            validateParentMenuUsed(menuSave.getParentMenuId());
         }
 
         validateAccessAction(menuSave.getActionCode());
@@ -108,7 +113,10 @@ public class MenuService {
     @Transactional
     public void updateMenu(MenuUpdate menuUpdate) {
         MenuSearch menuSearch = MenuSearch.ofMenuId(menuUpdate.getMenuId());
-        getMenu(menuSearch);
+        Menu menu = getMenu(menuSearch);
+        if (menu.isRestoring(menuUpdate.getIsUsed()) && menu.hasParentMenu()) {
+            validateParentMenuUsed(menu.getParentMenuId());
+        }
 
         validateAccessAction(menuUpdate.getActionCode());
 
@@ -116,54 +124,34 @@ public class MenuService {
         if (updatedMenuCount == 0) {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
-    }
 
-    @Transactional
-    public void archiveMenu(MenuArchive menuArchive) {
-        getMenu(MenuSearch.ofMenuId(menuArchive.getMenuId()));
-
-        int archivedCount = menuRepository.archiveMenu(menuArchive);
-        if (archivedCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
-        }
-
-        menuRepository.archiveSubMenusByMenuArchive(menuArchive);
-    }
-
-    @Transactional
-    public void restoreMenu(MenuRestore menuRestore) {
-        Menu menu = getMenu(MenuSearch.ofMenuId(menuRestore.getMenuId()));
-
-        if (menu.hasParentMenu()) {
-            validateParentMenuEnabled(menu.getParentMenuId());
-        }
-
-        int restoredCount = menuRepository.restoreMenu(menuRestore);
-        if (restoredCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        if (menu.isDeleting(menuUpdate.getIsUsed())) {
+            deleteSubMenus(menu.getMenuId(), menuUpdate.getAuthor());
         }
     }
 
     @Transactional
     public void deleteMenu(MenuDelete menuDelete) {
-        getMenu(MenuSearch.ofMenuId(menuDelete.getMenuId()));
+        Menu menu = getMenu(MenuSearch.ofMenuId(menuDelete.getMenuId()));
+        menu.delete();
 
-        int deletedCount = menuRepository.deleteMenu(menuDelete);
+        int deletedCount = menuRepository.updateMenu(
+                MenuUpdate.ofIsUsed(menu.getMenuId(), menu.getIsUsed(), menuDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
 
-        menuRepository.deleteSubMenusByMenuDelete(menuDelete);
+        deleteSubMenus(menu.getMenuId(), menuDelete.getAuthor());
     }
 
     @Transactional
     public void operateMenus(MenuOperate menuOperate) {
-        if (menuOperate.hasArchiveTargets()) {
-            Map<String, String> parentMenuIdsOfArchiveMenus = getParentMenuIds(menuOperate.getArchiveMenuIds());
+        if (menuOperate.hasDeleteTargets()) {
+            Map<String, String> parentMenuIdsOfDeleteMenus = getParentMenuIds(menuOperate.getDeleteMenuIds());
 
             menuOperate
-                    .getMenuArchivesSortedByHierarchy(parentMenuIdsOfArchiveMenus)
-                    .forEach(this::archiveMenu);
+                    .getMenuDeletesSortedByHierarchy(parentMenuIdsOfDeleteMenus)
+                    .forEach(this::deleteMenu);
         }
 
         if (menuOperate.hasUpdateTargets()) {
@@ -177,6 +165,21 @@ public class MenuService {
         if (menuOperate.hasSaveTargets()) {
             menuOperate.getMenuSavesSortedByHierarchy().forEach(this::saveMenu);
         }
+    }
+
+    private void deleteSubMenus(String menuId, String author) {
+        menuRepository.selectMenus(MenusSearch.ofParentMenuId(menuId)).forEach(subMenu -> {
+            if (subMenu.isEnabled()) {
+                subMenu.delete();
+
+                int deletedCount = menuRepository.updateMenu(
+                        MenuUpdate.ofIsUsed(subMenu.getMenuId(), subMenu.getIsUsed(), author));
+                if (deletedCount == 0) {
+                    throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
+                }
+            }
+            deleteSubMenus(subMenu.getMenuId(), author);
+        });
     }
 
     private Map<String, String> getParentMenuIds(List<String> menuIds) {
@@ -202,12 +205,12 @@ public class MenuService {
         }
     }
 
-    private void validateParentMenuEnabled(String parentMenuId) {
+    private void validateParentMenuUsed(String parentMenuId) {
         MenuSearch parentMenuSearch = MenuSearch.ofMenuId(parentMenuId);
         Menu parentMenu = getMenu(parentMenuSearch);
 
         if (!parentMenu.isEnabled()) {
-            throw new RestException(TranslationKey.Menu.Message.MENU_ENABLE_FAILURE_BY_ARCHIVED_PARENT_MENU);
+            throw new RestException(TranslationKey.Menu.Message.MENU_USE_FAILURE_BY_DELETED_PARENT_MENU);
         }
     }
 }

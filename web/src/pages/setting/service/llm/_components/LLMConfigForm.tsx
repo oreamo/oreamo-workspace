@@ -14,7 +14,6 @@ import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useKeyConverter } from "@/hooks/useKeyConverter";
 import { useTranslate } from "@/hooks/useTranslate";
-import { DataStatus } from "@/models/common-model";
 import { LLMConfig, LLMConfigSave } from "@/models/llm-model";
 import { useLLMConfigArchive } from "@/resources/llm/useLLMConfigArchive";
 import { useLLMConfigDefaultUpdate } from "@/resources/llm/useLLMConfigDefaultUpdate";
@@ -221,7 +220,7 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
   };
 
   const isRegistered = !!llmConfig;
-  const isArchived = llmConfig?.dataStatus === DataStatus.ARCHIVED;
+  const isArchived = llmConfig?.isArchived ?? false;
   const isDefault = llmConfig?.isDefault ?? false;
   const readonly = isRegistered && (!hasUpdateAction || isArchived);
   const apiKeyGuideKey = isRegistered

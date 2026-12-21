@@ -4,10 +4,10 @@ import java.util.List;
 
 import com.oreamo.common.cipher.SecretCipher;
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.llm.model.LLMConfig;
 import com.oreamo.llm.model.LLMConfigDefaultUpdate;
+import com.oreamo.llm.model.LLMConfigDelete;
 import com.oreamo.llm.model.LLMConfigSave;
 import com.oreamo.llm.model.LLMConfigSearch;
 import com.oreamo.llm.model.LLMConfigUpdate;
@@ -60,8 +60,8 @@ public class LLMConfigService {
     public LLMConfig updateLLMConfig(LLMConfigUpdate llmConfigUpdate) {
         LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigUpdate.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
-        if (llmConfigUpdate.hasDataStatus()) {
-            validateDataStatusChange(llmConfig, DataStatus.ofValue(llmConfigUpdate.getDataStatus()));
+        if (llmConfigUpdate.hasArchivedChange()) {
+            validateArchivedChange(llmConfig, llmConfigUpdate.getIsArchived());
         } else {
             validateUpdatable(llmConfig);
             llmConfigUpdate.setLlmModel(llmConfigUpdate.getLlmModel().strip());
@@ -112,15 +112,16 @@ public class LLMConfigService {
     }
 
     @Transactional
-    public void deleteLLMConfig(String llmKey) {
-        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmKey);
-        LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
+    public void deleteLLMConfig(LLMConfigDelete llmConfigDelete) {
+        LLMConfig llmConfig = getLLMConfig(LLMConfigSearch.ofLLMKey(llmConfigDelete.getLlmKey()));
 
         if (llmConfig.getIsDefault()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DEFAULT_DELETE_FAILURE);
         }
 
-        int deletedCount = llmConfigRepository.deleteLLMConfig(llmConfigSearch);
+        llmConfig.delete();
+
+        int deletedCount = llmConfigRepository.updateLLMConfig(LLMConfigUpdate.ofDelete(llmConfigDelete));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -132,8 +133,8 @@ public class LLMConfigService {
         }
     }
 
-    private void validateDataStatusChange(LLMConfig llmConfig, DataStatus dataStatus) {
-        if (dataStatus.isArchived() && !llmConfig.canArchive()) {
+    private void validateArchivedChange(LLMConfig llmConfig, boolean isArchived) {
+        if (isArchived && !llmConfig.canArchive()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DEFAULT_ARCHIVE_FAILURE);
         }
     }

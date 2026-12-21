@@ -24,7 +24,7 @@ public class GroupCodeOperation extends OperationAuthor {
     private List<GroupCodeUpdate> groupCodeUpdates;
 
     @Valid
-    private List<GroupCodeArchive> groupCodeArchives;
+    private List<GroupCodeDelete> groupCodeDeletes;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(groupCodeSaves);
@@ -34,8 +34,8 @@ public class GroupCodeOperation extends OperationAuthor {
         return !CollectionUtils.isEmpty(groupCodeUpdates);
     }
 
-    public boolean hasArchiveTargets() {
-        return !CollectionUtils.isEmpty(groupCodeArchives);
+    public boolean hasDeleteTargets() {
+        return !CollectionUtils.isEmpty(groupCodeDeletes);
     }
 
     @Override
@@ -50,8 +50,8 @@ public class GroupCodeOperation extends OperationAuthor {
             groupCodeUpdates.forEach(groupCodeUpdate -> groupCodeUpdate.setAuthor(author));
         }
 
-        if (hasArchiveTargets()) {
-            groupCodeArchives.forEach(groupCodeArchive -> groupCodeArchive.setAuthor(author));
+        if (hasDeleteTargets()) {
+            groupCodeDeletes.forEach(groupCodeDelete -> groupCodeDelete.setAuthor(author));
         }
     }
 }

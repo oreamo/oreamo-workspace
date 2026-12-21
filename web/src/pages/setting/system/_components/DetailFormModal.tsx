@@ -16,36 +16,24 @@ interface MutateOptions {
 
 interface DetailFormModalProps<TFieldValues extends FieldValues> {
   open: boolean;
-  keyValue?: string;
   labelKey: string;
   formValue?: TFieldValues;
   isEditMode: boolean;
   readonly?: boolean;
   getTargetValue: (data: TFieldValues) => string;
   onSubmit: (data: TFieldValues, options: MutateOptions) => void;
-  archiveWarning?: string;
-  deleteWarning?: string;
-  onArchive?: (options: MutateOptions) => void;
-  onRestore?: (options: MutateOptions) => void;
-  onDelete?: (options: MutateOptions) => void;
   onClose: () => void;
   children: ReactNode;
 }
 
 export function DetailFormModal<TFieldValues extends FieldValues>({
   open,
-  keyValue,
   labelKey,
   formValue,
   isEditMode,
   readonly = false,
   getTargetValue,
   onSubmit,
-  archiveWarning,
-  deleteWarning,
-  onArchive,
-  onRestore,
-  onDelete,
   onClose,
   children,
 }: DetailFormModalProps<TFieldValues>) {
@@ -92,89 +80,6 @@ export function DetailFormModal<TFieldValues extends FieldValues>({
     },
   });
 
-  const dataStatus = (formValue as { dataStatus?: string } | undefined)
-    ?.dataStatus;
-  const isEnabled = dataStatus === "ENABLED";
-  const isArchived = dataStatus === "ARCHIVED";
-
-  const joinWarning = (content: string, warning?: string) => {
-    return warning ? `${content}\n${warning}` : content;
-  };
-
-  const handleStatusChange = ({
-    mutate,
-    confirmKey,
-    successKey,
-    targetKey,
-    targetValueKey,
-    warning,
-  }: {
-    mutate?: (options: MutateOptions) => void;
-    confirmKey: string;
-    successKey: string;
-    targetKey: string;
-    targetValueKey: string;
-    warning?: string;
-  }) => {
-    if (!mutate || !keyValue) return;
-
-    confirm({
-      content: joinWarning(
-        translate(confirmKey, {
-          [targetKey]: labelKey,
-          [targetValueKey]: keyValue,
-        }),
-        warning,
-      ),
-      onConfirm: () => {
-        mutate({
-          onSuccess: () => {
-            toast({
-              type: "success",
-              message: translate(successKey, {
-                [targetKey]: labelKey,
-                [targetValueKey]: keyValue,
-              }),
-            });
-            onClose();
-          },
-        });
-      },
-    });
-  };
-
-  const handleArchive = () => {
-    handleStatusChange({
-      mutate: onArchive,
-      confirmKey: TRANSLATION_KEY.common.message.ARCHIVE_CONFIRM,
-      successKey: TRANSLATION_KEY.common.message.ARCHIVE_SUCCESS,
-      targetKey: "archiveTarget",
-      targetValueKey: "archiveTargetValue",
-      warning: archiveWarning,
-    });
-  };
-
-  const handleRestore = () => {
-    handleStatusChange({
-      mutate: onRestore,
-      confirmKey: TRANSLATION_KEY.common.message.RESTORE_CONFIRM,
-      successKey: TRANSLATION_KEY.common.message.RESTORE_SUCCESS,
-      targetKey: "restoreTarget",
-      targetValueKey: "restoreTargetValue",
-    });
-  };
-
-  const handleDelete = () => {
-    handleStatusChange({
-      mutate: onDelete,
-      confirmKey: TRANSLATION_KEY.common.message.DELETE_CONFIRM,
-      successKey: TRANSLATION_KEY.common.message.DELETE_SUCCESS,
-      targetKey: "deleteTarget",
-      targetValueKey: "deleteTargetValue",
-      warning: deleteWarning,
-    });
-  };
-
   return (
     <Modal
       open={open}
@@ -187,34 +92,7 @@ export function DetailFormModal<TFieldValues extends FieldValues>({
             : translate(TRANSLATION_KEY.common.label.CLOSE),
           onClick: onClose,
         },
-        ...(isEditMode && isEnabled && onArchive
-          ? [
-              {
-                status: "caution" as const,
-                label: translate(TRANSLATION_KEY.common.label.ARCHIVE),
-                onClick: handleArchive,
-              },
-            ]
-          : []),
-        ...(isEditMode && isArchived && onDelete
-          ? [
-              {
-                status: "caution" as const,
-                label: translate(TRANSLATION_KEY.common.label.DELETE),
-                onClick: handleDelete,
-              },
-            ]
-          : []),
-        ...(isEditMode && isArchived && onRestore
-          ? [
-              {
-                status: "submit" as const,
-                label: translate(TRANSLATION_KEY.common.label.RESTORE),
-                onClick: handleRestore,
-              },
-            ]
-          : []),
-        ...(!readonly && !isArchived
+        ...(!readonly
           ? [
               {
                 status: "submit" as const,

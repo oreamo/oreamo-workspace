@@ -1,5 +1,8 @@
 package com.oreamo.llm.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.oreamo.common.constant.TranslationKey;
+import com.oreamo.common.exception.RestException;
 import com.oreamo.common.model.DataRecord;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -27,6 +30,22 @@ public class LLMConfig extends DataRecord {
 
     @Schema(description = "Whether the model is the default of its type")
     private Boolean isDefault;
+
+    @Schema(description = "Whether the model is archived")
+    private Boolean isArchived;
+
+    @JsonIgnore
+    public boolean isArchived() {
+        return Boolean.TRUE.equals(isArchived);
+    }
+
+    @Override
+    public void delete() {
+        if (!isArchived()) {
+            throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
+        }
+        super.delete();
+    }
 
     public boolean canArchive() {
         return !isDefault;

@@ -11,7 +11,7 @@ export interface GroupCode extends DataRecord {
 export interface GroupCodeSearch {
   groupCodeName?: string;
   commonCodeName?: string;
-  dataStatus?: string;
+  isUsed?: boolean;
 }
 
 export interface GroupCodeSave {
@@ -25,24 +25,17 @@ export interface GroupCodeUpdate {
   groupCode: string;
   groupCodeName: string;
   groupCodeDescription?: string;
+  isUsed: boolean;
 }
 
 export interface GroupCodeDelete {
   groupCode: string;
 }
 
-export interface GroupCodeArchive {
-  groupCode: string;
-}
-
-export interface GroupCodeRestore {
-  groupCode: string;
-}
-
 export interface GroupCodeOperate {
   groupCodeSaves?: GroupCodeSave[];
   groupCodeUpdates?: GroupCodeUpdate[];
-  groupCodeArchives?: GroupCodeArchive[];
+  groupCodeDeletes?: GroupCodeDelete[];
 }
 
 export interface CommonCode extends DataRecord {
@@ -76,6 +69,7 @@ export interface CommonCodeUpdate {
   commonCode: string;
   commonCodeName: string;
   commonCodeDescription?: string;
+  isUsed: boolean;
 }
 
 export interface CommonCodeDelete {
@@ -83,18 +77,8 @@ export interface CommonCodeDelete {
   commonCode: string;
 }
 
-export interface CommonCodeArchive {
-  groupCode: string;
-  commonCode: string;
-}
-
-export interface CommonCodeRestore {
-  groupCode: string;
-  commonCode: string;
-}
-
 export interface CommonCodeOperate {
   commonCodeSaves?: CommonCodeSave[];
   commonCodeUpdates?: CommonCodeUpdate[];
-  commonCodeArchives?: CommonCodeArchive[];
+  commonCodeDeletes?: CommonCodeDelete[];
 }

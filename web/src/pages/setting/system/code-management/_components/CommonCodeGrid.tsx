@@ -13,7 +13,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { CommonCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -36,14 +35,13 @@ export function CommonCodeGrid({
   const [openCommonCodeDialog, setOpenCommonCodeDialog] = useState(false);
   const [editCommonCodeTarget, setEditCommonCodeTarget] = useState<string>();
 
-  const { getCodeName: getOptionName } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_COMMON_CODE_CREATE,
     ACTION.ACT_COMMON_CODE_UPDATE,
-    ACTION.ACT_COMMON_CODE_ARCHIVE,
+    ACTION.ACT_COMMON_CODE_DELETE,
   ]);
 
   const { mutate: operateCommonCodes } = useCommonCodeOperation();
@@ -53,7 +51,7 @@ export function CommonCodeGrid({
   };
 
   const handleSaveCommonCodes = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<CommonCode>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<CommonCode>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateCommonCodes(
@@ -70,8 +68,9 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
+          isUsed: row.isUsed,
         })),
-        commonCodeArchives: archivedRows.map((row) => ({
+        commonCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
           commonCode: row.commonCode,
         })),
@@ -151,14 +150,16 @@ export function CommonCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

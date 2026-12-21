@@ -1,6 +1,5 @@
 package com.oreamo.authority.model;
 
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.Pagination;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,17 +18,14 @@ public class ActionsSearch extends Pagination {
     @Schema(description = "Role Code", example = "ROLE_SERVICE_ADMIN")
     private String roleCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    private String dataStatus;
+    @Schema(description = "Whether the data is used", example = "true")
+    private Boolean isUsed;
 
     public static ActionsSearch ofEnabled() {
-        return ActionsSearch.builder().dataStatus(DataStatus.ENABLED.getValue()).build();
+        return ActionsSearch.builder().isUsed(true).build();
     }
 
     public static ActionsSearch ofEnabledRoleCode(String roleCode) {
-        return ActionsSearch.builder()
-                .roleCode(roleCode)
-                .dataStatus(DataStatus.ENABLED.getValue())
-                .build();
+        return ActionsSearch.builder().roleCode(roleCode).isUsed(true).build();
     }
 }

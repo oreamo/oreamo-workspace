@@ -35,14 +35,14 @@ export function ActionGrid({
   const [editActionTarget, setEditActionTarget] = useState<string>();
 
   const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "ACTION_TYPE"]);
+    useCodeOptions(["ACTION_TYPE"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_ACTION_CREATE,
     ACTION.ACT_ACTION_UPDATE,
-    ACTION.ACT_ACTION_ARCHIVE,
+    ACTION.ACT_ACTION_DELETE,
   ]);
 
   const { mutate: operateActions } = useActionOperation();
@@ -52,7 +52,7 @@ export function ActionGrid({
   };
 
   const handleSaveActions = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<Action>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<Action>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateActions(
@@ -69,8 +69,9 @@ export function ActionGrid({
           actionName: row.actionName,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
+          isUsed: row.isUsed,
         })),
-        actionArchives: archivedRows.map((row) => ({
+        actionDeletes: deletedRows.map((row) => ({
           actionCode: row.actionCode,
         })),
       },
@@ -160,14 +161,16 @@ export function ActionGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {
@@ -207,9 +210,6 @@ export function ActionGrid({
         ]}
         pageInfo={pageInfo}
         onPaginationChange={onPaginationChange}
-        archiveWarning={translate(
-          TRANSLATION_KEY.authority.message.ACTION_ARCHIVE_WARNING,
-        )}
         onAdd={handleAddAction}
         onDetail={handleDetailAction}
         onSave={handleSaveActions}

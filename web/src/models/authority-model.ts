@@ -13,7 +13,7 @@ export interface RoleAction {
 export interface RoleSearch {
   roleName?: string;
   actionCodes?: string[];
-  dataStatus?: string;
+  isUsed?: boolean;
 }
 
 export interface RoleInfo {
@@ -31,24 +31,17 @@ export interface RoleUpdate {
   roleCode: string;
   roleName: string;
   sortOrder: number;
+  isUsed: boolean;
 }
 
 export interface RoleDelete {
   roleCode: string;
 }
 
-export interface RoleArchive {
-  roleCode: string;
-}
-
-export interface RoleRestore {
-  roleCode: string;
-}
-
 export interface RoleOperate {
   roleSaves?: RoleSave[];
   roleUpdates?: RoleUpdate[];
-  roleArchives?: RoleArchive[];
+  roleDeletes?: RoleDelete[];
 }
 
 export interface Action extends DataRecord {
@@ -67,7 +60,7 @@ export interface ActionInfo {
 
 export interface ActionSearch {
   roleCode?: string;
-  dataStatus?: string;
+  isUsed?: boolean;
 }
 
 export interface ActionSave {
@@ -83,22 +76,15 @@ export interface ActionUpdate {
   actionName: string;
   actionDescription?: string;
   sortOrder: number;
+  isUsed: boolean;
 }
 
 export interface ActionDelete {
   actionCode: string;
 }
 
-export interface ActionArchive {
-  actionCode: string;
-}
-
-export interface ActionRestore {
-  actionCode: string;
-}
-
 export interface ActionOperate {
   actionSaves?: ActionSave[];
   actionUpdates?: ActionUpdate[];
-  actionArchives?: ActionArchive[];
+  actionDeletes?: ActionDelete[];
 }

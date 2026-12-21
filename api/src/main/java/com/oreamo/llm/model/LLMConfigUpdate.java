@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -43,13 +42,16 @@ public class LLMConfigUpdate extends OperationAuthor {
     private String llmApiKey;
 
     @JsonIgnore
-    private String dataStatus;
+    private Boolean isArchived;
+
+    @JsonIgnore
+    private Boolean isUsed;
 
     @JsonIgnore
     private Boolean isDefault;
 
-    public boolean hasDataStatus() {
-        return dataStatus != null;
+    public boolean hasArchivedChange() {
+        return isArchived != null;
     }
 
     public static LLMConfigUpdate ofDefault(String llmKey, boolean isDefault, String author) {
@@ -62,16 +64,25 @@ public class LLMConfigUpdate extends OperationAuthor {
     public static LLMConfigUpdate ofArchive(LLMConfigArchive llmConfigArchive) {
         LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
                 .llmKey(llmConfigArchive.getLlmKey())
-                .dataStatus(DataStatus.ARCHIVED.getValue())
+                .isArchived(true)
                 .build();
         llmConfigUpdate.setAuthor(llmConfigArchive.getAuthor());
+        return llmConfigUpdate;
+    }
+
+    public static LLMConfigUpdate ofDelete(LLMConfigDelete llmConfigDelete) {
+        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+                .llmKey(llmConfigDelete.getLlmKey())
+                .isUsed(false)
+                .build();
+        llmConfigUpdate.setAuthor(llmConfigDelete.getAuthor());
         return llmConfigUpdate;
     }
 
     public static LLMConfigUpdate ofRestore(LLMConfigRestore llmConfigRestore) {
         LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
                 .llmKey(llmConfigRestore.getLlmKey())
-                .dataStatus(DataStatus.ENABLED.getValue())
+                .isArchived(false)
                 .build();
         llmConfigUpdate.setAuthor(llmConfigRestore.getAuthor());
         return llmConfigUpdate;

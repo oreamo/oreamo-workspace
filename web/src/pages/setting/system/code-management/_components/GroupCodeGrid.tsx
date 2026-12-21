@@ -14,7 +14,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -37,14 +36,13 @@ export function GroupCodeGrid({
   const [openGroupCodeDialog, setOpenGroupCodeDialog] = useState(false);
   const [editGroupCodeTarget, setEditGroupCodeTarget] = useState<string>();
 
-  const { getCodeName: getOptionName } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_GROUP_CODE_CREATE,
     ACTION.ACT_GROUP_CODE_UPDATE,
-    ACTION.ACT_GROUP_CODE_ARCHIVE,
+    ACTION.ACT_GROUP_CODE_DELETE,
   ]);
 
   const { mutate: operateGroupCodes } = useGroupCodeOperation();
@@ -54,7 +52,7 @@ export function GroupCodeGrid({
   };
 
   const handleSaveGroupCodes = (
-    { newRows, editedRows, archivedRows }: DataGridSavePayload<GroupCode>,
+    { newRows, editedRows, deletedRows }: DataGridSavePayload<GroupCode>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateGroupCodes(
@@ -69,8 +67,9 @@ export function GroupCodeGrid({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
+          isUsed: row.isUsed,
         })),
-        groupCodeArchives: archivedRows.map((row) => ({
+        groupCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
         })),
       },
@@ -150,14 +149,16 @@ export function GroupCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isUsed",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {
@@ -195,8 +196,8 @@ export function GroupCodeGrid({
             },
           },
         ]}
-        archiveWarning={translate(
-          TRANSLATION_KEY.code.message.GROUP_CODE_ARCHIVE_WARNING,
+        deleteWarning={translate(
+          TRANSLATION_KEY.code.message.GROUP_CODE_DELETE_WARNING,
         )}
         onAdd={handleAddGroupCode}
         onCellClicked={handleCellClicked}

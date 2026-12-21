@@ -2,7 +2,8 @@ package com.oreamo.common.model;
 
 import java.time.LocalDateTime;
 
-import com.oreamo.common.enums.DataStatus;
+import com.oreamo.common.constant.TranslationKey;
+import com.oreamo.common.exception.RestException;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -15,8 +16,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class DataRecord {
 
-    @Schema(description = "Data Status")
-    private String dataStatus = DataStatus.ENABLED.getValue();
+    @Schema(description = "Whether the data is used")
+    private Boolean isUsed = true;
 
     @Schema(description = "Creator", example = "oreamo-system")
     private String createdBy = "oreamo-system";
@@ -31,10 +32,21 @@ public class DataRecord {
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     public boolean isEnabled() {
-        return DataStatus.ofValue(dataStatus).isEnabled();
+        return Boolean.TRUE.equals(isUsed);
     }
 
-    public boolean isArchived() {
-        return DataStatus.ofValue(dataStatus).isArchived();
+    public boolean isDeleting(Boolean nextIsUsed) {
+        return isEnabled() && Boolean.FALSE.equals(nextIsUsed);
+    }
+
+    public boolean isRestoring(Boolean nextIsUsed) {
+        return !isEnabled() && Boolean.TRUE.equals(nextIsUsed);
+    }
+
+    public void delete() {
+        if (!isEnabled()) {
+            throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
+        }
+        isUsed = false;
     }
 }

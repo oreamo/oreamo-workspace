@@ -2,6 +2,7 @@ package com.oreamo.user.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -36,4 +37,16 @@ public class UserUpdate extends OperationAuthor {
     @Schema(description = "Role Code", example = "ROLE_PROJECT_DEVELOPER")
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
+
+    @Schema(description = "Whether the data is used")
+    @NotNull(message = TranslationKey.Common.Label.IS_USED)
+    private Boolean isUsed;
+
+    public static UserUpdate ofIsUsed(String username, Boolean isUsed, String author) {
+        UserUpdate userUpdate = new UserUpdate();
+        userUpdate.setUsername(username);
+        userUpdate.setIsUsed(isUsed);
+        userUpdate.setAuthor(author);
+        return userUpdate;
+    }
 }

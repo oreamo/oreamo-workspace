@@ -1,6 +1,5 @@
 package com.oreamo.translation.model;
 
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.Pagination;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,16 +29,14 @@ public class TranslationSearch extends Pagination {
     @Schema(description = "Translation Locale")
     private String translationLocale;
 
-    @Schema(description = "Data Status")
-    private String dataStatus;
+    @Schema(description = "Whether the data is used")
+    private Boolean isUsed;
 
     @Schema(description = "Translation Key(group.type.code)")
     private String translationKey;
 
     public static TranslationSearch ofEnabled() {
-        return TranslationSearch.builder()
-                .dataStatus(DataStatus.ENABLED.getValue())
-                .build();
+        return TranslationSearch.builder().isUsed(true).build();
     }
 
     public static TranslationSearch ofKey(

@@ -30,7 +30,7 @@ const HEADER_HEIGHT = 40;
 export interface DataGridSavePayload<R> {
   newRows: R[];
   editedRows: R[];
-  archivedRows: R[];
+  deletedRows: R[];
 }
 
 export interface DataGridSaveCallbacks {
@@ -50,7 +50,7 @@ export interface DataGridProps<R extends object> extends AgGridReactProps<R> {
   enableSelectByClick?: boolean;
   selectedRows?: R[];
   rowDefaultValue?: Partial<R>;
-  archiveWarning?: string;
+  deleteWarning?: string;
   onAdd?: () => void;
   onDetail?: (data: R) => void;
   onSave?: (
@@ -75,7 +75,7 @@ export function DataGrid<R extends object>({
   enableSelectByClick = false,
   selectedRows,
   rowDefaultValue,
-  archiveWarning,
+  deleteWarning,
   getRowId,
   onAdd: handleAdd,
   onDetail,
@@ -96,7 +96,7 @@ export function DataGrid<R extends object>({
   const {
     rowStatesRef,
     addRow: handleRowAdd,
-    archiveRow: handleRowArchive,
+    deleteRow: handleRowDelete,
     restoreRow: handleRowRestore,
     hasPendingChanges,
     discardChanges,
@@ -104,7 +104,7 @@ export function DataGrid<R extends object>({
     resetChanges,
     handleRowCellEditingStarted,
     handleRowCellValueChanged,
-  } = useDataGridRowStates<R>({ gridRef, rowDefaultValue, archiveWarning });
+  } = useDataGridRowStates<R>({ gridRef, rowDefaultValue, deleteWarning });
 
   const resolvedColumnDefs = useDataGridColumns<R>({
     rowStatesRef,
@@ -208,7 +208,7 @@ export function DataGrid<R extends object>({
         resetChanges={resetChanges}
         onAdd={handleAdd}
         onAddRow={handleRowAdd}
-        onArchiveRow={handleRowArchive}
+        onDeleteRow={handleRowDelete}
         onRestoreRow={handleRowRestore}
         onModeChange={setGridMode}
         onSave={onSave}

@@ -4,10 +4,8 @@ import java.util.List;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
-import com.oreamo.authority.model.ActionArchive;
 import com.oreamo.authority.model.ActionDelete;
 import com.oreamo.authority.model.ActionOperation;
-import com.oreamo.authority.model.ActionRestore;
 import com.oreamo.authority.model.ActionSave;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionUpdate;
@@ -15,17 +13,23 @@ import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
+import com.oreamo.menu.MenuService;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class ActionService {
 
     private final ActionRepository actionRepository;
+
+    private final MenuService menuService;
+
+    public ActionService(ActionRepository actionRepository, @Lazy MenuService menuService) {
+        this.actionRepository = actionRepository;
+        this.menuService = menuService;
+    }
 
     @Transactional(readOnly = true)
     public Page<Action> getActions(ActionsSearch actionsSearch) {
@@ -69,7 +73,10 @@ public class ActionService {
     @Transactional
     public void updateAction(ActionUpdate actionUpdate) {
         ActionSearch actionSearch = ActionSearch.ofActionCode(actionUpdate.getActionCode());
-        getAction(actionSearch);
+        Action action = getAction(actionSearch);
+        if (action.isDeleting(actionUpdate.getIsUsed())) {
+            validateDeletable(action.getActionCode());
+        }
 
         int updatedCount = actionRepository.updateAction(actionUpdate);
         if (updatedCount == 0) {
@@ -78,30 +85,13 @@ public class ActionService {
     }
 
     @Transactional
-    public void archiveAction(ActionArchive actionArchive) {
-        getAction(ActionSearch.ofActionCode(actionArchive.getActionCode()));
-
-        int archivedCount = actionRepository.archiveAction(actionArchive);
-        if (archivedCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
-        }
-    }
-
-    @Transactional
-    public void restoreAction(ActionRestore actionRestore) {
-        getAction(ActionSearch.ofActionCode(actionRestore.getActionCode()));
-
-        int restoredCount = actionRepository.restoreAction(actionRestore);
-        if (restoredCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
-        }
-    }
-
-    @Transactional
     public void deleteAction(ActionDelete actionDelete) {
-        getAction(ActionSearch.ofActionCode(actionDelete.getActionCode()));
+        Action action = getAction(ActionSearch.ofActionCode(actionDelete.getActionCode()));
+        action.delete();
+        validateDeletable(action.getActionCode());
 
-        int deletedCount = actionRepository.deleteAction(actionDelete);
+        int deletedCount = actionRepository.updateAction(
+                ActionUpdate.ofIsUsed(action.getActionCode(), action.getIsUsed(), actionDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -109,8 +99,8 @@ public class ActionService {
 
     @Transactional
     public void operateActions(ActionOperation actionOperation) {
-        if (actionOperation.hasArchiveTargets()) {
-            actionOperation.getActionArchives().forEach(this::archiveAction);
+        if (actionOperation.hasDeleteTargets()) {
+            actionOperation.getActionDeletes().forEach(this::deleteAction);
         }
 
         if (actionOperation.hasUpdateTargets()) {
@@ -119,6 +109,12 @@ public class ActionService {
 
         if (actionOperation.hasSaveTargets()) {
             actionOperation.getActionSaves().forEach(this::saveAction);
+        }
+    }
+
+    private void validateDeletable(String actionCode) {
+        if (menuService.existsUsedMenuByActionCode(actionCode)) {
+            throw new RestException(TranslationKey.Authority.Message.ACTION_DELETE_FAILURE_BY_MENUS);
         }
     }
 }

@@ -1,8 +1,10 @@
 package com.oreamo.menu.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -32,4 +34,20 @@ public class MenuUpdate extends OperationAuthor {
 
     @Schema(description = "Action Code")
     private String actionCode;
+
+    @Schema(description = "Whether the data is used")
+    @NotNull(message = TranslationKey.Common.Label.IS_USED)
+    private Boolean isUsed;
+
+    @JsonIgnore
+    private boolean usedOnly;
+
+    public static MenuUpdate ofIsUsed(String menuId, Boolean isUsed, String author) {
+        MenuUpdate menuUpdate = new MenuUpdate();
+        menuUpdate.setMenuId(menuId);
+        menuUpdate.setIsUsed(isUsed);
+        menuUpdate.setUsedOnly(true);
+        menuUpdate.setAuthor(author);
+        return menuUpdate;
+    }
 }

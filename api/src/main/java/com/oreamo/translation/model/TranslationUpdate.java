@@ -1,7 +1,9 @@
 package com.oreamo.translation.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -35,4 +37,29 @@ public class TranslationUpdate extends OperationAuthor {
     @Schema(description = "Translation Content")
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
+
+    @Schema(description = "Whether the data is used")
+    @NotNull(message = TranslationKey.Common.Label.IS_USED)
+    private Boolean isUsed;
+
+    @JsonIgnore
+    private boolean usedOnly;
+
+    public static TranslationUpdate ofIsUsed(
+            String translationGroup,
+            String translationType,
+            String translationCode,
+            String translationLocale,
+            Boolean isUsed,
+            String author) {
+        TranslationUpdate translationUpdate = new TranslationUpdate();
+        translationUpdate.setTranslationGroup(translationGroup);
+        translationUpdate.setTranslationType(translationType);
+        translationUpdate.setTranslationCode(translationCode);
+        translationUpdate.setTranslationLocale(translationLocale);
+        translationUpdate.setIsUsed(isUsed);
+        translationUpdate.setUsedOnly(true);
+        translationUpdate.setAuthor(author);
+        return translationUpdate;
+    }
 }
