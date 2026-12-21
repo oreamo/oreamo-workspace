@@ -58,19 +58,6 @@
            AND TRANSLATION_LOCALE = #{translationLocale}
     </select>
 
-    <select id="existsTranslation"
-            parameterType="com.oreamo.translation.model.TranslationSearch"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_TRANSLATION
-             WHERE TRANSLATION_GROUP = #{translationGroup}
-               AND TRANSLATION_TYPE = #{translationType}
-               AND TRANSLATION_CODE = #{translationCode}
-               AND TRANSLATION_LOCALE = #{translationLocale}
-        )
-    </select>
-
     <insert id="insertTranslation"
             parameterType="com.oreamo.translation.model.TranslationSave">
         INSERT INTO TB_TRANSLATION (

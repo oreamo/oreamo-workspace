@@ -17,8 +17,6 @@ public interface TranslationRepository {
 
     Optional<Translation> selectTranslation(TranslationSearch translationSearch);
 
-    boolean existsTranslation(TranslationSearch translationSearch);
-
     int insertTranslation(TranslationSave translationSave);
 
     int updateTranslation(TranslationUpdate translationUpdate);

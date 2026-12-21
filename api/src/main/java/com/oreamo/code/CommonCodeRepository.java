@@ -18,8 +18,6 @@ public interface CommonCodeRepository {
 
     Optional<CommonCode> selectCommonCode(CommonCodeSearch commonCodeSearch);
 
-    boolean existsCommonCode(CommonCodeSearch commonCodeSearch);
-
     int insertCommonCode(CommonCodeSave commonCodeSave);
 
     int updateCommonCode(CommonCodeUpdate commonCodeUpdate);

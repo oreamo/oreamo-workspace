@@ -67,16 +67,6 @@
         </if>
     </select>
 
-    <select id="existsAction"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_ACTION
-             WHERE ACTION_CODE = #{actionCode}
-        )
-    </select>
-
     <insert id="insertAction"
             parameterType="com.oreamo.authority.model.ActionSave">
         INSERT INTO TB_ACTION (

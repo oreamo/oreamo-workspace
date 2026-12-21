@@ -50,16 +50,6 @@
         </if>
     </select>
 
-    <select id="existsUser"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_USER
-             WHERE USERNAME = #{username}
-        )
-    </select>
-
     <insert id="insertUser"
             parameterType="com.oreamo.user.model.UserSave">
         INSERT INTO TB_USER (
@@ -80,17 +70,6 @@
           , #{author}
         )
     </insert>
-
-    <select id="existsEnabledUserByRoleCode"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_USER
-             WHERE ROLE_CODE = #{roleCode}
-               AND IS_ENABLED = TRUE
-        )
-    </select>
 
     <update id="updateUser"
             parameterType="com.oreamo.user.model.UserUpdate">

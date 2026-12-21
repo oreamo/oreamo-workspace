@@ -1,6 +1,7 @@
 package com.oreamo.authority;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
@@ -14,6 +15,8 @@ import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.menu.MenuService;
+import com.oreamo.menu.model.Menu;
+import com.oreamo.menu.model.MenusSearch;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -44,16 +47,17 @@ public class ActionService {
 
     @Transactional(readOnly = true)
     public Action getAction(ActionSearch actionSearch) {
-        return actionRepository
-                .selectAction(actionSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ACTION));
+        Optional<Action> foundAction = actionRepository.selectAction(actionSearch);
+
+        return foundAction.orElseThrow(() -> new RestException(
+                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ACTION));
     }
 
     @Transactional
     public Action saveAction(ActionSave actionSave) {
         ActionSearch actionSearch = ActionSearch.ofActionCode(actionSave.getActionCode());
-        if (actionRepository.existsAction(actionSave.getActionCode())) {
+        Optional<Action> existingAction = actionRepository.selectAction(actionSearch);
+        if (existingAction.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Authority.Label.ACTION_CODE,
@@ -65,9 +69,9 @@ public class ActionService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        return actionRepository
-                .selectAction(actionSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
+        Optional<Action> foundAction = actionRepository.selectAction(actionSearch);
+
+        return foundAction.orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
     }
 
     @Transactional
@@ -86,11 +90,13 @@ public class ActionService {
 
     @Transactional
     public void deleteAction(ActionDelete actionDelete) {
-        Action action = getAction(ActionSearch.ofActionCode(actionDelete.getActionCode()));
+        ActionSearch actionSearch = ActionSearch.ofActionCode(actionDelete.getActionCode());
+        Action action = getAction(actionSearch);
         action.delete();
         validateDeletable(action.getActionCode());
 
-        int deletedCount = actionRepository.updateAction(ActionUpdate.ofDelete(actionDelete));
+        ActionUpdate actionUpdate = ActionUpdate.ofDelete(actionDelete);
+        int deletedCount = actionRepository.updateAction(actionUpdate);
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -112,7 +118,9 @@ public class ActionService {
     }
 
     private void validateDeletable(String actionCode) {
-        if (menuService.existsEnabledMenuByActionCode(actionCode)) {
+        MenusSearch menusSearch = MenusSearch.ofEnabledActionCode(actionCode);
+        Page<Menu> enabledMenus = menuService.getMenus(menusSearch);
+        if (!enabledMenus.isEmpty()) {
             throw new RestException(TranslationKey.Authority.Message.ACTION_DELETE_FAILURE_BY_MENUS);
         }
     }

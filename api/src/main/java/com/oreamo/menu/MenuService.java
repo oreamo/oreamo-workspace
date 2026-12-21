@@ -41,18 +41,18 @@ public class MenuService {
 
     @Transactional(readOnly = true)
     public Menu getMenu(MenuSearch menuSearch) {
-        return menuRepository
-                .selectMenu(menuSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Menu.Label.MENU));
+        Optional<Menu> foundMenu = menuRepository.selectMenu(menuSearch);
+
+        return foundMenu.orElseThrow(() ->
+                new RestException(TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Menu.Label.MENU));
     }
 
     @Transactional(readOnly = true)
     public List<MenuTreeNode> getMenuTree(String roleCode) {
+        ActionsSearch actionsSearch = ActionsSearch.ofEnabledRoleCode(roleCode);
+        List<RoleAction> roleActions = actionService.getRoleActions(actionsSearch);
         List<String> grantedActionCodes =
-                actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(roleCode)).stream()
-                        .map(RoleAction::getActionCode)
-                        .toList();
+                roleActions.stream().map(RoleAction::getActionCode).toList();
         if (CollectionUtils.isEmpty(grantedActionCodes)) {
             return List.of();
         }
@@ -79,14 +79,11 @@ public class MenuService {
         return roots;
     }
 
-    @Transactional(readOnly = true)
-    public boolean existsEnabledMenuByActionCode(String actionCode) {
-        return menuRepository.existsEnabledMenuByActionCode(actionCode);
-    }
-
     @Transactional
     public Menu saveMenu(MenuSave menuSave) {
-        if (menuRepository.existsMenu(menuSave.getMenuId())) {
+        MenuSearch menuSearch = MenuSearch.ofMenuId(menuSave.getMenuId());
+        Optional<Menu> existingMenu = menuRepository.selectMenu(menuSearch);
+        if (existingMenu.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Menu.Label.MENU,
@@ -104,7 +101,6 @@ public class MenuService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        MenuSearch menuSearch = MenuSearch.ofMenuId(menuSave.getMenuId());
         Optional<Menu> foundMenu = menuRepository.selectMenu(menuSearch);
 
         return foundMenu.orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
@@ -132,10 +128,12 @@ public class MenuService {
 
     @Transactional
     public void deleteMenu(MenuDelete menuDelete) {
-        Menu menu = getMenu(MenuSearch.ofMenuId(menuDelete.getMenuId()));
+        MenuSearch menuSearch = MenuSearch.ofMenuId(menuDelete.getMenuId());
+        Menu menu = getMenu(menuSearch);
         menu.delete();
 
-        int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(menuDelete));
+        MenuUpdate menuUpdate = MenuUpdate.ofDelete(menuDelete);
+        int deletedCount = menuRepository.updateMenu(menuUpdate);
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -167,14 +165,18 @@ public class MenuService {
     }
 
     private void deleteSubMenus(String menuId, String author) {
-        menuRepository.selectMenus(MenusSearch.ofParentMenuId(menuId)).forEach(subMenu -> {
+        MenusSearch subMenusSearch = MenusSearch.ofParentMenuId(menuId);
+        List<Menu> subMenus = menuRepository.selectMenus(subMenusSearch);
+        subMenus.forEach(subMenu -> {
             if (subMenu.isEnabled()) {
                 subMenu.delete();
 
-                int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(MenuDelete.builder()
+                MenuDelete subMenuDelete = MenuDelete.builder()
                         .menuId(subMenu.getMenuId())
                         .author(author)
-                        .build()));
+                        .build();
+                MenuUpdate subMenuUpdate = MenuUpdate.ofDelete(subMenuDelete);
+                int deletedCount = menuRepository.updateMenu(subMenuUpdate);
                 if (deletedCount == 0) {
                     throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
                 }
@@ -199,7 +201,8 @@ public class MenuService {
             return;
         }
 
-        Action action = actionService.getAction(ActionSearch.ofActionCode(actionCode));
+        ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
+        Action action = actionService.getAction(actionSearch);
 
         if (!action.isAccess()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION);

@@ -22,8 +22,6 @@ public interface ActionRepository {
 
     Optional<Action> selectAction(ActionSearch actionSearch);
 
-    boolean existsAction(String actionCode);
-
     int insertAction(ActionSave actionSave);
 
     int updateAction(ActionUpdate actionUpdate);

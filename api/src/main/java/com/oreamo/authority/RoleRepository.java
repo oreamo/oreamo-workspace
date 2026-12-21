@@ -18,8 +18,6 @@ public interface RoleRepository {
 
     Optional<Role> selectRole(RoleSearch roleSearch);
 
-    boolean existsRole(String roleCode);
-
     int insertRole(RoleSave roleSave);
 
     int updateRole(RoleUpdate roleUpdate);

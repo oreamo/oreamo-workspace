@@ -25,6 +25,9 @@ public class MenusSearch extends Pagination {
     @Schema(description = "Parent Menu Id", hidden = true)
     private String parentMenuId;
 
+    @Schema(description = "Action Code", hidden = true)
+    private String actionCode;
+
     @Schema(description = "Menu Name")
     private String menuName;
 
@@ -33,6 +36,10 @@ public class MenusSearch extends Pagination {
 
     @Schema(description = "Whether the data is enabled", example = "true")
     private Boolean isEnabled;
+
+    public static MenusSearch ofEnabledActionCode(String actionCode) {
+        return MenusSearch.builder().actionCode(actionCode).isEnabled(true).build();
+    }
 
     public static MenusSearch ofParentMenuId(String parentMenuId) {
         return MenusSearch.builder().parentMenuId(parentMenuId).build();

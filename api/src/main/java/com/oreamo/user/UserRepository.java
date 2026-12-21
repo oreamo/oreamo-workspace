@@ -20,11 +20,7 @@ public interface UserRepository {
 
     Optional<User> selectUser(UserSearch userSearch);
 
-    boolean existsUser(String username);
-
     int insertUser(UserSave userSave);
-
-    boolean existsEnabledUserByRoleCode(String roleCode);
 
     int updateUser(UserUpdate userUpdate);
 

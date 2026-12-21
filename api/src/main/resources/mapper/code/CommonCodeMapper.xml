@@ -61,17 +61,6 @@
         </if>
     </select>
 
-    <select id="existsCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeSearch"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_COMMON_CODE
-             WHERE GROUP_CODE  = #{groupCode}
-               AND COMMON_CODE = #{commonCode}
-        )
-    </select>
-
     <insert id="insertCommonCode"
             parameterType="com.oreamo.code.model.CommonCodeSave">
         INSERT INTO TB_COMMON_CODE (

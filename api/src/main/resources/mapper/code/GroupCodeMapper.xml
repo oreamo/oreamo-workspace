@@ -90,16 +90,6 @@
          ORDER BY GC.SORT_ORDER, CC.SORT_ORDER
     </select>
 
-    <select id="existsGroupCode"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_GROUP_CODE
-             WHERE GROUP_CODE = #{groupCode}
-        )
-    </select>
-
     <insert id="insertGroupCode"
             parameterType="com.oreamo.code.model.GroupCodeSave">
         INSERT INTO TB_GROUP_CODE (

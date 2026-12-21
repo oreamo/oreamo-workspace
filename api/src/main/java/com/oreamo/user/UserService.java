@@ -1,5 +1,7 @@
 package com.oreamo.user;
 
+import java.util.Optional;
+
 import com.github.pagehelper.Page;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
@@ -53,10 +55,10 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public User getUser(UserSearch userSearch) {
-        return userRepository
-                .selectUser(userSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.User.Label.USER));
+        Optional<User> foundUser = userRepository.selectUser(userSearch);
+
+        return foundUser.orElseThrow(() ->
+                new RestException(TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.User.Label.USER));
     }
 
     @Transactional(readOnly = true)
@@ -78,7 +80,8 @@ public class UserService {
     @Transactional
     public User saveUser(UserSave userSave) {
         UserSearch userSearch = UserSearch.ofUsername(userSave.getUsername());
-        if (userRepository.existsUser(userSave.getUsername())) {
+        Optional<User> existingUser = userRepository.selectUser(userSearch);
+        if (existingUser.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.User.Label.USERNAME,
@@ -91,14 +94,9 @@ public class UserService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        return userRepository
-                .selectUser(userSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
-    }
+        Optional<User> foundUser = userRepository.selectUser(userSearch);
 
-    @Transactional(readOnly = true)
-    public boolean existsEnabledUserByRoleCode(String roleCode) {
-        return userRepository.existsEnabledUserByRoleCode(roleCode);
+        return foundUser.orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
     }
 
     @Transactional
@@ -196,10 +194,12 @@ public class UserService {
 
     @Transactional
     public void deleteUser(UserDelete userDelete) {
-        User user = getUser(UserSearch.ofUsername(userDelete.getUsername()));
+        UserSearch userSearch = UserSearch.ofUsername(userDelete.getUsername());
+        User user = getUser(userSearch);
         user.delete();
 
-        int deletedCount = userRepository.updateUser(UserUpdate.ofDelete(userDelete));
+        UserUpdate userUpdate = UserUpdate.ofDelete(userDelete);
+        int deletedCount = userRepository.updateUser(userUpdate);
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

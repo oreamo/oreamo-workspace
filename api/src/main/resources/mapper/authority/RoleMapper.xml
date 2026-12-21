@@ -53,16 +53,6 @@
          ORDER BY R.SORT_ORDER
     </select>
 
-    <select id="existsRole"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_ROLE
-             WHERE ROLE_CODE = #{roleCode}
-        )
-    </select>
-
     <insert id="insertRole"
             parameterType="com.oreamo.authority.model.RoleSave">
         INSERT INTO TB_ROLE (

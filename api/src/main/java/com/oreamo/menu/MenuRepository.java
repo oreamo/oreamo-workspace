@@ -20,13 +20,9 @@ public interface MenuRepository {
 
     Optional<Menu> selectMenu(MenuSearch menuSearch);
 
-    boolean existsMenu(String menuId);
-
     List<MenuTreeNode> selectMenuTreeNodes(List<String> actionCodes);
 
     int insertMenu(MenuSave menuSave);
-
-    boolean existsEnabledMenuByActionCode(String actionCode);
 
     int updateMenu(MenuUpdate menuUpdate);
 }

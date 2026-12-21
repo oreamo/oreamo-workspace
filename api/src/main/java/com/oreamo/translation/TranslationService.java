@@ -1,6 +1,7 @@
 package com.oreamo.translation;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.common.constant.TranslationKey;
@@ -39,11 +40,10 @@ public class TranslationService {
 
     @Transactional(readOnly = true)
     public Translation getTranslationOrThrow(TranslationSearch translationSearch) {
-        return translationRepository
-                .selectTranslation(translationSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE,
-                        TranslationKey.Translation.Label.TRANSLATION_CODE));
+        Optional<Translation> foundTranslation = translationRepository.selectTranslation(translationSearch);
+
+        return foundTranslation.orElseThrow(() -> new RestException(
+                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Translation.Label.TRANSLATION_CODE));
     }
 
     @Transactional
@@ -53,7 +53,8 @@ public class TranslationService {
                 translationSave.getTranslationType(),
                 translationSave.getTranslationCode(),
                 translationSave.getTranslationLocale());
-        if (translationRepository.existsTranslation(translationSearch)) {
+        Optional<Translation> existingTranslation = translationRepository.selectTranslation(translationSearch);
+        if (existingTranslation.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Translation.Label.TRANSLATION_CODE,
@@ -65,9 +66,9 @@ public class TranslationService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        return translationRepository
-                .selectTranslation(translationSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
+        Optional<Translation> foundTranslation = translationRepository.selectTranslation(translationSearch);
+
+        return foundTranslation.orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
     }
 
     @Transactional
@@ -84,9 +85,9 @@ public class TranslationService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        return translationRepository
-                .selectTranslation(translationSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.UPDATE_FAILURE));
+        Optional<Translation> foundTranslation = translationRepository.selectTranslation(translationSearch);
+
+        return foundTranslation.orElseThrow(() -> new RestException(TranslationKey.Common.Message.UPDATE_FAILURE));
     }
 
     @Transactional
@@ -98,7 +99,8 @@ public class TranslationService {
                 translationDelete.getTranslationLocale()));
         translation.delete();
 
-        int deletedCount = translationRepository.updateTranslation(TranslationUpdate.ofDelete(translationDelete));
+        TranslationUpdate translationUpdate = TranslationUpdate.ofDelete(translationDelete);
+        int deletedCount = translationRepository.updateTranslation(translationUpdate);
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

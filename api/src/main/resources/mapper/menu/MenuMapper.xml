@@ -32,6 +32,9 @@
             <if test="parentMenuId != null and parentMenuId != ''">
            AND M.PARENT_MENU_ID = #{parentMenuId}
             </if>
+            <if test="actionCode != null and actionCode != ''">
+           AND M.ACTION_CODE = #{actionCode}
+            </if>
             <if test="menuName != null and menuName != ''">
            AND M.MENU_NAME ILIKE CONCAT('%', #{menuName}, '%')
             </if>
@@ -68,16 +71,6 @@
             <if test="isEnabled != null">
            AND M.IS_ENABLED = #{isEnabled}
             </if>
-    </select>
-
-    <select id="existsMenu"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_MENU
-             WHERE MENU_ID = #{menuId}
-        )
     </select>
 
     <select id="selectMenuTreeNodes"
@@ -147,17 +140,6 @@
           , #{author}
         )
     </insert>
-
-    <select id="existsEnabledMenuByActionCode"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_MENU
-             WHERE ACTION_CODE = #{actionCode}
-               AND IS_ENABLED = TRUE
-        )
-    </select>
 
     <update id="updateMenu"
             parameterType="com.oreamo.menu.model.MenuUpdate">

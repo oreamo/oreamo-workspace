@@ -18,8 +18,6 @@ public interface GroupCodeRepository {
 
     Optional<GroupCode> selectGroupCode(GroupCodeSearch groupCodeSearch);
 
-    boolean existsGroupCode(String groupCode);
-
     int insertGroupCode(GroupCodeSave groupCodeSave);
 
     int updateGroupCode(GroupCodeUpdate groupCodeUpdate);
