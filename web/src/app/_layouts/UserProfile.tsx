@@ -75,7 +75,6 @@ export function UserProfile() {
     logout(undefined, {
       onSuccess: () => {
         toast({
-          type: "info",
           message: translate(TRANSLATION_KEY.user.message.LOGOUT_SUCCESS),
         });
       },

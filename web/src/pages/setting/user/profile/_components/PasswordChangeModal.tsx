@@ -60,7 +60,6 @@ export function PasswordChangeModal({
       size="small"
       actions={[
         {
-          status: "default",
           label: translate(TRANSLATION_KEY.common.label.CANCEL),
           onClick: handleClose,
         },

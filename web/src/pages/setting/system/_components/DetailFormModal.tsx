@@ -86,7 +86,6 @@ export function DetailFormModal<TFieldValues extends FieldValues>({
       title={translate(labelKey)}
       actions={[
         {
-          status: "default",
           label: !readonly
             ? translate(TRANSLATION_KEY.common.label.CANCEL)
             : translate(TRANSLATION_KEY.common.label.CLOSE),

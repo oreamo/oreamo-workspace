@@ -4,6 +4,5 @@ import { useAction } from "@/resources/_hooks/useAction";
 export function useTranslationSave() {
   return useAction<TranslationSave, Translation>({
     url: "/translations",
-    method: "post",
   });
 }

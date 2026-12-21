@@ -96,7 +96,6 @@ export function DataGridToolbar<R>({
             resetChanges();
             onModeChange("read");
             toast({
-              type: "info",
               message: translate(
                 TRANSLATION_KEY.common.message.OPERATE_SUCCESS,
               ),

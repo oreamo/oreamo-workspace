@@ -103,7 +103,6 @@ export function MenuGrid({
     <Card>
       <DataGrid<Menu>
         title={translate(TRANSLATION_KEY.menu.label.MENU)}
-        visibleRowCount={10}
         readonly={!hasWriteActions}
         rowData={rowData}
         columnDefs={[

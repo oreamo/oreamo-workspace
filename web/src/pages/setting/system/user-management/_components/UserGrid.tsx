@@ -129,7 +129,6 @@ export function UserGrid({
     <Card>
       <DataGrid<User>
         title={translate(TRANSLATION_KEY.user.label.USER)}
-        visibleRowCount={10}
         readonly={!hasWriteActions && !hasPasswordResetAction}
         rowData={rowData}
         columnDefs={[
