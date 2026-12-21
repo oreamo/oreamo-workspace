@@ -4,8 +4,10 @@ import java.util.List;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
+import com.oreamo.authority.model.ActionArchive;
 import com.oreamo.authority.model.ActionDelete;
 import com.oreamo.authority.model.ActionOperation;
+import com.oreamo.authority.model.ActionRestore;
 import com.oreamo.authority.model.ActionSave;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionUpdate;
@@ -47,8 +49,7 @@ public class ActionService {
     @Transactional
     public Action saveAction(ActionSave actionSave) {
         ActionSearch actionSearch = ActionSearch.ofActionCode(actionSave.getActionCode());
-        boolean actionAlreadyExist = actionRepository.selectAction(actionSearch).isPresent();
-        if (actionAlreadyExist) {
+        if (actionRepository.existsAction(actionSave.getActionCode())) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Authority.Label.ACTION_CODE,
@@ -77,11 +78,28 @@ public class ActionService {
     }
 
     @Transactional
-    public void deleteAction(ActionDelete actionDelete) {
-        ActionSearch actionSearch = ActionSearch.ofActionCode(actionDelete.getActionCode());
-        getAction(actionSearch);
+    public void archiveAction(ActionArchive actionArchive) {
+        getAction(ActionSearch.ofActionCode(actionArchive.getActionCode()));
 
-        actionRepository.deleteRoleActionsByActionDelete(actionDelete);
+        int archivedCount = actionRepository.archiveAction(actionArchive);
+        if (archivedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void restoreAction(ActionRestore actionRestore) {
+        getAction(ActionSearch.ofActionCode(actionRestore.getActionCode()));
+
+        int restoredCount = actionRepository.restoreAction(actionRestore);
+        if (restoredCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void deleteAction(ActionDelete actionDelete) {
+        getAction(ActionSearch.ofActionCode(actionDelete.getActionCode()));
 
         int deletedCount = actionRepository.deleteAction(actionDelete);
         if (deletedCount == 0) {
@@ -91,8 +109,8 @@ public class ActionService {
 
     @Transactional
     public void operateActions(ActionOperation actionOperation) {
-        if (actionOperation.hasDeleteTargets()) {
-            actionOperation.getActionDeletes().forEach(this::deleteAction);
+        if (actionOperation.hasArchiveTargets()) {
+            actionOperation.getActionArchives().forEach(this::archiveAction);
         }
 
         if (actionOperation.hasUpdateTargets()) {

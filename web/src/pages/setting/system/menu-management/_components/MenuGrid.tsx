@@ -13,7 +13,6 @@ import { ACTION_TYPE } from "@/constants/code-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -38,8 +37,8 @@ export function MenuGrid({
   const [openMenuDialog, setOpenMenuDialog] = useState(false);
   const [editMenuTarget, setEditMenuTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
-  const { activeOptions, getActiveName } = useActiveOptions();
+  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
+    useCodeOptions(["DATA_STATUS", "MENU_TYPE"]);
   const { translate } = useTranslate();
 
   const { data: actionInfos = [] } = useActionInfos();
@@ -51,7 +50,7 @@ export function MenuGrid({
   const hasWriteActions = hasActions([
     ACTION.ACT_MENU_CREATE,
     ACTION.ACT_MENU_UPDATE,
-    ACTION.ACT_MENU_DELETE,
+    ACTION.ACT_MENU_ARCHIVE,
   ]);
 
   const { mutate: operateMenus } = useMenuOperation();
@@ -61,7 +60,7 @@ export function MenuGrid({
   };
 
   const handleSaveMenus = (
-    { newRows, editedRows, deletedRows }: DataGridSavePayload<Menu>,
+    { newRows, editedRows, archivedRows }: DataGridSavePayload<Menu>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateMenus(
@@ -75,16 +74,14 @@ export function MenuGrid({
           sortOrder: row.sortOrder,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          isActive: row.isActive,
         })),
         menuUpdates: editedRows.map((row) => ({
           menuId: row.menuId,
           menuName: row.menuName,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          isActive: row.isActive,
         })),
-        menuDeletes: deletedRows.map((row) => ({
+        menuArchives: archivedRows.map((row) => ({
           menuId: row.menuId,
         })),
       },
@@ -210,20 +207,14 @@ export function MenuGrid({
             },
           },
           {
-            field: "isActive",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
+            field: "dataStatus",
+            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: activeOptions,
-              },
             },
             valueFormatter: (params) => {
-              return getActiveName(params.value);
+              return getOptionName("DATA_STATUS", params.value) ?? "";
             },
           },
           {
@@ -261,6 +252,9 @@ export function MenuGrid({
             },
           },
         ]}
+        archiveWarning={translate(
+          TRANSLATION_KEY.menu.message.MENU_ARCHIVE_WARNING,
+        )}
         onAdd={handleAddMenu}
         onDetail={handleDetailMenu}
         onSave={handleSaveMenus}

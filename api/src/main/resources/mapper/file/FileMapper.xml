@@ -14,7 +14,7 @@
              , F.FILE_PATH
           FROM TB_FILE F
          WHERE F.FILE_GROUP_ID = #{fileGroupId}
-           AND F.IS_ACTIVE     = TRUE
+           AND F.DATA_STATUS   = 'ENABLED'
          ORDER BY F.CREATED_AT, F.FILE_NAME
     </select>
 
@@ -31,7 +31,7 @@
           FROM TB_FILE F
          WHERE F.FILE_GROUP_ID = #{fileGroupId}
            AND F.FILE_ID       = #{fileId}
-           AND F.IS_ACTIVE     = TRUE
+           AND F.DATA_STATUS   = 'ENABLED'
     </select>
 
     <insert id="insertFiles"
@@ -65,7 +65,7 @@
     <update id="deleteFiles"
             parameterType="com.oreamo.file.model.FileUpload">
         UPDATE TB_FILE
-           SET IS_ACTIVE     = FALSE
+           SET DATA_STATUS   = 'DISABLED'
              , UPDATED_BY    = #{author}
              , UPDATED_AT    = NOW()
          WHERE FILE_GROUP_ID = #{fileGroupId}
@@ -73,18 +73,18 @@
         <foreach collection="deleteFileIds" item="deleteFileId" open="(" separator="," close=")">
             #{deleteFileId}
         </foreach>
-           AND IS_ACTIVE     = TRUE
+           AND DATA_STATUS   = 'ENABLED'
     </update>
 
     <update id="deleteFile"
             parameterType="com.oreamo.file.model.FileDelete">
         UPDATE TB_FILE
-           SET IS_ACTIVE     = FALSE
+           SET DATA_STATUS   = 'DISABLED'
              , UPDATED_BY    = #{author}
              , UPDATED_AT    = NOW()
          WHERE FILE_GROUP_ID = #{fileGroupId}
            AND FILE_ID       = #{fileId}
-           AND IS_ACTIVE     = TRUE
+           AND DATA_STATUS   = 'ENABLED'
     </update>
 
 </mapper>

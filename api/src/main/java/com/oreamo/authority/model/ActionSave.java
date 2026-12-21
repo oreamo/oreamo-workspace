@@ -33,10 +33,6 @@ public class ActionSave extends OperationAuthor {
     @Schema(description = "Action Description")
     private String actionDescription;
 
-    @Schema(description = "Is Active", example = "true")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
-
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)

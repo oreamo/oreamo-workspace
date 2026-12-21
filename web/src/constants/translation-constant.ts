@@ -11,7 +11,7 @@ export const TRANSLATION_KEY = {
       STATUS: "common.label.STATUS",
       NEW: "common.label.NEW",
       ADD: "common.label.ADD",
-      REMOVE: "common.label.REMOVE",
+      ARCHIVE: "common.label.ARCHIVE",
       RESTORE: "common.label.RESTORE",
       RESET: "common.label.RESET",
       RELOAD: "common.label.RELOAD",
@@ -21,9 +21,7 @@ export const TRANSLATION_KEY = {
       CLOSE: "common.label.CLOSE",
       DESCRIPTION: "common.label.DESCRIPTION",
       SORT_ORDER: "common.label.SORT_ORDER",
-      IS_ACTIVE: "common.label.IS_ACTIVE",
-      ACTIVE: "common.label.ACTIVE",
-      INACTIVE: "common.label.INACTIVE",
+      DATA_STATUS: "common.label.DATA_STATUS",
       CREATED_BY: "common.label.CREATED_BY",
       CREATED_AT: "common.label.CREATED_AT",
       UPDATED_BY: "common.label.UPDATED_BY",
@@ -34,6 +32,10 @@ export const TRANSLATION_KEY = {
       DISCARD_CHANGES_CONFIRM: "common.message.DISCARD_CHANGES_CONFIRM",
       OPERATE_CONFIRM: "common.message.OPERATE_CONFIRM",
       OPERATE_SUCCESS: "common.message.OPERATE_SUCCESS",
+      ARCHIVE_CONFIRM: "common.message.ARCHIVE_CONFIRM",
+      ARCHIVE_SUCCESS: "common.message.ARCHIVE_SUCCESS",
+      RESTORE_CONFIRM: "common.message.RESTORE_CONFIRM",
+      RESTORE_SUCCESS: "common.message.RESTORE_SUCCESS",
       DELETE_CONFIRM: "common.message.DELETE_CONFIRM",
       DELETE_SUCCESS: "common.message.DELETE_SUCCESS",
       DELETE_FAILURE: "common.message.DELETE_FAILURE",
@@ -66,6 +68,10 @@ export const TRANSLATION_KEY = {
       GROUP_CODE_NAME: "code.label.GROUP_CODE_NAME",
       COMMON_CODE: "code.label.COMMON_CODE",
       COMMON_CODE_NAME: "code.label.COMMON_CODE_NAME",
+    },
+    message: {
+      GROUP_CODE_ARCHIVE_WARNING: "code.message.GROUP_CODE_ARCHIVE_WARNING",
+      GROUP_CODE_DELETE_WARNING: "code.message.GROUP_CODE_DELETE_WARNING",
     },
   },
   llm: {
@@ -118,6 +124,8 @@ export const TRANSLATION_KEY = {
     message: {
       ICON_NAME_VALIDATION_FAILURE: "menu.message.ICON_NAME_VALIDATION_FAILURE",
       ICON_NAME_GUIDE: "menu.message.ICON_NAME_GUIDE",
+      MENU_ARCHIVE_WARNING: "menu.message.MENU_ARCHIVE_WARNING",
+      MENU_DELETE_WARNING: "menu.message.MENU_DELETE_WARNING",
     },
   },
   translation: {
@@ -141,6 +149,10 @@ export const TRANSLATION_KEY = {
       ACTION_CODE: "authority.label.ACTION_CODE",
       ACTION_NAME: "authority.label.ACTION_NAME",
       ACTION_TYPE: "authority.label.ACTION_TYPE",
+    },
+    message: {
+      ROLE_ARCHIVE_WARNING: "authority.message.ROLE_ARCHIVE_WARNING",
+      ACTION_ARCHIVE_WARNING: "authority.message.ACTION_ARCHIVE_WARNING",
     },
   },
   user: {

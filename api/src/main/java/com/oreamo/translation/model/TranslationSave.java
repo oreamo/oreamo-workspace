@@ -1,7 +1,6 @@
 package com.oreamo.translation.model;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
@@ -36,8 +35,4 @@ public class TranslationSave extends OperationAuthor {
     @Schema(description = "Translation Content")
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
-
-    @Schema(description = "Is Active")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
 }

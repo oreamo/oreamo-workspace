@@ -8,9 +8,11 @@ import com.oreamo.common.dto.PageResponse;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 import com.oreamo.user.model.User;
+import com.oreamo.user.model.UserArchive;
 import com.oreamo.user.model.UserDelete;
 import com.oreamo.user.model.UserOperation;
 import com.oreamo.user.model.UserPasswordReset;
+import com.oreamo.user.model.UserRestore;
 import com.oreamo.user.model.UserSave;
 import com.oreamo.user.model.UserSearch;
 import com.oreamo.user.model.UserUpdate;
@@ -71,6 +73,22 @@ public class UserController {
         return RestResponse.ofSuccess(null);
     }
 
+    @Operation(summary = "Put User Archive")
+    @PutMapping("/{username}/archive")
+    @Authorize(actions = ActionCode.ACT_USER_ARCHIVE)
+    public RestResponse<Boolean> putUserArchive(@Valid @RequestBody UserArchive userArchive) {
+        userService.archiveUser(userArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put User Restore")
+    @PutMapping("/{username}/restore")
+    @Authorize(actions = ActionCode.ACT_USER_RESTORE)
+    public RestResponse<Boolean> putUserRestore(@Valid @RequestBody UserRestore userRestore) {
+        userService.restoreUser(userRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete User")
     @DeleteMapping("/{username}")
     @Authorize(actions = ActionCode.ACT_USER_DELETE)
@@ -81,7 +99,7 @@ public class UserController {
 
     @Operation(summary = "Operate Users")
     @PostMapping("/operation")
-    @Authorize(actions = {ActionCode.ACT_USER_CREATE, ActionCode.ACT_USER_UPDATE, ActionCode.ACT_USER_DELETE})
+    @Authorize(actions = {ActionCode.ACT_USER_CREATE, ActionCode.ACT_USER_UPDATE, ActionCode.ACT_USER_ARCHIVE})
     public RestResponse<Boolean> operateUsers(@Valid @RequestBody UserOperation userOperation) {
         userService.operateUsers(userOperation);
         return RestResponse.ofSuccess(true);

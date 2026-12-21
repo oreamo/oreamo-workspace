@@ -8,13 +8,13 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.IS_ACTIVE
+             , R.DATA_STATUS
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
              , R.UPDATED_AT
           FROM TB_ROLE R
-         WHERE TRUE
+         WHERE R.DATA_STATUS != 'DELETED'
         <if test="roleName != null and roleName != ''">
            AND R.ROLE_NAME ILIKE CONCAT('%', #{roleName}, '%')
         </if>
@@ -28,8 +28,8 @@
                 </foreach>
            )
         </if>
-        <if test="isActive != null">
-           AND R.IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND R.DATA_STATUS = #{dataStatus}
         </if>
          ORDER BY R.SORT_ORDER
     </select>
@@ -40,17 +40,27 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.IS_ACTIVE
+             , R.DATA_STATUS
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
              , R.UPDATED_AT
           FROM TB_ROLE R
-         WHERE TRUE
+         WHERE R.DATA_STATUS != 'DELETED'
         <if test="roleCode != null and roleCode != ''">
            AND R.ROLE_CODE = #{roleCode}
         </if>
          ORDER BY R.SORT_ORDER
+    </select>
+
+    <select id="existsRole"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_ROLE
+             WHERE ROLE_CODE = #{roleCode}
+        )
     </select>
 
     <insert id="insertRole"
@@ -58,14 +68,12 @@
         INSERT INTO TB_ROLE (
             ROLE_CODE
           , ROLE_NAME
-          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
             #{roleCode}
           , #{roleName}
-          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -76,23 +84,41 @@
             parameterType="com.oreamo.authority.model.RoleUpdate">
         UPDATE TB_ROLE
            SET ROLE_NAME   = #{roleName}
-             , IS_ACTIVE   = #{isActive}
              , SORT_ORDER  = #{sortOrder}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE ROLE_CODE   = #{roleCode}
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
-    <delete id="deleteRole"
-            parameterType="com.oreamo.authority.model.RoleDelete">
-        DELETE FROM TB_ROLE
+    <update id="archiveRole"
+            parameterType="com.oreamo.authority.model.RoleArchive">
+        UPDATE TB_ROLE
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE ROLE_CODE = #{roleCode}
-    </delete>
+           AND DATA_STATUS = 'ENABLED'
+    </update>
 
-    <delete id="deleteRoleActionsByRoleDelete"
-            parameterType="com.oreamo.authority.model.RoleDelete">
-        DELETE FROM TB_ROLE_ACTION
+    <update id="restoreRole"
+            parameterType="com.oreamo.authority.model.RoleRestore">
+        UPDATE TB_ROLE
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE ROLE_CODE = #{roleCode}
-    </delete>
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteRole"
+            parameterType="com.oreamo.authority.model.RoleDelete">
+        UPDATE TB_ROLE
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE ROLE_CODE = #{roleCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>

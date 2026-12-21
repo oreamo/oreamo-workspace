@@ -24,7 +24,7 @@ export interface MenuTreeNode {
 
 export interface MenuSearch {
   menuName?: string;
-  isActive?: boolean;
+  dataStatus?: string;
 }
 
 export interface MenuSave {
@@ -36,7 +36,6 @@ export interface MenuSave {
   sortOrder: number;
   iconName?: string;
   actionCode?: string;
-  isActive: boolean;
 }
 
 export interface MenuUpdate {
@@ -44,15 +43,22 @@ export interface MenuUpdate {
   menuName: string;
   iconName?: string;
   actionCode?: string;
-  isActive: boolean;
 }
 
 export interface MenuDelete {
   menuId: string;
 }
 
+export interface MenuArchive {
+  menuId: string;
+}
+
+export interface MenuRestore {
+  menuId: string;
+}
+
 export interface MenuOperate {
   menuSaves?: MenuSave[];
   menuUpdates?: MenuUpdate[];
-  menuDeletes?: MenuDelete[];
+  menuArchives?: MenuArchive[];
 }

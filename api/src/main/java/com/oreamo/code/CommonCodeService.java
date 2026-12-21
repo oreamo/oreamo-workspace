@@ -4,8 +4,10 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.code.model.CommonCode;
+import com.oreamo.code.model.CommonCodeArchive;
 import com.oreamo.code.model.CommonCodeDelete;
 import com.oreamo.code.model.CommonCodeOperation;
+import com.oreamo.code.model.CommonCodeRestore;
 import com.oreamo.code.model.CommonCodeSave;
 import com.oreamo.code.model.CommonCodeSearch;
 import com.oreamo.code.model.CommonCodeUpdate;
@@ -46,18 +48,14 @@ class CommonCodeService {
     public CommonCode saveCommonCode(CommonCodeSave commonCodeSave) {
         CommonCodeSearch searchForExistingCommonCode =
                 CommonCodeSearch.ofCode(commonCodeSave.getGroupCode(), commonCodeSave.getCommonCode());
-        Optional<CommonCode> optionalExistingCommonCode =
-                commonCodeRepository.selectCommonCode(searchForExistingCommonCode);
-        if (optionalExistingCommonCode.isPresent()) {
+        if (commonCodeRepository.existsCommonCode(searchForExistingCommonCode)) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Code.Label.COMMON_CODE,
                     commonCodeSave.getCommonCode());
         }
 
-        if (commonCodeSave.getIsActive()) {
-            validateGroupCodeEnabled(commonCodeSave.getGroupCode());
-        }
+        validateGroupCodeEnabled(commonCodeSave.getGroupCode());
 
         int createdCount = commonCodeRepository.insertCommonCode(commonCodeSave);
         if (createdCount == 0) {
@@ -80,10 +78,6 @@ class CommonCodeService {
                 .orElseThrow(() -> new RestException(
                         TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.COMMON_CODE));
 
-        if (commonCodeUpdate.getIsActive()) {
-            validateGroupCodeEnabled(commonCodeUpdate.getGroupCode());
-        }
-
         int updatedCount = commonCodeRepository.updateCommonCode(commonCodeUpdate);
         if (updatedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
@@ -95,13 +89,30 @@ class CommonCodeService {
     }
 
     @Transactional
+    public void archiveCommonCode(CommonCodeArchive commonCodeArchive) {
+        getCommonCode(CommonCodeSearch.ofCode(commonCodeArchive.getGroupCode(), commonCodeArchive.getCommonCode()));
+
+        int archivedCount = commonCodeRepository.archiveCommonCode(commonCodeArchive);
+        if (archivedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void restoreCommonCode(CommonCodeRestore commonCodeRestore) {
+        getCommonCode(CommonCodeSearch.ofCode(commonCodeRestore.getGroupCode(), commonCodeRestore.getCommonCode()));
+
+        validateGroupCodeEnabled(commonCodeRestore.getGroupCode());
+
+        int restoredCount = commonCodeRepository.restoreCommonCode(commonCodeRestore);
+        if (restoredCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
     public void deleteCommonCode(CommonCodeDelete commonCodeDelete) {
-        CommonCodeSearch commonCodeSearch =
-                CommonCodeSearch.ofCode(commonCodeDelete.getGroupCode(), commonCodeDelete.getCommonCode());
-        commonCodeRepository
-                .selectCommonCode(commonCodeSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.COMMON_CODE));
+        getCommonCode(CommonCodeSearch.ofCode(commonCodeDelete.getGroupCode(), commonCodeDelete.getCommonCode()));
 
         int deletedCount = commonCodeRepository.deleteCommonCode(commonCodeDelete);
         if (deletedCount == 0) {
@@ -111,8 +122,8 @@ class CommonCodeService {
 
     @Transactional
     public void operateCommonCodes(CommonCodeOperation commonCodeOperation) {
-        if (commonCodeOperation.hasDeleteTargets()) {
-            commonCodeOperation.getCommonCodeDeletes().forEach(this::deleteCommonCode);
+        if (commonCodeOperation.hasArchiveTargets()) {
+            commonCodeOperation.getCommonCodeArchives().forEach(this::archiveCommonCode);
         }
 
         if (commonCodeOperation.hasUpdateTargets()) {
@@ -131,8 +142,8 @@ class CommonCodeService {
                 .orElseThrow(() -> new RestException(
                         TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.GROUP_CODE));
 
-        if (!foundGroupCode.getIsActive()) {
-            throw new RestException(TranslationKey.Code.Message.COMMON_CODE_ENABLE_FAILURE_BY_DISABLED_GROUP_CODE);
+        if (!foundGroupCode.isEnabled()) {
+            throw new RestException(TranslationKey.Code.Message.COMMON_CODE_ENABLE_FAILURE_BY_ARCHIVED_GROUP_CODE);
         }
     }
 }

@@ -66,6 +66,22 @@ public class MenuController {
         return RestResponse.ofSuccess(null);
     }
 
+    @Operation(summary = "Put Menu Archive")
+    @PutMapping("/{menuId}/archive")
+    @Authorize(actions = ActionCode.ACT_MENU_ARCHIVE)
+    public RestResponse<Boolean> putMenuArchive(@Valid @RequestBody MenuArchive menuArchive) {
+        menuService.archiveMenu(menuArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Menu Restore")
+    @PutMapping("/{menuId}/restore")
+    @Authorize(actions = ActionCode.ACT_MENU_RESTORE)
+    public RestResponse<Boolean> putMenuRestore(@Valid @RequestBody MenuRestore menuRestore) {
+        menuService.restoreMenu(menuRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Menu")
     @DeleteMapping("/{menuId}")
     @Authorize(actions = ActionCode.ACT_MENU_DELETE)
@@ -76,7 +92,7 @@ public class MenuController {
 
     @Operation(summary = "Operate Menus")
     @PostMapping("/operation")
-    @Authorize(actions = {ActionCode.ACT_MENU_CREATE, ActionCode.ACT_MENU_UPDATE, ActionCode.ACT_MENU_DELETE})
+    @Authorize(actions = {ActionCode.ACT_MENU_CREATE, ActionCode.ACT_MENU_UPDATE, ActionCode.ACT_MENU_ARCHIVE})
     public RestResponse<Boolean> operateMenus(@Valid @RequestBody MenuOperate menuOperate) {
         menuService.operateMenus(menuOperate);
         return RestResponse.ofSuccess(true);

@@ -4,7 +4,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { useDataForm } from "@/components/data-form/hooks/useDataForm";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { RoleSearch } from "@/models/authority-model";
 import { useActionInfos } from "@/resources/authority/useActionInfos";
@@ -15,8 +15,9 @@ interface RoleSearchFormProps {
 }
 
 export function RoleSearchForm({ onSearch, onRefresh }: RoleSearchFormProps) {
-  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
+
+  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
 
   const { data: actionInfos = [] } = useActionInfos();
 
@@ -50,10 +51,10 @@ export function RoleSearchForm({ onSearch, onRefresh }: RoleSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <SelectInputField<RoleSearch, "isActive">
-          name="isActive"
-          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
-          options={activeOptions}
+        <SelectInputField<RoleSearch, "dataStatus">
+          name="dataStatus"
+          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+          options={getOptions("DATA_STATUS")}
         />
       </SearchForm.Item>
     </SearchForm>

@@ -1,7 +1,6 @@
 package com.oreamo.menu.model;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -33,12 +32,4 @@ public class MenuUpdate extends OperationAuthor {
 
     @Schema(description = "Action Code")
     private String actionCode;
-
-    @Schema(description = "Is Active", example = "true")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
-
-    public boolean hasIsActiveChanged(Menu menu) {
-        return !isActive.equals(menu.getIsActive());
-    }
 }

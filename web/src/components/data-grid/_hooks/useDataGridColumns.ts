@@ -147,6 +147,13 @@ export function useDataGridColumns<R extends object>({
 
           if (!isCellVisible(cell, params.node)) return false;
 
+          if (
+            (params.data as { dataStatus?: string } | undefined)?.dataStatus ===
+            "ARCHIVED"
+          ) {
+            return false;
+          }
+
           if (addable && getRowState(params.node) !== "new") return false;
 
           const editable = columnDef.editable;
@@ -216,7 +223,7 @@ export function useDataGridColumns<R extends object>({
             const rowState = params.node.id
               ? rowStatesRef.current.get(params.node.id)?.state
               : undefined;
-            const hasRowState = ["new", "edited", "deleted"].includes(
+            const hasRowState = ["new", "edited", "archived"].includes(
               rowState ?? "",
             );
 
@@ -228,8 +235,8 @@ export function useDataGridColumns<R extends object>({
                         return "AddCircleOutlined";
                       case "edited":
                         return "EditOutlined";
-                      case "deleted":
-                        return "DeleteOutlined";
+                      case "archived":
+                        return "ArchiveOutlined";
                       default:
                         return undefined;
                     }

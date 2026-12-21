@@ -2,7 +2,6 @@ package com.oreamo.user.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -37,8 +36,4 @@ public class UserUpdate extends OperationAuthor {
     @Schema(description = "Role Code", example = "ROLE_PROJECT_DEVELOPER")
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
-
-    @Schema(description = "Is Active", example = "true")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
 }

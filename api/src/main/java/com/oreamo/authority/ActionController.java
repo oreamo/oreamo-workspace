@@ -6,10 +6,12 @@ import jakarta.validation.Valid;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
+import com.oreamo.authority.model.ActionArchive;
 import com.oreamo.authority.model.ActionCode;
 import com.oreamo.authority.model.ActionDelete;
 import com.oreamo.authority.model.ActionInfo;
 import com.oreamo.authority.model.ActionOperation;
+import com.oreamo.authority.model.ActionRestore;
 import com.oreamo.authority.model.ActionSave;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionUpdate;
@@ -44,7 +46,7 @@ public class ActionController {
     @Operation(summary = "Get Action Infos")
     @GetMapping("/infos")
     public RestResponse<List<ActionInfo>> getActionInfos() {
-        Page<Action> actions = actionService.getActions(ActionsSearch.ofActive());
+        Page<Action> actions = actionService.getActions(ActionsSearch.ofEnabled());
         List<ActionInfo> actionInfos =
                 actions.stream().map(Action::toActionInfo).toList();
         return RestResponse.ofSuccess(actionInfos);
@@ -74,6 +76,22 @@ public class ActionController {
         return RestResponse.ofSuccess(null);
     }
 
+    @Operation(summary = "Put Action Archive")
+    @PutMapping("/{actionCode}/archive")
+    @Authorize(actions = ActionCode.ACT_ACTION_ARCHIVE)
+    public RestResponse<Boolean> putActionArchive(@Valid @RequestBody ActionArchive actionArchive) {
+        actionService.archiveAction(actionArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Action Restore")
+    @PutMapping("/{actionCode}/restore")
+    @Authorize(actions = ActionCode.ACT_ACTION_RESTORE)
+    public RestResponse<Boolean> putActionRestore(@Valid @RequestBody ActionRestore actionRestore) {
+        actionService.restoreAction(actionRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Action")
     @DeleteMapping("/{actionCode}")
     @Authorize(actions = ActionCode.ACT_ACTION_DELETE)
@@ -84,7 +102,7 @@ public class ActionController {
 
     @Operation(summary = "Operate Actions")
     @PostMapping("/operation")
-    @Authorize(actions = {ActionCode.ACT_ACTION_CREATE, ActionCode.ACT_ACTION_UPDATE, ActionCode.ACT_ACTION_DELETE})
+    @Authorize(actions = {ActionCode.ACT_ACTION_CREATE, ActionCode.ACT_ACTION_UPDATE, ActionCode.ACT_ACTION_ARCHIVE})
     public RestResponse<Boolean> operateActions(@Valid @RequestBody ActionOperation actionOperation) {
         actionService.operateActions(actionOperation);
         return RestResponse.ofSuccess(true);

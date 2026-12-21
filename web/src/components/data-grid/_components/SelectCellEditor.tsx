@@ -9,10 +9,7 @@ export interface SelectCellEditorParams {
   options: SelectInputOption[];
 }
 
-type SelectCellEditorProps = CustomCellEditorProps<
-  unknown,
-  string | number | boolean
-> &
+type SelectCellEditorProps = CustomCellEditorProps<unknown, string | number> &
   SelectCellEditorParams;
 
 export function SelectCellEditor({
@@ -26,7 +23,7 @@ export function SelectCellEditor({
     element?.focus();
   };
 
-  const handleChange = (nextValue: string | number | boolean | null) => {
+  const handleChange = (nextValue: string | number | null) => {
     onValueChange(nextValue);
   };
 

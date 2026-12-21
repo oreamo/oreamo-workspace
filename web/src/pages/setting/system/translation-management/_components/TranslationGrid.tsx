@@ -12,7 +12,6 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -36,19 +35,20 @@ export function TranslationGrid({
   const [editTranslationTarget, setEditTranslationTarget] =
     useState<Translation>();
 
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "TRANSLATION_GROUP",
-    "TRANSLATION_TYPE",
-    "TRANSLATION_LOCALE",
-  ]);
-  const { activeOptions, getActiveName } = useActiveOptions();
+  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
+    useCodeOptions([
+      "DATA_STATUS",
+      "TRANSLATION_GROUP",
+      "TRANSLATION_TYPE",
+      "TRANSLATION_LOCALE",
+    ]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_TRANSLATION_CREATE,
     ACTION.ACT_TRANSLATION_UPDATE,
-    ACTION.ACT_TRANSLATION_DELETE,
+    ACTION.ACT_TRANSLATION_ARCHIVE,
   ]);
 
   const { mutate: operateTranslations } = useTranslationOperation();
@@ -58,7 +58,7 @@ export function TranslationGrid({
   };
 
   const handleSaveTranslations = (
-    { newRows, editedRows, deletedRows }: DataGridSavePayload<Translation>,
+    { newRows, editedRows, archivedRows }: DataGridSavePayload<Translation>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateTranslations(
@@ -69,7 +69,6 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
-          isActive: row.isActive,
         })),
         translationUpdates: editedRows.map((row) => ({
           translationGroup: row.translationGroup,
@@ -77,9 +76,8 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
-          isActive: row.isActive,
         })),
-        translationDeletes: deletedRows.map((row) => ({
+        translationArchives: archivedRows.map((row) => ({
           translationGroup: row.translationGroup,
           translationType: row.translationType,
           translationCode: row.translationCode,
@@ -186,20 +184,14 @@ export function TranslationGrid({
             },
           },
           {
-            field: "isActive",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
+            field: "dataStatus",
+            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: activeOptions,
-              },
             },
             valueFormatter: (params) => {
-              return getActiveName(params.value);
+              return getOptionName("DATA_STATUS", params.value) ?? "";
             },
           },
           {

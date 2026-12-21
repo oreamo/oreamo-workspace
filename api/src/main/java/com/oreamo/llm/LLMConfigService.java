@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.oreamo.common.cipher.SecretCipher;
 import com.oreamo.common.constant.TranslationKey;
+import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.llm.model.LLMConfig;
 import com.oreamo.llm.model.LLMConfigDefaultUpdate;
@@ -59,8 +60,8 @@ public class LLMConfigService {
     public LLMConfig updateLLMConfig(LLMConfigUpdate llmConfigUpdate) {
         LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigUpdate.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
-        if (llmConfigUpdate.hasIsActive()) {
-            validateIsActiveChange(llmConfig, llmConfigUpdate.getIsActive());
+        if (llmConfigUpdate.hasDataStatus()) {
+            validateDataStatusChange(llmConfig, DataStatus.ofValue(llmConfigUpdate.getDataStatus()));
         } else {
             validateUpdatable(llmConfig);
             llmConfigUpdate.setLlmModel(llmConfigUpdate.getLlmModel().strip());
@@ -83,7 +84,7 @@ public class LLMConfigService {
     public LLMConfig changeDefaultLLMConfig(LLMConfigDefaultUpdate llmConfigDefaultUpdate) {
         LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigDefaultUpdate.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
-        if (!llmConfig.getIsActive()) {
+        if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DISABLED_DEFAULT_FAILURE);
         }
 
@@ -104,7 +105,7 @@ public class LLMConfigService {
 
     public void testLLMConfig(String llmKey) {
         LLMConfig llmConfig = getLLMConfig(LLMConfigSearch.ofLLMKey(llmKey));
-        if (!llmConfig.getIsActive()) {
+        if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_ARCHIVED_FAILURE);
         }
         llmConfigClient.postLLMConfigTest(llmConfig.getLlmKey()).unwrap();
@@ -126,22 +127,19 @@ public class LLMConfigService {
     }
 
     private void validateUpdatable(LLMConfig llmConfig) {
-        if (!llmConfig.getIsActive()) {
+        if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_ARCHIVED_FAILURE);
         }
     }
 
-    private void validateIsActiveChange(LLMConfig llmConfig, boolean isActive) {
-        if (!isActive && !llmConfig.canArchive()) {
+    private void validateDataStatusChange(LLMConfig llmConfig, DataStatus dataStatus) {
+        if (dataStatus.isArchived() && !llmConfig.canArchive()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DEFAULT_ARCHIVE_FAILURE);
         }
     }
 
     private void validateLLMKeyUnique(String llmKey) {
-        boolean isDuplicated = llmConfigRepository
-                .selectLLMConfig(LLMConfigSearch.ofLLMKey(llmKey))
-                .isPresent();
-        if (isDuplicated) {
+        if (llmConfigRepository.existsLLMConfig(llmKey)) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE, TranslationKey.LLM.Label.LLM_KEY, llmKey);
         }

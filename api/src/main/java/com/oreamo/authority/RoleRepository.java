@@ -4,7 +4,9 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Role;
+import com.oreamo.authority.model.RoleArchive;
 import com.oreamo.authority.model.RoleDelete;
+import com.oreamo.authority.model.RoleRestore;
 import com.oreamo.authority.model.RoleSave;
 import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.authority.model.RoleUpdate;
@@ -19,11 +21,15 @@ public interface RoleRepository {
 
     Optional<Role> selectRole(RoleSearch roleSearch);
 
+    boolean existsRole(String roleCode);
+
     int insertRole(RoleSave roleSave);
 
     int updateRole(RoleUpdate roleUpdate);
 
-    int deleteRole(RoleDelete roleDelete);
+    int archiveRole(RoleArchive roleArchive);
 
-    int deleteRoleActionsByRoleDelete(RoleDelete roleDelete);
+    int restoreRole(RoleRestore roleRestore);
+
+    int deleteRole(RoleDelete roleDelete);
 }

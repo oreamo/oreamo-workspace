@@ -15,11 +15,13 @@ import { RowEditState } from "@/types/ag-grid";
 interface UseDataGridRowStatesOptions<R extends object> {
   gridRef: RefObject<AgGridReact<R> | null>;
   rowDefaultValue?: Partial<R>;
+  archiveWarning?: string;
 }
 
 export function useDataGridRowStates<R extends object>({
   gridRef,
   rowDefaultValue,
+  archiveWarning,
 }: UseDataGridRowStatesOptions<R>) {
   const rowStatesRef = useRef<
     Map<string, { state: RowEditState; original?: R }>
@@ -109,31 +111,15 @@ export function useDataGridRowStates<R extends object>({
     }
   };
 
-  const removeRow = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes() ?? [];
-    const otherNodes = removeNewNodesFromGrid(selectedNodes);
-
-    otherNodes.forEach((node) => {
-      if (!node.id || !node.data) return;
-
-      const current = rowStatesRef.current.get(node.id);
-
-      rowStatesRef.current.set(node.id, {
-        state: "edited",
-        original: current?.original ?? { ...node.data },
-      });
-      node.setData({
-        ...node.data,
-        isActive: false,
-      } as R);
+  const stageArchiveRows = () => {
+    const selectedNodes = (
+      gridRef.current?.api.getSelectedNodes() ?? []
+    ).filter((node) => {
+      return (
+        (node.data as { dataStatus?: string } | undefined)?.dataStatus !==
+        "ARCHIVED"
+      );
     });
-
-    gridRef.current?.api.redrawRows({ rowNodes: otherNodes });
-    gridRef.current?.api.deselectAll();
-  };
-
-  const deleteRow = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes() ?? [];
     const otherNodes = removeNewNodesFromGrid(selectedNodes);
 
     otherNodes.forEach((node) => {
@@ -142,7 +128,7 @@ export function useDataGridRowStates<R extends object>({
       const current = rowStatesRef.current.get(node.id);
 
       rowStatesRef.current.set(node.id, {
-        state: "deleted",
+        state: "archived",
         original:
           current?.original ?? (node.data ? { ...node.data } : undefined),
       });
@@ -150,6 +136,20 @@ export function useDataGridRowStates<R extends object>({
 
     gridRef.current?.api.redrawRows({ rowNodes: otherNodes });
     gridRef.current?.api.deselectAll();
+  };
+
+  const archiveRow = () => {
+    if (!archiveWarning) {
+      stageArchiveRows();
+      return;
+    }
+
+    if ((gridRef.current?.api.getSelectedNodes() ?? []).length === 0) return;
+
+    confirm({
+      content: archiveWarning,
+      onConfirm: stageArchiveRows,
+    });
   };
 
   const restoreRow = () => {
@@ -201,12 +201,12 @@ export function useDataGridRowStates<R extends object>({
       .map(([id]) => gridRef.current?.api.getRowNode(id)?.data)
       .filter((data): data is R => !!data);
 
-    const deletedRows = entries
-      .filter(([, rowState]) => rowState.state === "deleted")
+    const archivedRows = entries
+      .filter(([, rowState]) => rowState.state === "archived")
       .map(([id]) => gridRef.current?.api.getRowNode(id)?.data)
       .filter((data): data is R => !!data);
 
-    return { newRows, editedRows, deletedRows };
+    return { newRows, editedRows, archivedRows };
   };
 
   const resetChanges = () => {
@@ -241,8 +241,7 @@ export function useDataGridRowStates<R extends object>({
   return {
     rowStatesRef,
     addRow,
-    removeRow,
-    deleteRow,
+    archiveRow,
     restoreRow,
     hasPendingChanges,
     discardChanges,

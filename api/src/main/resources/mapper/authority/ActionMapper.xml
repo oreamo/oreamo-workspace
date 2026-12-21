@@ -10,13 +10,13 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.IS_ACTIVE
+             , A.DATA_STATUS
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
              , A.UPDATED_AT
           FROM TB_ACTION A
-         WHERE TRUE
+         WHERE A.DATA_STATUS != 'DELETED'
         <if test="roleCode != null and roleCode != ''">
            AND EXISTS (
                SELECT 1 FROM TB_ROLE_ACTION RA
@@ -24,8 +24,8 @@
                   AND RA.ROLE_CODE = #{roleCode}
            )
         </if>
-        <if test="isActive != null">
-           AND A.IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND A.DATA_STATUS = #{dataStatus}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -40,9 +40,9 @@
          INNER JOIN TB_ACTION A
                  ON RA.ACTION_CODE = A.ACTION_CODE
          WHERE RA.ROLE_CODE = #{roleCode}
-        <if test="isActive != null">
-           AND R.IS_ACTIVE   = #{isActive}
-           AND A.IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND R.DATA_STATUS = #{dataStatus}
+           AND A.DATA_STATUS = #{dataStatus}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -55,16 +55,26 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.IS_ACTIVE
+             , A.DATA_STATUS
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
              , A.UPDATED_AT
           FROM TB_ACTION A
-         WHERE TRUE
+         WHERE A.DATA_STATUS != 'DELETED'
         <if test="actionCode != null and actionCode != ''">
            AND A.ACTION_CODE = #{actionCode}
         </if>
+    </select>
+
+    <select id="existsAction"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_ACTION
+             WHERE ACTION_CODE = #{actionCode}
+        )
     </select>
 
     <insert id="insertAction"
@@ -74,7 +84,6 @@
           , ACTION_NAME
           , ACTION_TYPE
           , ACTION_DESC
-          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -83,7 +92,6 @@
           , #{actionName}
           , #{actionType}
           , #{actionDescription}
-          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -95,23 +103,41 @@
         UPDATE TB_ACTION
            SET ACTION_NAME = #{actionName}
              , ACTION_DESC = #{actionDescription}
-             , IS_ACTIVE   = #{isActive}
              , SORT_ORDER  = #{sortOrder}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE ACTION_CODE = #{actionCode}
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
-    <delete id="deleteAction"
-            parameterType="com.oreamo.authority.model.ActionDelete">
-        DELETE FROM TB_ACTION
+    <update id="archiveAction"
+            parameterType="com.oreamo.authority.model.ActionArchive">
+        UPDATE TB_ACTION
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE ACTION_CODE = #{actionCode}
-    </delete>
+           AND DATA_STATUS = 'ENABLED'
+    </update>
 
-    <delete id="deleteRoleActionsByActionDelete"
-            parameterType="com.oreamo.authority.model.ActionDelete">
-        DELETE FROM TB_ROLE_ACTION
+    <update id="restoreAction"
+            parameterType="com.oreamo.authority.model.ActionRestore">
+        UPDATE TB_ACTION
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE ACTION_CODE = #{actionCode}
-    </delete>
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteAction"
+            parameterType="com.oreamo.authority.model.ActionDelete">
+        UPDATE TB_ACTION
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE ACTION_CODE = #{actionCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>

@@ -28,7 +28,7 @@ public class MenuOperate extends OperationAuthor {
     private List<MenuUpdate> menuUpdates;
 
     @Valid
-    private List<MenuDelete> menuDeletes;
+    private List<MenuArchive> menuArchives;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(menuSaves);
@@ -38,12 +38,12 @@ public class MenuOperate extends OperationAuthor {
         return !CollectionUtils.isEmpty(menuUpdates);
     }
 
-    public boolean hasDeleteTargets() {
-        return !CollectionUtils.isEmpty(menuDeletes);
+    public boolean hasArchiveTargets() {
+        return !CollectionUtils.isEmpty(menuArchives);
     }
 
-    public List<String> getDeleteMenuIds() {
-        return menuDeletes.stream().map(MenuDelete::getMenuId).collect(Collectors.toList());
+    public List<String> getArchiveMenuIds() {
+        return menuArchives.stream().map(MenuArchive::getMenuId).collect(Collectors.toList());
     }
 
     public List<String> getUpdateMenuIds() {
@@ -70,10 +70,10 @@ public class MenuOperate extends OperationAuthor {
                 .toList();
     }
 
-    public List<MenuDelete> getMenuDeletesSortedByHierarchy(Map<String, String> parentMenuIdsOfDeleteMenus) {
-        return menuDeletes.stream()
-                .sorted(Comparator.comparingInt((MenuDelete menuDelete) ->
-                                depthWithinBatch(menuDelete.getMenuId(), parentMenuIdsOfDeleteMenus))
+    public List<MenuArchive> getMenuArchivesSortedByHierarchy(Map<String, String> parentMenuIdsOfArchiveMenus) {
+        return menuArchives.stream()
+                .sorted(Comparator.comparingInt((MenuArchive menuArchive) ->
+                                depthWithinBatch(menuArchive.getMenuId(), parentMenuIdsOfArchiveMenus))
                         .reversed())
                 .toList();
     }
@@ -90,8 +90,8 @@ public class MenuOperate extends OperationAuthor {
             menuUpdates.forEach(menuUpdate -> menuUpdate.setAuthor(author));
         }
 
-        if (hasDeleteTargets()) {
-            menuDeletes.forEach(menuDelete -> menuDelete.setAuthor(author));
+        if (hasArchiveTargets()) {
+            menuArchives.forEach(menuArchive -> menuArchive.setAuthor(author));
         }
     }
 

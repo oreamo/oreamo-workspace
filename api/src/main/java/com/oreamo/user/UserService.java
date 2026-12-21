@@ -8,6 +8,7 @@ import com.oreamo.file.model.FileGroup;
 import com.oreamo.file.model.FileInfo;
 import com.oreamo.file.model.FilesSearch;
 import com.oreamo.user.model.User;
+import com.oreamo.user.model.UserArchive;
 import com.oreamo.user.model.UserDelete;
 import com.oreamo.user.model.UserOperation;
 import com.oreamo.user.model.UserPasswordChange;
@@ -16,6 +17,7 @@ import com.oreamo.user.model.UserPasswordUpdate;
 import com.oreamo.user.model.UserProfileImage;
 import com.oreamo.user.model.UserProfileImageDelete;
 import com.oreamo.user.model.UserProfileImageUpdate;
+import com.oreamo.user.model.UserRestore;
 import com.oreamo.user.model.UserSave;
 import com.oreamo.user.model.UserSearch;
 import com.oreamo.user.model.UserUpdate;
@@ -78,8 +80,7 @@ public class UserService {
     @Transactional
     public User saveUser(UserSave userSave) {
         UserSearch userSearch = UserSearch.ofUsername(userSave.getUsername());
-        boolean userAlreadyExist = userRepository.selectUser(userSearch).isPresent();
-        if (userAlreadyExist) {
+        if (userRepository.existsUser(userSave.getUsername())) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.User.Label.USERNAME,
@@ -115,7 +116,7 @@ public class UserService {
         UserSearch userSearch = UserSearch.ofUsername(userPasswordChange.getUsername());
         User foundUser = getUser(userSearch);
 
-        if (!foundUser.getIsActive()) {
+        if (!foundUser.isEnabled()) {
             throw new RestException(TranslationKey.User.Message.AUTHENTICATION_FAILURE);
         }
 
@@ -179,9 +180,28 @@ public class UserService {
     }
 
     @Transactional
+    public void archiveUser(UserArchive userArchive) {
+        getUser(UserSearch.ofUsername(userArchive.getUsername()));
+
+        int archivedUserCount = userRepository.archiveUser(userArchive);
+        if (archivedUserCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void restoreUser(UserRestore userRestore) {
+        getUser(UserSearch.ofUsername(userRestore.getUsername()));
+
+        int restoredUserCount = userRepository.restoreUser(userRestore);
+        if (restoredUserCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
     public void deleteUser(UserDelete userDelete) {
-        UserSearch userSearch = UserSearch.ofUsername(userDelete.getUsername());
-        getUser(userSearch);
+        getUser(UserSearch.ofUsername(userDelete.getUsername()));
 
         int deletedUserCount = userRepository.deleteUser(userDelete);
         if (deletedUserCount == 0) {
@@ -203,8 +223,8 @@ public class UserService {
 
     @Transactional
     public void operateUsers(UserOperation userOperation) {
-        if (userOperation.hasDeleteTargets()) {
-            userOperation.getUserDeletes().forEach(this::deleteUser);
+        if (userOperation.hasArchiveTargets()) {
+            userOperation.getUserArchives().forEach(this::archiveUser);
         }
 
         if (userOperation.hasUpdateTargets()) {

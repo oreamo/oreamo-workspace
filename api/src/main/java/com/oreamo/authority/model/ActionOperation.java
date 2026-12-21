@@ -24,7 +24,7 @@ public class ActionOperation extends OperationAuthor {
     private List<ActionUpdate> actionUpdates;
 
     @Valid
-    private List<ActionDelete> actionDeletes;
+    private List<ActionArchive> actionArchives;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(actionSaves);
@@ -34,8 +34,8 @@ public class ActionOperation extends OperationAuthor {
         return !CollectionUtils.isEmpty(actionUpdates);
     }
 
-    public boolean hasDeleteTargets() {
-        return !CollectionUtils.isEmpty(actionDeletes);
+    public boolean hasArchiveTargets() {
+        return !CollectionUtils.isEmpty(actionArchives);
     }
 
     @Override
@@ -50,8 +50,8 @@ public class ActionOperation extends OperationAuthor {
             actionUpdates.forEach(actionUpdate -> actionUpdate.setAuthor(author));
         }
 
-        if (hasDeleteTargets()) {
-            actionDeletes.forEach(actionDelete -> actionDelete.setAuthor(author));
+        if (hasArchiveTargets()) {
+            actionArchives.forEach(actionArchive -> actionArchive.setAuthor(author));
         }
     }
 }

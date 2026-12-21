@@ -51,7 +51,7 @@ export interface User extends DataRecord {
 export interface UserSearch {
   username?: string;
   roleCode?: string;
-  isActive?: boolean;
+  dataStatus?: string;
 }
 
 export interface UserSave {
@@ -60,7 +60,6 @@ export interface UserSave {
   email: string;
   password?: string;
   roleCode: string;
-  isActive: boolean;
 }
 
 export interface UserUpdate {
@@ -68,7 +67,6 @@ export interface UserUpdate {
   name: string;
   email: string;
   roleCode: string;
-  isActive: boolean;
 }
 
 export interface UserPasswordReset {
@@ -79,8 +77,16 @@ export interface UserDelete {
   username: string;
 }
 
+export interface UserArchive {
+  username: string;
+}
+
+export interface UserRestore {
+  username: string;
+}
+
 export interface UserOperate {
   userSaves?: UserSave[];
   userUpdates?: UserUpdate[];
-  userDeletes?: UserDelete[];
+  userArchives?: UserArchive[];
 }

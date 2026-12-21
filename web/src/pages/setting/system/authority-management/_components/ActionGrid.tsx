@@ -12,7 +12,6 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -36,15 +35,14 @@ export function ActionGrid({
   const [editActionTarget, setEditActionTarget] = useState<string>();
 
   const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["ACTION_TYPE"]);
-  const { activeOptions, getActiveName } = useActiveOptions();
+    useCodeOptions(["DATA_STATUS", "ACTION_TYPE"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_ACTION_CREATE,
     ACTION.ACT_ACTION_UPDATE,
-    ACTION.ACT_ACTION_DELETE,
+    ACTION.ACT_ACTION_ARCHIVE,
   ]);
 
   const { mutate: operateActions } = useActionOperation();
@@ -54,7 +52,7 @@ export function ActionGrid({
   };
 
   const handleSaveActions = (
-    { newRows, editedRows, deletedRows }: DataGridSavePayload<Action>,
+    { newRows, editedRows, archivedRows }: DataGridSavePayload<Action>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateActions(
@@ -65,16 +63,14 @@ export function ActionGrid({
           actionType: row.actionType,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          isActive: row.isActive,
         })),
         actionUpdates: editedRows.map((row) => ({
           actionCode: row.actionCode,
           actionName: row.actionName,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          isActive: row.isActive,
         })),
-        actionDeletes: deletedRows.map((row) => ({
+        actionArchives: archivedRows.map((row) => ({
           actionCode: row.actionCode,
         })),
       },
@@ -164,20 +160,14 @@ export function ActionGrid({
             },
           },
           {
-            field: "isActive",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
+            field: "dataStatus",
+            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: activeOptions,
-              },
             },
             valueFormatter: (params) => {
-              return getActiveName(params.value);
+              return getOptionName("DATA_STATUS", params.value) ?? "";
             },
           },
           {
@@ -217,6 +207,9 @@ export function ActionGrid({
         ]}
         pageInfo={pageInfo}
         onPaginationChange={onPaginationChange}
+        archiveWarning={translate(
+          TRANSLATION_KEY.authority.message.ACTION_ARCHIVE_WARNING,
+        )}
         onAdd={handleAddAction}
         onDetail={handleDetailAction}
         onSave={handleSaveActions}

@@ -7,9 +7,11 @@ import jakarta.validation.Valid;
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.ActionCode;
 import com.oreamo.authority.model.Role;
+import com.oreamo.authority.model.RoleArchive;
 import com.oreamo.authority.model.RoleDelete;
 import com.oreamo.authority.model.RoleInfo;
 import com.oreamo.authority.model.RoleOperation;
+import com.oreamo.authority.model.RoleRestore;
 import com.oreamo.authority.model.RoleSave;
 import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.authority.model.RoleUpdate;
@@ -44,7 +46,7 @@ public class RoleController {
     @Operation(summary = "Get Role Infos")
     @GetMapping("/infos")
     public RestResponse<List<RoleInfo>> getRoleInfos() {
-        Page<Role> roles = roleService.getRoles(RolesSearch.ofActive());
+        Page<Role> roles = roleService.getRoles(RolesSearch.ofEnabled());
         List<RoleInfo> roleInfos = roles.stream().map(Role::toRoleInfo).toList();
         return RestResponse.ofSuccess(roleInfos);
     }
@@ -73,6 +75,22 @@ public class RoleController {
         return RestResponse.ofSuccess(null);
     }
 
+    @Operation(summary = "Put Role Archive")
+    @PutMapping("/{roleCode}/archive")
+    @Authorize(actions = ActionCode.ACT_ROLE_ARCHIVE)
+    public RestResponse<Boolean> putRoleArchive(@Valid @RequestBody RoleArchive roleArchive) {
+        roleService.archiveRole(roleArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Role Restore")
+    @PutMapping("/{roleCode}/restore")
+    @Authorize(actions = ActionCode.ACT_ROLE_RESTORE)
+    public RestResponse<Boolean> putRoleRestore(@Valid @RequestBody RoleRestore roleRestore) {
+        roleService.restoreRole(roleRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Role")
     @DeleteMapping("/{roleCode}")
     @Authorize(actions = ActionCode.ACT_ROLE_DELETE)
@@ -83,7 +101,7 @@ public class RoleController {
 
     @Operation(summary = "Operate Roles")
     @PostMapping("/operation")
-    @Authorize(actions = {ActionCode.ACT_ROLE_CREATE, ActionCode.ACT_ROLE_UPDATE, ActionCode.ACT_ROLE_DELETE})
+    @Authorize(actions = {ActionCode.ACT_ROLE_CREATE, ActionCode.ACT_ROLE_UPDATE, ActionCode.ACT_ROLE_ARCHIVE})
     public RestResponse<Boolean> operateRoles(@Valid @RequestBody RoleOperation roleOperation) {
         roleService.operateRoles(roleOperation);
         return RestResponse.ofSuccess(true);

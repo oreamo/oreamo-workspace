@@ -10,9 +10,11 @@ import com.oreamo.common.dto.PageResponse;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 import com.oreamo.translation.model.Translation;
+import com.oreamo.translation.model.TranslationArchive;
 import com.oreamo.translation.model.TranslationDelete;
 import com.oreamo.translation.model.TranslationInfo;
 import com.oreamo.translation.model.TranslationOperation;
+import com.oreamo.translation.model.TranslationRestore;
 import com.oreamo.translation.model.TranslationSave;
 import com.oreamo.translation.model.TranslationSearch;
 import com.oreamo.translation.model.TranslationUpdate;
@@ -64,6 +66,22 @@ public class TranslationController {
         return RestResponse.ofSuccess(updatedTranslation);
     }
 
+    @Operation(summary = "Put Translation Archive")
+    @PutMapping("/{translationCode}/archive")
+    @Authorize(actions = ActionCode.ACT_TRANSLATION_ARCHIVE)
+    public RestResponse<Boolean> putTranslationArchive(@Valid @RequestBody TranslationArchive translationArchive) {
+        translationService.archiveTranslation(translationArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Translation Restore")
+    @PutMapping("/{translationCode}/restore")
+    @Authorize(actions = ActionCode.ACT_TRANSLATION_RESTORE)
+    public RestResponse<Boolean> putTranslationRestore(@Valid @RequestBody TranslationRestore translationRestore) {
+        translationService.restoreTranslation(translationRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Translation")
     @DeleteMapping("/{translationCode}")
     @Authorize(actions = ActionCode.ACT_TRANSLATION_DELETE)
@@ -78,7 +96,7 @@ public class TranslationController {
             actions = {
                 ActionCode.ACT_TRANSLATION_CREATE,
                 ActionCode.ACT_TRANSLATION_UPDATE,
-                ActionCode.ACT_TRANSLATION_DELETE
+                ActionCode.ACT_TRANSLATION_ARCHIVE
             })
     public RestResponse<Boolean> operateTranslations(@Valid @RequestBody TranslationOperation translationOperation) {
         translationService.operateTranslations(translationOperation);

@@ -14,6 +14,7 @@ import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useKeyConverter } from "@/hooks/useKeyConverter";
 import { useTranslate } from "@/hooks/useTranslate";
+import { DataStatus } from "@/models/common-model";
 import { LLMConfig, LLMConfigSave } from "@/models/llm-model";
 import { useLLMConfigArchive } from "@/resources/llm/useLLMConfigArchive";
 import { useLLMConfigDefaultUpdate } from "@/resources/llm/useLLMConfigDefaultUpdate";
@@ -220,7 +221,7 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
   };
 
   const isRegistered = !!llmConfig;
-  const isArchived = llmConfig?.isActive === false;
+  const isArchived = llmConfig?.dataStatus === DataStatus.ARCHIVED;
   const isDefault = llmConfig?.isDefault ?? false;
   const readonly = isRegistered && (!hasUpdateAction || isArchived);
   const apiKeyGuideKey = isRegistered
@@ -380,16 +381,6 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
             >
               {translate(TRANSLATION_KEY.llm.label.LLM_ARCHIVE)}
             </Button>
-            {hasDeleteAction && (
-              <Button
-                type="button"
-                status="caution"
-                disabled={isDefault}
-                onClick={handleDeleteClick}
-              >
-                {translate(TRANSLATION_KEY.common.label.DELETE)}
-              </Button>
-            )}
             <Button
               type="button"
               status="submit"

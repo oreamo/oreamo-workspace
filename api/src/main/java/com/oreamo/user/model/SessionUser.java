@@ -31,7 +31,7 @@ public class SessionUser implements UserDetails {
                 .password(user.getPassword())
                 .roleCode(user.getRoleCode())
                 .passwordChangeRequired(user.isPasswordChangeRequired())
-                .enabled(user.getIsActive())
+                .enabled(user.isEnabled())
                 .build();
     }
 

@@ -1,7 +1,6 @@
 package com.oreamo.code.model;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -33,8 +32,4 @@ public class CommonCodeUpdate extends OperationAuthor {
 
     @Schema(description = "Common Code Description")
     private String commonCodeDescription;
-
-    @Schema(description = "Is Active", example = "true")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
 }

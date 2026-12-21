@@ -46,7 +46,7 @@ public class AuthorizeAspect {
                 .orElseThrow(() -> new IllegalArgumentException(AUTHENTICATION_FAILURE_MESSAGE))
                 .getRoleCode();
 
-        List<RoleAction> roleActions = actionService.getRoleActions(ActionsSearch.ofActiveRoleCode(roleCode));
+        List<RoleAction> roleActions = actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(roleCode));
 
         boolean isNotAuthorized = Arrays.stream(authorize.actions())
                 .anyMatch(actionCode -> roleActions.stream().noneMatch(roleAction -> roleAction.isGranted(actionCode)));

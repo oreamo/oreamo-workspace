@@ -9,7 +9,7 @@ export interface MultiSelectCellEditorParams {
 
 type MultiSelectCellEditorProps = CustomCellEditorProps<
   unknown,
-  (string | number | boolean)[]
+  (string | number)[]
 > &
   MultiSelectCellEditorParams;
 
@@ -24,7 +24,7 @@ export function MultiSelectCellEditor({
     element?.focus();
   };
 
-  const handleChange = (nextValue: (string | number | boolean)[]) => {
+  const handleChange = (nextValue: (string | number)[]) => {
     onValueChange(nextValue);
   };
 

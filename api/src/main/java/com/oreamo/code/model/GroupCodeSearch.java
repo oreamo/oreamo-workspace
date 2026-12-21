@@ -18,8 +18,8 @@ public class GroupCodeSearch {
     @Schema(description = "Group Code")
     private String groupCode;
 
-    @Schema(description = "Is Active")
-    private Boolean isActive;
+    @Schema(description = "Data Status")
+    private String dataStatus;
 
     public static GroupCodeSearch ofGroupCode(String groupCode) {
         return GroupCodeSearch.builder().groupCode(groupCode).build();

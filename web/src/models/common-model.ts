@@ -16,11 +16,17 @@ export type Failure = {
 };
 
 export interface DataRecord {
-  isActive: boolean;
+  dataStatus: DataStatus;
   createdBy: string;
   createdAt: Date;
   updatedBy: string;
   updatedAt: Date;
+}
+
+export enum DataStatus {
+  ENABLED = "ENABLED",
+  ARCHIVED = "ARCHIVED",
+  DELETED = "DELETED",
 }
 
 export interface Pagination {

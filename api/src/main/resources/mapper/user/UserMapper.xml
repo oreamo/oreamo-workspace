@@ -9,21 +9,21 @@
              , U.NAME
              , U.EMAIL
              , U.ROLE_CODE
-             , U.IS_ACTIVE
+             , U.DATA_STATUS
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
              , U.UPDATED_AT
           FROM TB_USER U
-         WHERE TRUE
+         WHERE U.DATA_STATUS != 'DELETED'
         <if test="username != null and username != ''">
            AND U.USERNAME = #{username}
         </if>
         <if test="roleCode != null and roleCode != ''">
            AND U.ROLE_CODE = #{roleCode}
         </if>
-        <if test="isActive != null">
-           AND U.IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND U.DATA_STATUS = #{dataStatus}
         </if>
          ORDER BY U.USERNAME
     </select>
@@ -38,15 +38,26 @@
              , U.PASSWORD_CHANGED_AT
              , U.ROLE_CODE
              , U.PROFILE_IMAGE_FILE_GROUP_ID
-             , U.IS_ACTIVE
+             , U.DATA_STATUS
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
              , U.UPDATED_AT
           FROM TB_USER U
+         WHERE U.DATA_STATUS != 'DELETED'
         <if test="username != null and username != ''">
-         WHERE U.USERNAME = #{username}
+           AND U.USERNAME = #{username}
         </if>
+    </select>
+
+    <select id="existsUser"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_USER
+             WHERE USERNAME = #{username}
+        )
     </select>
 
     <insert id="insertUser"
@@ -57,7 +68,6 @@
           , EMAIL
           , PASSWORD
           , ROLE_CODE
-          , IS_ACTIVE
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -66,7 +76,6 @@
           , #{email}
           , #{password}
           , #{roleCode}
-          , #{isActive}
           , #{author}
           , #{author}
         )
@@ -83,13 +92,11 @@
         <if test="email != null and email != ''">
              , EMAIL       = #{email}
         </if>
-        <if test="isActive != null">
-             , IS_ACTIVE   = #{isActive}
-        </if>
         <if test="roleCode != null and roleCode != ''">
              , ROLE_CODE   = #{roleCode}
         </if>
          WHERE USERNAME    = #{username}
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
     <update id="updateUserPassword"
@@ -118,10 +125,34 @@
          WHERE USERNAME                    = #{username}
     </update>
 
-    <delete id="deleteUser"
-            parameterType="com.oreamo.user.model.UserDelete">
-        DELETE FROM TB_USER
+    <update id="archiveUser"
+            parameterType="com.oreamo.user.model.UserArchive">
+        UPDATE TB_USER
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE USERNAME = #{username}
-    </delete>
+           AND DATA_STATUS = 'ENABLED'
+    </update>
+
+    <update id="restoreUser"
+            parameterType="com.oreamo.user.model.UserRestore">
+        UPDATE TB_USER
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE USERNAME = #{username}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteUser"
+            parameterType="com.oreamo.user.model.UserDelete">
+        UPDATE TB_USER
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE USERNAME = #{username}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>

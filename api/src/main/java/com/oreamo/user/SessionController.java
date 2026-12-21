@@ -43,7 +43,7 @@ public class SessionController {
     @GetMapping("/user-info")
     public RestResponse<SessionUserInfo> getSessionUserInfo(@AuthenticationPrincipal SessionUser sessionUser) {
         List<RoleAction> roleActions =
-                actionService.getRoleActions(ActionsSearch.ofActiveRoleCode(sessionUser.getRoleCode()));
+                actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(sessionUser.getRoleCode()));
         UserSearch userSearch = UserSearch.ofUsername(sessionUser.getUsername());
         User user = userService.getUser(userSearch);
         UserProfileImage userProfileImage = userService.getUserProfileImage(userSearch);

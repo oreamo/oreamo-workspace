@@ -13,13 +13,13 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.IS_ACTIVE
+             , M.DATA_STATUS
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
              , M.UPDATED_AT
           FROM TB_MENU M
-         WHERE TRUE
+         WHERE M.DATA_STATUS != 'DELETED'
             <if test="menuId != null and menuId != ''">
            AND M.MENU_ID = #{menuId}
             </if>
@@ -38,8 +38,8 @@
             <if test="menuType != null and menuType != ''">
            AND M.MENU_TYPE = #{menuType}
             </if>
-            <if test="isActive != null">
-           AND M.IS_ACTIVE   = #{isActive}
+            <if test="dataStatus != null and dataStatus != ''">
+           AND M.DATA_STATUS = #{dataStatus}
             </if>
          ORDER BY M.SORT_ORDER
     </select>
@@ -55,19 +55,29 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.IS_ACTIVE
+             , M.DATA_STATUS
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
              , M.UPDATED_AT
           FROM TB_MENU M
-         WHERE TRUE
+         WHERE M.DATA_STATUS != 'DELETED'
             <if test="menuId != null and menuId != ''">
            AND M.MENU_ID = #{menuId}
             </if>
-            <if test="isActive != null">
-           AND M.IS_ACTIVE   = #{isActive}
+            <if test="dataStatus != null and dataStatus != ''">
+           AND M.DATA_STATUS = #{dataStatus}
             </if>
+    </select>
+
+    <select id="existsMenu"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_MENU
+             WHERE MENU_ID = #{menuId}
+        )
     </select>
 
     <select id="selectMenuTreeNodes"
@@ -85,7 +95,7 @@
             <foreach item="actionCode" collection="actionCodes" open="(" separator="," close=")">
                 #{actionCode}
             </foreach>
-               AND M.IS_ACTIVE   = TRUE
+               AND M.DATA_STATUS = 'ENABLED'
 
              UNION
 
@@ -98,7 +108,7 @@
                  , P.ICON_NAME
               FROM TB_MENU P
              INNER JOIN MENU_TREE_NODE C ON P.MENU_ID = C.PARENT_MENU_ID
-             WHERE P.IS_ACTIVE   = TRUE
+             WHERE P.DATA_STATUS = 'ENABLED'
         )
         SELECT DISTINCT MENU_ID
                       , MENU_NAME
@@ -122,7 +132,6 @@
           , SORT_ORDER
           , ICON_NAME
           , ACTION_CODE
-          , IS_ACTIVE
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -134,7 +143,6 @@
           , #{sortOrder}
           , #{iconName}
           , NULLIF(#{actionCode}, '')
-          , #{isActive}
           , #{author}
           , #{author}
         )
@@ -146,14 +154,24 @@
            SET MENU_NAME   = #{menuName}
              , ICON_NAME   = #{iconName}
              , ACTION_CODE = NULLIF(#{actionCode}, '')
-             , IS_ACTIVE   = #{isActive}
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE MENU_ID     = #{menuId}
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
-    <update id="updateSubMenusByMenuUpdate"
-            parameterType="com.oreamo.menu.model.MenuUpdate">
+    <update id="archiveMenu"
+            parameterType="com.oreamo.menu.model.MenuArchive">
+        UPDATE TB_MENU
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE MENU_ID     = #{menuId}
+           AND DATA_STATUS = 'ENABLED'
+    </update>
+
+    <update id="archiveSubMenusByMenuArchive"
+            parameterType="com.oreamo.menu.model.MenuArchive">
         WITH RECURSIVE SUB_MENU AS (
             SELECT M.MENU_ID
               FROM TB_MENU M
@@ -164,15 +182,49 @@
              INNER JOIN SUB_MENU S ON M.PARENT_MENU_ID = S.MENU_ID
         )
         UPDATE TB_MENU
-           SET IS_ACTIVE   = #{isActive}
+           SET DATA_STATUS = 'ARCHIVED'
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE MENU_ID IN (SELECT MENU_ID FROM SUB_MENU)
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
-    <delete id="deleteMenu"
-            parameterType="com.oreamo.menu.model.MenuDelete">
-        DELETE FROM TB_MENU
+    <update id="restoreMenu"
+            parameterType="com.oreamo.menu.model.MenuRestore">
+        UPDATE TB_MENU
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE MENU_ID     = #{menuId}
-    </delete>
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteMenu"
+            parameterType="com.oreamo.menu.model.MenuDelete">
+        UPDATE TB_MENU
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE MENU_ID     = #{menuId}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteSubMenusByMenuDelete"
+            parameterType="com.oreamo.menu.model.MenuDelete">
+        WITH RECURSIVE SUB_MENU AS (
+            SELECT M.MENU_ID
+              FROM TB_MENU M
+             WHERE M.PARENT_MENU_ID = #{menuId}
+             UNION
+            SELECT M.MENU_ID
+              FROM TB_MENU M
+             INNER JOIN SUB_MENU S ON M.PARENT_MENU_ID = S.MENU_ID
+        )
+        UPDATE TB_MENU
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE MENU_ID IN (SELECT MENU_ID FROM SUB_MENU)
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 </mapper>

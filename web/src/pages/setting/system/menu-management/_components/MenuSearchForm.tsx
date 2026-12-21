@@ -3,7 +3,7 @@ import { SelectInputField } from "@/components/data-form/components/SelectInputF
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { useDataForm } from "@/components/data-form/hooks/useDataForm";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { MenuSearch } from "@/models/menu-model";
 
@@ -13,8 +13,9 @@ interface MenuSearchFormProps {
 }
 
 export function MenuSearchForm({ onSearch, onRefresh }: MenuSearchFormProps) {
-  const { activeOptions } = useActiveOptions();
   const { translate } = useTranslate();
+
+  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
 
   const { form, handleSubmit, handleEnter } = useDataForm<MenuSearch>({
     onValid: (data) => {
@@ -36,10 +37,10 @@ export function MenuSearchForm({ onSearch, onRefresh }: MenuSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <SelectInputField<MenuSearch, "isActive">
-          name="isActive"
-          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
-          options={activeOptions}
+        <SelectInputField<MenuSearch, "dataStatus">
+          name="dataStatus"
+          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+          options={getOptions("DATA_STATUS")}
         />
       </SearchForm.Item>
     </SearchForm>

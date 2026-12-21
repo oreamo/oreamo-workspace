@@ -31,8 +31,7 @@ export interface DataGridToolbarProps<R> {
   resetChanges: () => void;
   onAdd?: () => void;
   onAddRow: () => void;
-  onRemoveRow: () => void;
-  onDeleteRow: () => void;
+  onArchiveRow: () => void;
   onRestoreRow: () => void;
   onModeChange: (mode: GridMode) => void;
   onSave?: (
@@ -52,8 +51,7 @@ export function DataGridToolbar<R>({
   resetChanges,
   onAdd,
   onAddRow,
-  onRemoveRow,
-  onDeleteRow,
+  onArchiveRow,
   onRestoreRow,
   onModeChange,
   onSave,
@@ -160,22 +158,13 @@ export function DataGridToolbar<R>({
                 onClick={onAddRow}
               />
               <IconButton
-                iconName="Remove"
+                iconName="Archive"
                 tooltip={{
-                  message: `${translate(TRANSLATION_KEY.common.label.REMOVE)} ${translate(TRANSLATION_KEY.common.label.ROW)}`,
+                  message: `${translate(TRANSLATION_KEY.common.label.ARCHIVE)} ${translate(TRANSLATION_KEY.common.label.ROW)}`,
                   placement: "top",
                 }}
                 {...actionButtonCommonProps}
-                onClick={onRemoveRow}
-              />
-              <IconButton
-                iconName="Delete"
-                tooltip={{
-                  message: `${translate(TRANSLATION_KEY.common.label.DELETE)} ${translate(TRANSLATION_KEY.common.label.ROW)}`,
-                  placement: "top",
-                }}
-                {...actionButtonCommonProps}
-                onClick={onDeleteRow}
+                onClick={onArchiveRow}
               />
               <IconButton
                 iconName="SettingsBackupRestore"

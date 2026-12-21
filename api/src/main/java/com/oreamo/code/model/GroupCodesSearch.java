@@ -31,8 +31,8 @@ public class GroupCodesSearch extends Pagination {
     @Schema(description = "Common Code Name")
     private String commonCodeName;
 
-    @Schema(description = "Is Active")
-    private Boolean isActive;
+    @Schema(description = "Data Status")
+    private String dataStatus;
 
     @Schema(description = "Include Common Codes in Result")
     private boolean includeCommonCodes;

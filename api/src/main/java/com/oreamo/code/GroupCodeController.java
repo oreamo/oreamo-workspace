@@ -5,8 +5,10 @@ import jakarta.validation.Valid;
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.ActionCode;
 import com.oreamo.code.model.GroupCode;
+import com.oreamo.code.model.GroupCodeArchive;
 import com.oreamo.code.model.GroupCodeDelete;
 import com.oreamo.code.model.GroupCodeOperation;
+import com.oreamo.code.model.GroupCodeRestore;
 import com.oreamo.code.model.GroupCodeSave;
 import com.oreamo.code.model.GroupCodeSearch;
 import com.oreamo.code.model.GroupCodeUpdate;
@@ -63,6 +65,22 @@ public class GroupCodeController {
         return RestResponse.ofSuccess(updatedGroupCode);
     }
 
+    @Operation(summary = "Put Group Code Archive")
+    @PutMapping("/{groupCode}/archive")
+    @Authorize(actions = ActionCode.ACT_GROUP_CODE_ARCHIVE)
+    public RestResponse<Boolean> putGroupCodeArchive(@Valid @RequestBody GroupCodeArchive groupCodeArchive) {
+        groupCodeService.archiveGroupCode(groupCodeArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Group Code Restore")
+    @PutMapping("/{groupCode}/restore")
+    @Authorize(actions = ActionCode.ACT_GROUP_CODE_RESTORE)
+    public RestResponse<Boolean> putGroupCodeRestore(@Valid @RequestBody GroupCodeRestore groupCodeRestore) {
+        groupCodeService.restoreGroupCode(groupCodeRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Group Code")
     @DeleteMapping("/{groupCode}")
     @Authorize(actions = ActionCode.ACT_GROUP_CODE_DELETE)
@@ -77,7 +95,7 @@ public class GroupCodeController {
             actions = {
                 ActionCode.ACT_GROUP_CODE_CREATE,
                 ActionCode.ACT_GROUP_CODE_UPDATE,
-                ActionCode.ACT_GROUP_CODE_DELETE
+                ActionCode.ACT_GROUP_CODE_ARCHIVE
             })
     public RestResponse<Boolean> operateGroupCodes(@Valid @RequestBody GroupCodeOperation groupCodeOperation) {
         groupCodeService.operateGroupCodes(groupCodeOperation);

@@ -2,6 +2,7 @@ package com.oreamo.code.model;
 
 import java.util.List;
 
+import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.Pagination;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,10 +29,13 @@ public class CommonCodesSearch extends Pagination {
     @Schema(description = "Common Code")
     private String commonCode;
 
-    @Schema(description = "Is Active", example = "true")
-    private Boolean isActive;
+    @Schema(description = "Data Status", example = "ENABLED")
+    private String dataStatus;
 
-    public static CommonCodesSearch ofActiveGroupCodes(List<String> groupCodes) {
-        return CommonCodesSearch.builder().groupCodes(groupCodes).isActive(true).build();
+    public static CommonCodesSearch ofEnabledGroupCodes(List<String> groupCodes) {
+        return CommonCodesSearch.builder()
+                .groupCodes(groupCodes)
+                .dataStatus(DataStatus.ENABLED.getValue())
+                .build();
     }
 }

@@ -2,17 +2,16 @@ package com.oreamo.authority;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Role;
+import com.oreamo.authority.model.RoleArchive;
 import com.oreamo.authority.model.RoleDelete;
 import com.oreamo.authority.model.RoleOperation;
+import com.oreamo.authority.model.RoleRestore;
 import com.oreamo.authority.model.RoleSave;
 import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.authority.model.RoleUpdate;
 import com.oreamo.authority.model.RolesSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.user.UserService;
-import com.oreamo.user.model.User;
-import com.oreamo.user.model.UsersSearch;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +23,6 @@ import lombok.RequiredArgsConstructor;
 public class RoleService {
 
     private final RoleRepository roleRepository;
-
-    private final UserService userService;
 
     @Transactional(readOnly = true)
     public Page<Role> getRoles(RolesSearch rolesSearch) {
@@ -44,8 +41,7 @@ public class RoleService {
     @Transactional
     public Role saveRole(RoleSave roleSave) {
         RoleSearch roleSearch = RoleSearch.ofRoleCode(roleSave.getRoleCode());
-        boolean roleAlreadyExist = roleRepository.selectRole(roleSearch).isPresent();
-        if (roleAlreadyExist) {
+        if (roleRepository.existsRole(roleSave.getRoleCode())) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Authority.Label.ROLE_CODE,
@@ -74,16 +70,28 @@ public class RoleService {
     }
 
     @Transactional
-    public void deleteRole(RoleDelete roleDelete) {
-        RoleSearch roleSearch = RoleSearch.ofRoleCode(roleDelete.getRoleCode());
-        getRole(roleSearch);
+    public void archiveRole(RoleArchive roleArchive) {
+        getRole(RoleSearch.ofRoleCode(roleArchive.getRoleCode()));
 
-        Page<User> roleUsers = userService.getUsers(UsersSearch.ofRoleCode(roleDelete.getRoleCode()));
-        if (!roleUsers.isEmpty()) {
-            throw new RestException(TranslationKey.Authority.Message.ROLE_DELETE_FAILURE_BY_USER);
+        int archivedCount = roleRepository.archiveRole(roleArchive);
+        if (archivedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
         }
+    }
 
-        roleRepository.deleteRoleActionsByRoleDelete(roleDelete);
+    @Transactional
+    public void restoreRole(RoleRestore roleRestore) {
+        getRole(RoleSearch.ofRoleCode(roleRestore.getRoleCode()));
+
+        int restoredCount = roleRepository.restoreRole(roleRestore);
+        if (restoredCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void deleteRole(RoleDelete roleDelete) {
+        getRole(RoleSearch.ofRoleCode(roleDelete.getRoleCode()));
 
         int deletedCount = roleRepository.deleteRole(roleDelete);
         if (deletedCount == 0) {
@@ -93,8 +101,8 @@ public class RoleService {
 
     @Transactional
     public void operateRoles(RoleOperation roleOperation) {
-        if (roleOperation.hasDeleteTargets()) {
-            roleOperation.getRoleDeletes().forEach(this::deleteRole);
+        if (roleOperation.hasArchiveTargets()) {
+            roleOperation.getRoleArchives().forEach(this::archiveRole);
         }
 
         if (roleOperation.hasUpdateTargets()) {

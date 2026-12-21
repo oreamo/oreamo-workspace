@@ -49,4 +49,4 @@ export interface GridContext {
 
 export type GridMode = "read" | "edit";
 
-export type RowEditState = "exist" | "new" | "edited" | "deleted";
+export type RowEditState = "exist" | "new" | "edited" | "archived";

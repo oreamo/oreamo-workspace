@@ -9,8 +9,10 @@ import com.github.pagehelper.Page;
 import com.oreamo.code.model.CommonCode;
 import com.oreamo.code.model.CommonCodesSearch;
 import com.oreamo.code.model.GroupCode;
+import com.oreamo.code.model.GroupCodeArchive;
 import com.oreamo.code.model.GroupCodeDelete;
 import com.oreamo.code.model.GroupCodeOperation;
+import com.oreamo.code.model.GroupCodeRestore;
 import com.oreamo.code.model.GroupCodeSave;
 import com.oreamo.code.model.GroupCodeSearch;
 import com.oreamo.code.model.GroupCodeUpdate;
@@ -62,9 +64,7 @@ public class GroupCodeService {
 
     @Transactional
     public GroupCode saveGroupCode(GroupCodeSave groupCodeSave) {
-        GroupCodeSearch searchForExistingGroupCode = GroupCodeSearch.ofGroupCode(groupCodeSave.getGroupCode());
-        Optional<GroupCode> optionalExistingGroupCode = groupCodeRepository.selectGroupCode(searchForExistingGroupCode);
-        if (optionalExistingGroupCode.isPresent()) {
+        if (groupCodeRepository.existsGroupCode(groupCodeSave.getGroupCode())) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Code.Label.GROUP_CODE,
@@ -85,7 +85,7 @@ public class GroupCodeService {
     @Transactional
     public GroupCode updateGroupCode(GroupCodeUpdate groupCodeUpdate) {
         GroupCodeSearch groupCodeSearch = GroupCodeSearch.ofGroupCode(groupCodeUpdate.getGroupCode());
-        GroupCode groupCode = groupCodeRepository
+        groupCodeRepository
                 .selectGroupCode(groupCodeSearch)
                 .orElseThrow(() -> new RestException(
                         TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Code.Label.GROUP_CODE));
@@ -95,40 +95,52 @@ public class GroupCodeService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        if (groupCodeUpdate.hasIsActiveChanged(groupCode)) {
-            groupCodeRepository.updateCommonCodesByGroupCodeUpdate(groupCodeUpdate);
-        }
-
         return groupCodeRepository
                 .selectGroupCode(groupCodeSearch)
                 .orElseThrow(() -> new RestException(TranslationKey.Common.Message.UPDATE_FAILURE));
     }
 
     @Transactional
+    public void archiveGroupCode(GroupCodeArchive groupCodeArchive) {
+        GroupCodeSearch groupCodeSearch = GroupCodeSearch.ofGroupCode(groupCodeArchive.getGroupCode());
+        getGroupCode(groupCodeSearch);
+
+        int archivedCount = groupCodeRepository.archiveGroupCode(groupCodeArchive);
+        if (archivedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
+        }
+
+        groupCodeRepository.archiveCommonCodesByGroupCodeArchive(groupCodeArchive);
+    }
+
+    @Transactional
+    public void restoreGroupCode(GroupCodeRestore groupCodeRestore) {
+        GroupCodeSearch groupCodeSearch = GroupCodeSearch.ofGroupCode(groupCodeRestore.getGroupCode());
+        getGroupCode(groupCodeSearch);
+
+        int restoredCount = groupCodeRepository.restoreGroupCode(groupCodeRestore);
+        if (restoredCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
     public void deleteGroupCode(GroupCodeDelete groupCodeDelete) {
         GroupCodeSearch groupCodeSearch = GroupCodeSearch.ofGroupCode(groupCodeDelete.getGroupCode());
-        GroupCode groupCode = groupCodeRepository
-                .selectGroupCode(groupCodeSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.NOT_FOUND_FAILURE));
-
-        if (groupCode.hasEnabledCommonCodes()) {
-            throw new RestException(TranslationKey.Code.Message.GROUP_CODE_DELETE_FAILURE_BY_ENABLED_COMMON_CODE);
-        }
-
-        if (groupCode.hasCommonCodes()) {
-            groupCodeRepository.deleteCommonCodesByGroupCodeDelete(groupCodeDelete);
-        }
+        getGroupCode(groupCodeSearch);
 
         int deletedCount = groupCodeRepository.deleteGroupCode(groupCodeDelete);
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
+
+        groupCodeRepository.deleteCommonCodesByGroupCodeDelete(groupCodeDelete);
     }
 
     @Transactional
     public void operateGroupCodes(GroupCodeOperation groupCodeOperation) {
-        if (groupCodeOperation.hasDeleteTargets()) {
-            groupCodeOperation.getGroupCodeDeletes().forEach(this::deleteGroupCode);
+        if (groupCodeOperation.hasArchiveTargets()) {
+            groupCodeOperation.getGroupCodeArchives().forEach(this::archiveGroupCode);
         }
 
         if (groupCodeOperation.hasUpdateTargets()) {

@@ -53,10 +53,6 @@ public class MenuSave extends OperationAuthor {
     @Schema(description = "Action Code")
     private String actionCode;
 
-    @Schema(description = "Is Active")
-    @NotNull(message = TranslationKey.Common.Label.IS_ACTIVE)
-    private Boolean isActive;
-
     public boolean hasParentMenu() {
         return StringUtils.hasText(parentMenuId);
     }

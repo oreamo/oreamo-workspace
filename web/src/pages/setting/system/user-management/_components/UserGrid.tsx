@@ -12,8 +12,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { PageInfo } from "@/models/common-model";
 import { User } from "@/models/user-model";
@@ -41,14 +41,14 @@ export function UserGrid({
   const confirm = useSystemConfirm();
   const toast = useSystemToast();
 
-  const { activeOptions } = useActiveOptions();
+  const { getCodeName: getOptionName } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasAction, hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_USER_CREATE,
     ACTION.ACT_USER_UPDATE,
-    ACTION.ACT_USER_DELETE,
+    ACTION.ACT_USER_ARCHIVE,
   ]);
   const hasPasswordResetAction = hasAction(ACTION.ACT_USER_PASSWORD_RESET);
 
@@ -58,7 +58,7 @@ export function UserGrid({
   const { mutate: resetUserPassword } = useUserPasswordReset();
 
   const handleSaveUsers = (
-    { newRows, editedRows, deletedRows }: DataGridSavePayload<User>,
+    { newRows, editedRows, archivedRows }: DataGridSavePayload<User>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateUsers(
@@ -68,16 +68,14 @@ export function UserGrid({
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          isActive: row.isActive,
         })),
         userUpdates: editedRows.map((row) => ({
           username: row.username,
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          isActive: row.isActive,
         })),
-        userDeletes: deletedRows.map((row) => ({
+        userArchives: archivedRows.map((row) => ({
           username: row.username,
         })),
       },
@@ -211,17 +209,14 @@ export function UserGrid({
             },
           },
           {
-            field: "isActive",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
+            field: "dataStatus",
+            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: activeOptions,
-              },
+            },
+            valueFormatter: (params) => {
+              return getOptionName("DATA_STATUS", params.value) ?? "";
             },
           },
           {

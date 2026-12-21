@@ -9,14 +9,14 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , IS_ACTIVE
+             , DATA_STATUS
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
              , UPDATED_AT
           FROM TB_COMMON_CODE
-         WHERE TRUE
+         WHERE DATA_STATUS != 'DELETED'
         <if test="groupCodes != null and !groupCodes.isEmpty()">
            AND GROUP_CODE IN
             <foreach collection="groupCodes" item="groupCode" open="(" separator="," close=")">
@@ -29,8 +29,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="isActive != null">
-           AND IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND DATA_STATUS = #{dataStatus}
         </if>
          ORDER BY SORT_ORDER
     </select>
@@ -42,23 +42,34 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , IS_ACTIVE
+             , DATA_STATUS
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
              , UPDATED_AT
           FROM TB_COMMON_CODE
-         WHERE TRUE
+         WHERE DATA_STATUS != 'DELETED'
         <if test="groupCode != null and groupCode != ''">
            AND GROUP_CODE = #{groupCode}
         </if>
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="isActive != null">
-           AND IS_ACTIVE   = #{isActive}
+        <if test="dataStatus != null and dataStatus != ''">
+           AND DATA_STATUS = #{dataStatus}
         </if>
+    </select>
+
+    <select id="existsCommonCode"
+            parameterType="com.oreamo.code.model.CommonCodeSearch"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_COMMON_CODE
+             WHERE GROUP_CODE  = #{groupCode}
+               AND COMMON_CODE = #{commonCode}
+        )
     </select>
 
     <insert id="insertCommonCode"
@@ -68,7 +79,6 @@
           , COMMON_CODE
           , COMMON_CODE_NAME
           , COMMON_CODE_DESC
-          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -77,7 +87,6 @@
           , #{commonCode}
           , #{commonCodeName}
           , #{commonCodeDescription}
-          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -89,18 +98,44 @@
         UPDATE TB_COMMON_CODE
            SET COMMON_CODE_NAME = #{commonCodeName}
              , COMMON_CODE_DESC = #{commonCodeDescription}
-             , IS_ACTIVE        = #{isActive}
              , UPDATED_BY       = #{author}
              , UPDATED_AT       = NOW()
          WHERE GROUP_CODE       = #{groupCode}
            AND COMMON_CODE      = #{commonCode}
+           AND DATA_STATUS      = 'ENABLED'
     </update>
 
-    <delete id="deleteCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeDelete">
-        DELETE FROM TB_COMMON_CODE
+    <update id="archiveCommonCode"
+            parameterType="com.oreamo.code.model.CommonCodeArchive">
+        UPDATE TB_COMMON_CODE
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE GROUP_CODE  = #{groupCode}
            AND COMMON_CODE = #{commonCode}
-    </delete>
+           AND DATA_STATUS = 'ENABLED'
+    </update>
+
+    <update id="restoreCommonCode"
+            parameterType="com.oreamo.code.model.CommonCodeRestore">
+        UPDATE TB_COMMON_CODE
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE GROUP_CODE  = #{groupCode}
+           AND COMMON_CODE = #{commonCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteCommonCode"
+            parameterType="com.oreamo.code.model.CommonCodeDelete">
+        UPDATE TB_COMMON_CODE
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE GROUP_CODE  = #{groupCode}
+           AND COMMON_CODE = #{commonCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>

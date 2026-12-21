@@ -24,7 +24,7 @@ public class CommonCodeOperation extends OperationAuthor {
     private List<CommonCodeUpdate> commonCodeUpdates;
 
     @Valid
-    private List<CommonCodeDelete> commonCodeDeletes;
+    private List<CommonCodeArchive> commonCodeArchives;
 
     public boolean hasSaveTargets() {
         return !CollectionUtils.isEmpty(commonCodeSaves);
@@ -34,8 +34,8 @@ public class CommonCodeOperation extends OperationAuthor {
         return !CollectionUtils.isEmpty(commonCodeUpdates);
     }
 
-    public boolean hasDeleteTargets() {
-        return !CollectionUtils.isEmpty(commonCodeDeletes);
+    public boolean hasArchiveTargets() {
+        return !CollectionUtils.isEmpty(commonCodeArchives);
     }
 
     @Override
@@ -50,8 +50,8 @@ public class CommonCodeOperation extends OperationAuthor {
             commonCodeUpdates.forEach(commonCodeUpdate -> commonCodeUpdate.setAuthor(author));
         }
 
-        if (hasDeleteTargets()) {
-            commonCodeDeletes.forEach(commonCodeDelete -> commonCodeDelete.setAuthor(author));
+        if (hasArchiveTargets()) {
+            commonCodeArchives.forEach(commonCodeArchive -> commonCodeArchive.setAuthor(author));
         }
     }
 }

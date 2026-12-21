@@ -31,8 +31,8 @@ public class MenusSearch extends Pagination {
     @Schema(description = "Menu Type", example = "GRP_NAV")
     private String menuType;
 
-    @Schema(description = "Is Active", example = "true")
-    private Boolean isActive;
+    @Schema(description = "Data Status", example = "ENABLED")
+    private String dataStatus;
 
     public static MenusSearch ofMenuIds(List<String> menuIds) {
         return MenusSearch.builder().menuIds(menuIds).build();

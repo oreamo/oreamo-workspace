@@ -13,8 +13,8 @@ import { ACTION } from "@/constants/action-constant";
 import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
 import { useAuthorization } from "@/hooks/useAuthorization";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -37,14 +37,14 @@ export function GroupCodeGrid({
   const [openGroupCodeDialog, setOpenGroupCodeDialog] = useState(false);
   const [editGroupCodeTarget, setEditGroupCodeTarget] = useState<string>();
 
-  const { activeOptions, getActiveName } = useActiveOptions();
+  const { getCodeName: getOptionName } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
   const hasWriteActions = hasActions([
     ACTION.ACT_GROUP_CODE_CREATE,
     ACTION.ACT_GROUP_CODE_UPDATE,
-    ACTION.ACT_GROUP_CODE_DELETE,
+    ACTION.ACT_GROUP_CODE_ARCHIVE,
   ]);
 
   const { mutate: operateGroupCodes } = useGroupCodeOperation();
@@ -54,7 +54,7 @@ export function GroupCodeGrid({
   };
 
   const handleSaveGroupCodes = (
-    { newRows, editedRows, deletedRows }: DataGridSavePayload<GroupCode>,
+    { newRows, editedRows, archivedRows }: DataGridSavePayload<GroupCode>,
     { onSuccess }: DataGridSaveCallbacks,
   ) => {
     operateGroupCodes(
@@ -63,16 +63,14 @@ export function GroupCodeGrid({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          isActive: row.isActive,
           sortOrder: row.sortOrder,
         })),
         groupCodeUpdates: editedRows.map((row) => ({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          isActive: row.isActive,
         })),
-        groupCodeDeletes: deletedRows.map((row) => ({
+        groupCodeArchives: archivedRows.map((row) => ({
           groupCode: row.groupCode,
         })),
       },
@@ -152,20 +150,14 @@ export function GroupCodeGrid({
             },
           },
           {
-            field: "isActive",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_ACTIVE),
+            field: "dataStatus",
+            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: activeOptions,
-              },
             },
             valueFormatter: (params) => {
-              return getActiveName(params.value);
+              return getOptionName("DATA_STATUS", params.value) ?? "";
             },
           },
           {
@@ -203,6 +195,9 @@ export function GroupCodeGrid({
             },
           },
         ]}
+        archiveWarning={translate(
+          TRANSLATION_KEY.code.message.GROUP_CODE_ARCHIVE_WARNING,
+        )}
         onAdd={handleAddGroupCode}
         onCellClicked={handleCellClicked}
         onDetail={handleDetailGroupCode}

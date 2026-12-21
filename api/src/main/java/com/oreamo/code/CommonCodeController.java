@@ -45,7 +45,7 @@ public class CommonCodeController {
     @Operation(summary = "Get Common Code Infos")
     @GetMapping("/infos")
     public RestResponse<List<CommonCodeInfo>> getCommonCodeInfos(@RequestParam List<String> groupCodes) {
-        CommonCodesSearch commonCodesSearch = CommonCodesSearch.ofActiveGroupCodes(groupCodes);
+        CommonCodesSearch commonCodesSearch = CommonCodesSearch.ofEnabledGroupCodes(groupCodes);
         Page<CommonCode> commonCodes = commonCodeService.getCommonCodes(commonCodesSearch);
         List<CommonCodeInfo> commonCodeInfos =
                 commonCodes.stream().map(CommonCode::toCommonCodeInfo).toList();
@@ -76,6 +76,22 @@ public class CommonCodeController {
         return RestResponse.ofSuccess(updatedCommonCode);
     }
 
+    @Operation(summary = "Put Common Code Archive")
+    @PutMapping("/{commonCode}/archive")
+    @Authorize(actions = ActionCode.ACT_COMMON_CODE_ARCHIVE)
+    public RestResponse<Boolean> putCommonCodeArchive(@Valid @RequestBody CommonCodeArchive commonCodeArchive) {
+        commonCodeService.archiveCommonCode(commonCodeArchive);
+        return RestResponse.ofSuccess(true);
+    }
+
+    @Operation(summary = "Put Common Code Restore")
+    @PutMapping("/{commonCode}/restore")
+    @Authorize(actions = ActionCode.ACT_COMMON_CODE_RESTORE)
+    public RestResponse<Boolean> putCommonCodeRestore(@Valid @RequestBody CommonCodeRestore commonCodeRestore) {
+        commonCodeService.restoreCommonCode(commonCodeRestore);
+        return RestResponse.ofSuccess(true);
+    }
+
     @Operation(summary = "Delete Common Code")
     @DeleteMapping("/{commonCode}")
     @Authorize(actions = ActionCode.ACT_COMMON_CODE_DELETE)
@@ -90,7 +106,7 @@ public class CommonCodeController {
             actions = {
                 ActionCode.ACT_COMMON_CODE_CREATE,
                 ActionCode.ACT_COMMON_CODE_UPDATE,
-                ActionCode.ACT_COMMON_CODE_DELETE
+                ActionCode.ACT_COMMON_CODE_ARCHIVE
             })
     public RestResponse<Boolean> operateCommonCodes(@Valid @RequestBody CommonCodeOperation commonCodeOperation) {
         commonCodeService.operateCommonCodes(commonCodeOperation);

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
+import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -42,13 +43,13 @@ public class LLMConfigUpdate extends OperationAuthor {
     private String llmApiKey;
 
     @JsonIgnore
-    private Boolean isActive;
+    private String dataStatus;
 
     @JsonIgnore
     private Boolean isDefault;
 
-    public boolean hasIsActive() {
-        return isActive != null;
+    public boolean hasDataStatus() {
+        return dataStatus != null;
     }
 
     public static LLMConfigUpdate ofDefault(String llmKey, boolean isDefault, String author) {
@@ -61,7 +62,7 @@ public class LLMConfigUpdate extends OperationAuthor {
     public static LLMConfigUpdate ofArchive(LLMConfigArchive llmConfigArchive) {
         LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
                 .llmKey(llmConfigArchive.getLlmKey())
-                .isActive(false)
+                .dataStatus(DataStatus.ARCHIVED.getValue())
                 .build();
         llmConfigUpdate.setAuthor(llmConfigArchive.getAuthor());
         return llmConfigUpdate;
@@ -70,7 +71,7 @@ public class LLMConfigUpdate extends OperationAuthor {
     public static LLMConfigUpdate ofRestore(LLMConfigRestore llmConfigRestore) {
         LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
                 .llmKey(llmConfigRestore.getLlmKey())
-                .isActive(true)
+                .dataStatus(DataStatus.ENABLED.getValue())
                 .build();
         llmConfigUpdate.setAuthor(llmConfigRestore.getAuthor());
         return llmConfigUpdate;

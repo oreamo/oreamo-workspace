@@ -3,13 +3,17 @@ import { NumberInputField } from "@/components/data-form/components/NumberInputF
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
+import { ACTION } from "@/constants/action-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useActiveOptions } from "@/hooks/useActiveOptions";
+import { useAuthorization } from "@/hooks/useAuthorization";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { CommonCode } from "@/models/code-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
 import { useCommonCode } from "@/resources/code/useCommonCode";
+import { useCommonCodeArchive } from "@/resources/code/useCommonCodeArchive";
 import { useCommonCodeDelete } from "@/resources/code/useCommonCodeDelete";
+import { useCommonCodeRestore } from "@/resources/code/useCommonCodeRestore";
 import { useCommonCodeSave } from "@/resources/code/useCommonCodeSave";
 import { useCommonCodeUpdate } from "@/resources/code/useCommonCodeUpdate";
 
@@ -28,16 +32,29 @@ export function CommonCodeDialog({
   readonly = false,
   onClose,
 }: CommonCodeDialogProps) {
-  const { activeOptions } = useActiveOptions();
+  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
+  const { hasActions } = useAuthorization();
 
   const { data: commonCode, isEnabled: isEditMode } = useCommonCode({
     groupCode,
     commonCode: commonCodeValue,
   });
 
+  const isArchived = commonCode?.dataStatus === "ARCHIVED";
+  const formReadonly = readonly || isArchived;
+  const canArchive = hasActions([ACTION.ACT_COMMON_CODE_ARCHIVE]);
+  const canRestore = hasActions([ACTION.ACT_COMMON_CODE_RESTORE]);
+  const canDelete = hasActions([ACTION.ACT_COMMON_CODE_DELETE]);
+
   const { mutate: saveCommonCode } = useCommonCodeSave();
   const { mutate: updateCommonCode } = useCommonCodeUpdate({
+    commonCode: commonCodeValue,
+  });
+  const { mutate: archiveCommonCode } = useCommonCodeArchive({
+    commonCode: commonCodeValue,
+  });
+  const { mutate: restoreCommonCode } = useCommonCodeRestore({
     commonCode: commonCodeValue,
   });
   const { mutate: deleteCommonCode } = useCommonCodeDelete({
@@ -55,7 +72,6 @@ export function CommonCodeDialog({
           commonCode: data.commonCode,
           commonCodeName: data.commonCodeName,
           commonCodeDescription: data.commonCodeDescription,
-          isActive: data.isActive,
         },
         options,
       );
@@ -63,6 +79,20 @@ export function CommonCodeDialog({
     }
 
     saveCommonCode(data, options);
+  };
+
+  const handleArchive = (options: { onSuccess: () => void }) => {
+    archiveCommonCode(
+      { groupCode, commonCode: commonCodeValue as string },
+      options,
+    );
+  };
+
+  const handleRestore = (options: { onSuccess: () => void }) => {
+    restoreCommonCode(
+      { groupCode, commonCode: commonCodeValue as string },
+      options,
+    );
   };
 
   const handleDelete = (options: { onSuccess: () => void }) => {
@@ -79,10 +109,12 @@ export function CommonCodeDialog({
       labelKey={TRANSLATION_KEY.code.label.COMMON_CODE}
       formValue={commonCode ?? ({ groupCode } as CommonCode)}
       isEditMode={isEditMode}
-      readonly={readonly}
+      readonly={formReadonly}
       getTargetValue={(data) => data.commonCode}
       onSubmit={handleSubmit}
-      onDelete={handleDelete}
+      onArchive={canArchive ? handleArchive : undefined}
+      onRestore={canRestore ? handleRestore : undefined}
+      onDelete={canDelete ? handleDelete : undefined}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -104,7 +136,7 @@ export function CommonCodeDialog({
         <TextInputField<CommonCode, "commonCode">
           name="commonCode"
           label={translate(TRANSLATION_KEY.code.label.COMMON_CODE)}
-          readonly={isEditMode || readonly}
+          readonly={isEditMode || formReadonly}
           required
           maxLength={50}
         />
@@ -117,7 +149,7 @@ export function CommonCodeDialog({
           name="commonCodeName"
           label={translate(TRANSLATION_KEY.code.label.COMMON_CODE_NAME)}
           required
-          readonly={readonly}
+          readonly={formReadonly}
           maxLength={100}
         />
       </DetailForm.Item>
@@ -127,7 +159,7 @@ export function CommonCodeDialog({
         <TextareaField<CommonCode, "commonCodeDescription">
           name="commonCodeDescription"
           label={translate(TRANSLATION_KEY.common.label.DESCRIPTION)}
-          readonly={readonly}
+          readonly={formReadonly}
         />
       </DetailForm.Item>
       {!isEditMode && (
@@ -139,25 +171,25 @@ export function CommonCodeDialog({
             name="sortOrder"
             label={translate(TRANSLATION_KEY.common.label.SORT_ORDER)}
             required
-            readonly={readonly}
+            readonly={formReadonly}
             renderProps={{
               min: 1,
             }}
           />
         </DetailForm.Item>
       )}
-      <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
-        required
-      >
-        <SelectInputField<CommonCode, "isActive">
-          name="isActive"
-          label={translate(TRANSLATION_KEY.common.label.IS_ACTIVE)}
-          required
-          readonly={readonly}
-          options={activeOptions}
-        />
-      </DetailForm.Item>
+      {isEditMode && (
+        <DetailForm.Item
+          title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+        >
+          <SelectInputField<CommonCode, "dataStatus">
+            name="dataStatus"
+            label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
+            readonly
+            options={getOptions("DATA_STATUS")}
+          />
+        </DetailForm.Item>
+      )}
     </DetailFormModal>
   );
 }

@@ -13,6 +13,7 @@ import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
+import { DataStatus } from "@/models/common-model";
 import { PageLayout } from "@/pages/_components/PageLayout";
 import { LLMConfigAccordion } from "@/pages/setting/service/llm/_components/LLMConfigAccordion";
 import { LLMConfigForm } from "@/pages/setting/service/llm/_components/LLMConfigForm";
@@ -39,10 +40,10 @@ export function LLMPage() {
 
   const hasCreateAction = hasAction(ACTION.ACT_LLM_CONFIG_CREATE);
   const enabledLLMConfigs = llmConfigs?.filter((llmConfig) => {
-    return llmConfig.isActive;
+    return llmConfig.dataStatus === DataStatus.ENABLED;
   });
   const archivedLLMConfigs = llmConfigs?.filter((llmConfig) => {
-    return !llmConfig.isActive;
+    return llmConfig.dataStatus === DataStatus.ARCHIVED;
   });
   const defaultModels = getCodeOptions("LLM_TYPE").map((option) => {
     return {

@@ -8,7 +8,7 @@
              , LC.LLM_PROVIDER
              , LC.LLM_MODEL
              , LC.IS_DEFAULT
-             , LC.IS_ACTIVE
+             , LC.DATA_STATUS
              , LC.CREATED_BY
              , LC.CREATED_AT
              , LC.UPDATED_BY
@@ -17,7 +17,7 @@
     </sql>
 
     <sql id="llmConfigConditions">
-         WHERE TRUE
+         WHERE LC.DATA_STATUS != 'DELETED'
             <if test="llmKey != null and llmKey != ''">
            AND LC.LLM_KEY = #{llmKey}
             </if>
@@ -41,6 +41,16 @@
         <include refid="llmConfigConditions" />
     </select>
 
+    <select id="existsLLMConfig"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_LLM_CONFIG
+             WHERE LLM_KEY = #{llmKey}
+        )
+    </select>
+
     <insert id="insertLLMConfig"
             parameterType="com.oreamo.llm.model.LLMConfigSave">
         INSERT INTO TB_LLM_CONFIG (
@@ -50,7 +60,7 @@
           , LLM_MODEL
           , LLM_API_KEY
           , IS_DEFAULT
-          , IS_ACTIVE
+          , DATA_STATUS
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -60,7 +70,7 @@
           , #{llmModel}
           , #{llmApiKey}
           , NOT EXISTS (SELECT 1 FROM TB_LLM_CONFIG WHERE LLM_TYPE = #{llmType} AND IS_DEFAULT = TRUE)
-          , TRUE
+          , 'ENABLED'
           , #{author}
           , #{author}
         )
@@ -80,8 +90,8 @@
             <if test="llmApiKey != null">
              , LLM_API_KEY  = #{llmApiKey}
             </if>
-            <if test="isActive != null">
-             , IS_ACTIVE    = #{isActive}
+            <if test="dataStatus != null">
+             , DATA_STATUS  = #{dataStatus}
             </if>
             <if test="isDefault != null">
              , IS_DEFAULT   = #{isDefault}
@@ -89,10 +99,13 @@
          WHERE LLM_KEY      = #{llmKey}
     </update>
 
-    <delete id="deleteLLMConfig"
+    <update id="deleteLLMConfig"
             parameterType="com.oreamo.llm.model.LLMConfigSearch">
-        DELETE FROM TB_LLM_CONFIG
-         WHERE LLM_KEY = #{llmKey}
-    </delete>
+        UPDATE TB_LLM_CONFIG
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_AT  = NOW()
+         WHERE LLM_KEY     = #{llmKey}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>

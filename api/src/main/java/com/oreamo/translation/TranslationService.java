@@ -1,15 +1,16 @@
 package com.oreamo.translation;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.translation.model.Translation;
+import com.oreamo.translation.model.TranslationArchive;
 import com.oreamo.translation.model.TranslationDelete;
 import com.oreamo.translation.model.TranslationInfo;
 import com.oreamo.translation.model.TranslationOperation;
+import com.oreamo.translation.model.TranslationRestore;
 import com.oreamo.translation.model.TranslationSave;
 import com.oreamo.translation.model.TranslationSearch;
 import com.oreamo.translation.model.TranslationUpdate;
@@ -33,9 +34,18 @@ public class TranslationService {
 
     @Transactional(readOnly = true)
     public List<TranslationInfo> getTranslationInfos() {
-        TranslationSearch translationSearch = TranslationSearch.ofActive();
+        TranslationSearch translationSearch = TranslationSearch.ofEnabled();
         List<Translation> translations = translationRepository.selectTranslations(translationSearch);
         return translations.stream().map(Translation::toTranslationInfo).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Translation getTranslationOrThrow(TranslationSearch translationSearch) {
+        return translationRepository
+                .selectTranslation(translationSearch)
+                .orElseThrow(() -> new RestException(
+                        TranslationKey.Common.Message.NOT_FOUND_FAILURE,
+                        TranslationKey.Translation.Label.TRANSLATION_CODE));
     }
 
     @Transactional
@@ -45,8 +55,7 @@ public class TranslationService {
                 translationSave.getTranslationType(),
                 translationSave.getTranslationCode(),
                 translationSave.getTranslationLocale());
-        Optional<Translation> optionalExistingTranslation = translationRepository.selectTranslation(translationSearch);
-        if (optionalExistingTranslation.isPresent()) {
+        if (translationRepository.existsTranslation(translationSearch)) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.Translation.Label.TRANSLATION_CODE,
@@ -87,17 +96,40 @@ public class TranslationService {
     }
 
     @Transactional
+    public void archiveTranslation(TranslationArchive translationArchive) {
+        getTranslationOrThrow(TranslationSearch.ofKey(
+                translationArchive.getTranslationGroup(),
+                translationArchive.getTranslationType(),
+                translationArchive.getTranslationCode(),
+                translationArchive.getTranslationLocale()));
+
+        int archivedCount = translationRepository.archiveTranslation(translationArchive);
+        if (archivedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.ARCHIVE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void restoreTranslation(TranslationRestore translationRestore) {
+        getTranslationOrThrow(TranslationSearch.ofKey(
+                translationRestore.getTranslationGroup(),
+                translationRestore.getTranslationType(),
+                translationRestore.getTranslationCode(),
+                translationRestore.getTranslationLocale()));
+
+        int restoredCount = translationRepository.restoreTranslation(translationRestore);
+        if (restoredCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.RESTORE_FAILURE);
+        }
+    }
+
+    @Transactional
     public void deleteTranslation(TranslationDelete translationDelete) {
-        TranslationSearch translationSearch = TranslationSearch.ofKey(
+        getTranslationOrThrow(TranslationSearch.ofKey(
                 translationDelete.getTranslationGroup(),
                 translationDelete.getTranslationType(),
                 translationDelete.getTranslationCode(),
-                translationDelete.getTranslationLocale());
-        translationRepository
-                .selectTranslation(translationSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE,
-                        TranslationKey.Translation.Label.TRANSLATION_CODE));
+                translationDelete.getTranslationLocale()));
 
         int deletedCount = translationRepository.deleteTranslation(translationDelete);
         if (deletedCount == 0) {
@@ -107,8 +139,8 @@ public class TranslationService {
 
     @Transactional
     public void operateTranslations(TranslationOperation translationOperation) {
-        if (translationOperation.hasDeleteTargets()) {
-            translationOperation.getTranslationDeletes().forEach(this::deleteTranslation);
+        if (translationOperation.hasArchiveTargets()) {
+            translationOperation.getTranslationArchives().forEach(this::archiveTranslation);
         }
 
         if (translationOperation.hasUpdateTargets()) {

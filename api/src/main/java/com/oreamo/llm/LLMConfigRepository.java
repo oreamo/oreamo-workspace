@@ -17,6 +17,8 @@ public interface LLMConfigRepository {
 
     Optional<LLMConfig> selectLLMConfig(LLMConfigSearch llmConfigSearch);
 
+    boolean existsLLMConfig(String llmKey);
+
     int insertLLMConfig(LLMConfigSave llmConfigSave);
 
     int updateLLMConfig(LLMConfigUpdate llmConfigUpdate);

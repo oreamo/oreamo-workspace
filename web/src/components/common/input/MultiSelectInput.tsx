@@ -12,13 +12,12 @@ import { Chip } from "@/components/common/display/Chip";
 import { InputHelperText } from "@/components/common/input/_components/InputHelperText";
 import { SelectOptionList } from "@/components/common/input/_components/SelectOptionList";
 import { useScrollFadeEffect } from "@/components/common/input/_hooks/useScrollFadeEffect";
-import {
-  SelectBoxValue,
-  SelectInputOption,
-} from "@/components/common/input/SelectInput";
+import { SelectInputOption } from "@/components/common/input/SelectInput";
 import { Flex } from "@/components/common/layout/Flex";
 import { Dropdown } from "@/components/common/overlay/Dropdown";
 import { useMedia } from "@/hooks/useMedia";
+
+type SelectBoxValue = string | number;
 
 export interface MultiSelectInputProps {
   ref?: Ref<HTMLInputElement>;
@@ -120,7 +119,7 @@ export function MultiSelectInput({
         renderOption={(props, option, { selected }) => (
           <MenuItem
             {...props}
-            key={String(option.value)}
+            key={option.value}
             selected={selected}
             disabled={option.disabled}
           >

@@ -7,7 +7,7 @@
         <collection property="commonCodes" ofType="com.oreamo.code.model.CommonCode">
             <id property="commonCode" column="COMMON_CODE" />
             <result property="groupCode" column="COMMON_CODE_GROUP_CODE" />
-            <result property="isActive" column="COMMON_CODE_IS_ACTIVE" />
+            <result property="dataStatus" column="COMMON_CODE_DATA_STATUS" />
             <result property="sortOrder" column="COMMON_CODE_SORT_ORDER" />
             <result property="createdAt" column="COMMON_CODE_CREATED_AT" />
             <result property="createdBy" column="COMMON_CODE_CREATED_BY" />
@@ -22,14 +22,14 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.IS_ACTIVE
+             , GC.DATA_STATUS
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
              , GC.UPDATED_BY
              , GC.UPDATED_AT
           FROM TB_GROUP_CODE GC
-         WHERE TRUE
+         WHERE GC.DATA_STATUS != 'DELETED'
             <if test="groupCodes != null and !groupCodes.isEmpty()">
            AND GC.GROUP_CODE IN
                 <foreach collection="groupCodes" item="groupCode" open="(" separator="," close=")">
@@ -46,11 +46,12 @@
            AND EXISTS (
                SELECT 1 FROM TB_COMMON_CODE CC
                 WHERE CC.GROUP_CODE = GC.GROUP_CODE
+                  AND CC.DATA_STATUS != 'DELETED'
                   AND CC.COMMON_CODE_NAME ILIKE CONCAT('%', #{commonCodeName}, '%')
            )
             </if>
-            <if test="isActive != null">
-           AND GC.IS_ACTIVE   = #{isActive}
+            <if test="dataStatus != null and dataStatus != ''">
+           AND GC.DATA_STATUS = #{dataStatus}
             </if>
          ORDER BY GC.SORT_ORDER
     </select>
@@ -61,7 +62,7 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.IS_ACTIVE
+             , GC.DATA_STATUS
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
@@ -71,7 +72,7 @@
              , CC.COMMON_CODE
              , CC.COMMON_CODE_NAME
              , CC.COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , CC.IS_ACTIVE AS COMMON_CODE_IS_ACTIVE
+             , CC.DATA_STATUS AS COMMON_CODE_DATA_STATUS
              , CC.SORT_ORDER AS COMMON_CODE_SORT_ORDER
              , CC.CREATED_AT AS COMMON_CODE_CREATED_AT
              , CC.CREATED_BY AS COMMON_CODE_CREATED_BY
@@ -80,14 +81,25 @@
           FROM TB_GROUP_CODE GC
           LEFT JOIN TB_COMMON_CODE CC
                  ON GC.GROUP_CODE = CC.GROUP_CODE
-         WHERE TRUE
+                AND CC.DATA_STATUS != 'DELETED'
+         WHERE GC.DATA_STATUS != 'DELETED'
             <if test="groupCode != null and groupCode != ''">
            AND GC.GROUP_CODE = #{groupCode}
             </if>
-            <if test="isActive != null">
-           AND GC.IS_ACTIVE   = #{isActive}
+            <if test="dataStatus != null and dataStatus != ''">
+           AND GC.DATA_STATUS = #{dataStatus}
             </if>
          ORDER BY GC.SORT_ORDER, CC.SORT_ORDER
+    </select>
+
+    <select id="existsGroupCode"
+            parameterType="java.lang.String"
+            resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM TB_GROUP_CODE
+             WHERE GROUP_CODE = #{groupCode}
+        )
     </select>
 
     <insert id="insertGroupCode"
@@ -96,7 +108,6 @@
             GROUP_CODE
           , GROUP_CODE_NAME
           , GROUP_CODE_DESC
-          , IS_ACTIVE
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -104,7 +115,6 @@
             #{groupCode}
           , #{groupCodeName}
           , #{groupCodeDescription}
-          , #{isActive}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -116,31 +126,60 @@
         UPDATE TB_GROUP_CODE
            SET GROUP_CODE_NAME = #{groupCodeName}
              , GROUP_CODE_DESC = #{groupCodeDescription}
-             , IS_ACTIVE       = #{isActive}
              , UPDATED_BY      = #{author}
              , UPDATED_AT      = NOW()
          WHERE GROUP_CODE      = #{groupCode}
+           AND DATA_STATUS     = 'ENABLED'
     </update>
 
-    <update id="updateCommonCodesByGroupCodeUpdate"
-            parameterType="com.oreamo.code.model.GroupCodeUpdate">
-        UPDATE TB_COMMON_CODE
-           SET IS_ACTIVE   = #{isActive}
+    <update id="archiveGroupCode"
+            parameterType="com.oreamo.code.model.GroupCodeArchive">
+        UPDATE TB_GROUP_CODE
+           SET DATA_STATUS = 'ARCHIVED'
              , UPDATED_BY  = #{author}
              , UPDATED_AT  = NOW()
          WHERE GROUP_CODE  = #{groupCode}
+           AND DATA_STATUS = 'ENABLED'
     </update>
 
-    <delete id="deleteGroupCode"
-            parameterType="com.oreamo.code.model.GroupCodeDelete">
-        DELETE FROM TB_GROUP_CODE
+    <update id="archiveCommonCodesByGroupCodeArchive"
+            parameterType="com.oreamo.code.model.GroupCodeArchive">
+        UPDATE TB_COMMON_CODE
+           SET DATA_STATUS = 'ARCHIVED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE GROUP_CODE  = #{groupCode}
-    </delete>
+           AND DATA_STATUS = 'ENABLED'
+    </update>
 
-    <delete id="deleteCommonCodesByGroupCodeDelete"
-            parameterType="com.oreamo.code.model.GroupCodeDelete">
-        DELETE FROM TB_COMMON_CODE
+    <update id="restoreGroupCode"
+            parameterType="com.oreamo.code.model.GroupCodeRestore">
+        UPDATE TB_GROUP_CODE
+           SET DATA_STATUS = 'ENABLED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
          WHERE GROUP_CODE  = #{groupCode}
-    </delete>
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteGroupCode"
+            parameterType="com.oreamo.code.model.GroupCodeDelete">
+        UPDATE TB_GROUP_CODE
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE GROUP_CODE  = #{groupCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
+
+    <update id="deleteCommonCodesByGroupCodeDelete"
+            parameterType="com.oreamo.code.model.GroupCodeDelete">
+        UPDATE TB_COMMON_CODE
+           SET DATA_STATUS = 'DELETED'
+             , UPDATED_BY  = #{author}
+             , UPDATED_AT  = NOW()
+         WHERE GROUP_CODE  = #{groupCode}
+           AND DATA_STATUS = 'ARCHIVED'
+    </update>
 
 </mapper>
