@@ -1,7 +1,6 @@
 import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { NumberInputField } from "@/components/data-form/components/NumberInputField";
-import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextareaField } from "@/components/data-form/components/TextareaField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";

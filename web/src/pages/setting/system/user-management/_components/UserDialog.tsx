@@ -48,7 +48,6 @@ export function UserDialog({
           name: data.name,
           email: data.email,
           roleCode: data.roleCode,
-          isUsed: data.isUsed,
         },
         options,
       );
@@ -61,6 +60,7 @@ export function UserDialog({
         name: data.name,
         email: data.email,
         roleCode: data.roleCode,
+        isUsed: data.isUsed,
       },
       options,
     );
