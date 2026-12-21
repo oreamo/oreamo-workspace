@@ -40,7 +40,7 @@ class RequestSchema(Schema):
 
 
 class DataRecord(Schema):
-    is_used: bool = Field(default=True, description="Whether the data is used")
+    is_enabled: bool = Field(default=True, description="Whether the data is enabled")
     created_by: str = Field(
         default="oreamo-system", description="Creator", examples=["oreamo-system"]
     )

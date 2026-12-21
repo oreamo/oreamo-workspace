@@ -53,7 +53,7 @@ class CommonCodeService {
                     commonCodeSave.getCommonCode());
         }
 
-        validateGroupCodeUsed(commonCodeSave.getGroupCode());
+        validateGroupCodeEnabled(commonCodeSave.getGroupCode());
 
         int createdCount = commonCodeRepository.insertCommonCode(commonCodeSave);
         if (createdCount == 0) {
@@ -72,8 +72,8 @@ class CommonCodeService {
         CommonCodeSearch commonCodeSearch =
                 CommonCodeSearch.ofCode(commonCodeUpdate.getGroupCode(), commonCodeUpdate.getCommonCode());
         CommonCode commonCode = getCommonCode(commonCodeSearch);
-        if (commonCode.isRestoring(commonCodeUpdate.getIsUsed())) {
-            validateGroupCodeUsed(commonCode.getGroupCode());
+        if (commonCode.isRestoring(commonCodeUpdate.getIsEnabled())) {
+            validateGroupCodeEnabled(commonCode.getGroupCode());
         }
 
         int updatedCount = commonCodeRepository.updateCommonCode(commonCodeUpdate);
@@ -92,10 +92,10 @@ class CommonCodeService {
                 CommonCodeSearch.ofCode(commonCodeDelete.getGroupCode(), commonCodeDelete.getCommonCode()));
         commonCode.delete();
 
-        int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsUsed(
+        int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsEnabled(
                 commonCode.getGroupCode(),
                 commonCode.getCommonCode(),
-                commonCode.getIsUsed(),
+                commonCode.getIsEnabled(),
                 commonCodeDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
@@ -124,15 +124,15 @@ class CommonCodeService {
                 .forEach(commonCode -> {
                     commonCode.delete();
 
-                    int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsUsed(
-                            commonCode.getGroupCode(), commonCode.getCommonCode(), commonCode.getIsUsed(), author));
+                    int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsEnabled(
+                            commonCode.getGroupCode(), commonCode.getCommonCode(), commonCode.getIsEnabled(), author));
                     if (deletedCount == 0) {
                         throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
                     }
                 });
     }
 
-    private void validateGroupCodeUsed(String groupCode) {
+    private void validateGroupCodeEnabled(String groupCode) {
         GroupCodeSearch groupCodeSearch = GroupCodeSearch.ofGroupCode(groupCode);
         GroupCode foundGroupCode = groupCodeRepository
                 .selectGroupCode(groupCodeSearch)

@@ -115,7 +115,9 @@ export function useDataGridRowStates<R extends object>({
     const selectedNodes = (
       gridRef.current?.api.getSelectedNodes() ?? []
     ).filter((node) => {
-      return (node.data as { isUsed?: boolean } | undefined)?.isUsed !== false;
+      return (
+        (node.data as { isEnabled?: boolean } | undefined)?.isEnabled !== false
+      );
     });
     const otherNodes = removeNewNodesFromGrid(selectedNodes);
 

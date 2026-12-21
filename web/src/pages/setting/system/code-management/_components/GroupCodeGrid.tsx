@@ -67,7 +67,7 @@ export function GroupCodeGrid({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         groupCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -149,8 +149,8 @@ export function GroupCodeGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

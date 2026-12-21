@@ -18,14 +18,14 @@ public class ActionsSearch extends Pagination {
     @Schema(description = "Role Code", example = "ROLE_SERVICE_ADMIN")
     private String roleCode;
 
-    @Schema(description = "Whether the data is used", example = "true")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled", example = "true")
+    private Boolean isEnabled;
 
     public static ActionsSearch ofEnabled() {
-        return ActionsSearch.builder().isUsed(true).build();
+        return ActionsSearch.builder().isEnabled(true).build();
     }
 
     public static ActionsSearch ofEnabledRoleCode(String roleCode) {
-        return ActionsSearch.builder().roleCode(roleCode).isUsed(true).build();
+        return ActionsSearch.builder().roleCode(roleCode).isEnabled(true).build();
     }
 }

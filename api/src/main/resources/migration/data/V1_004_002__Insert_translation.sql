@@ -1,7 +1,7 @@
 INSERT INTO TB_TRANSLATION(TRANSLATION_GROUP, TRANSLATION_TYPE, TRANSLATION_CODE, TRANSLATION_LOCALE, TRANSLATION_CONTENT)
 VALUES ('COMMON', 'LABEL', 'DESCRIPTION', 'EN', 'Description')
      , ('COMMON', 'LABEL', 'SORT_ORDER', 'EN', 'Sort Order')
-     , ('COMMON', 'LABEL', 'IS_USED', 'EN', 'Used')
+     , ('COMMON', 'LABEL', 'IS_ENABLED', 'EN', 'Enabled')
      , ('COMMON', 'LABEL', 'YES', 'EN', 'Yes')
      , ('COMMON', 'LABEL', 'NO', 'EN', 'No')
      , ('COMMON', 'LABEL', 'CREATED_BY', 'EN', 'Created By')

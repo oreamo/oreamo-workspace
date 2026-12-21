@@ -13,7 +13,7 @@ export interface RoleAction {
 export interface RoleSearch {
   roleName?: string;
   actionCodes?: string[];
-  isUsed?: boolean;
+  isEnabled?: boolean;
 }
 
 export interface RoleInfo {
@@ -31,7 +31,7 @@ export interface RoleUpdate {
   roleCode: string;
   roleName: string;
   sortOrder: number;
-  isUsed: boolean;
+  isEnabled: boolean;
 }
 
 export interface RoleDelete {
@@ -60,7 +60,7 @@ export interface ActionInfo {
 
 export interface ActionSearch {
   roleCode?: string;
-  isUsed?: boolean;
+  isEnabled?: boolean;
 }
 
 export interface ActionSave {
@@ -76,7 +76,7 @@ export interface ActionUpdate {
   actionName: string;
   actionDescription?: string;
   sortOrder: number;
-  isUsed: boolean;
+  isEnabled: boolean;
 }
 
 export interface ActionDelete {

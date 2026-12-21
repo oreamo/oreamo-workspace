@@ -45,7 +45,7 @@ public class LLMConfigUpdate extends OperationAuthor {
     private Boolean isArchived;
 
     @JsonIgnore
-    private Boolean isUsed;
+    private Boolean isEnabled;
 
     @JsonIgnore
     private Boolean isDefault;
@@ -73,7 +73,7 @@ public class LLMConfigUpdate extends OperationAuthor {
     public static LLMConfigUpdate ofDelete(LLMConfigDelete llmConfigDelete) {
         LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
                 .llmKey(llmConfigDelete.getLlmKey())
-                .isUsed(false)
+                .isEnabled(false)
                 .build();
         llmConfigUpdate.setAuthor(llmConfigDelete.getAuthor());
         return llmConfigUpdate;

@@ -90,7 +90,7 @@ public class GroupCodeService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        if (groupCode.isDeleting(groupCodeUpdate.getIsUsed())) {
+        if (groupCode.isDeleting(groupCodeUpdate.getIsEnabled())) {
             commonCodeService.deleteCommonCodesOfGroupCode(groupCode.getGroupCode(), groupCodeUpdate.getAuthor());
         }
 
@@ -104,8 +104,8 @@ public class GroupCodeService {
         GroupCode groupCode = getGroupCode(GroupCodeSearch.ofGroupCode(groupCodeDelete.getGroupCode()));
         groupCode.delete();
 
-        int deletedCount = groupCodeRepository.updateGroupCode(
-                GroupCodeUpdate.ofIsUsed(groupCode.getGroupCode(), groupCode.getIsUsed(), groupCodeDelete.getAuthor()));
+        int deletedCount = groupCodeRepository.updateGroupCode(GroupCodeUpdate.ofIsEnabled(
+                groupCode.getGroupCode(), groupCode.getIsEnabled(), groupCodeDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

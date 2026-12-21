@@ -10,7 +10,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.IS_USED
+             , A.IS_ENABLED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -24,8 +24,8 @@
                   AND RA.ROLE_CODE = #{roleCode}
            )
         </if>
-        <if test="isUsed != null">
-           AND A.IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND A.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -40,9 +40,9 @@
          INNER JOIN TB_ACTION A
                  ON RA.ACTION_CODE = A.ACTION_CODE
          WHERE RA.ROLE_CODE = #{roleCode}
-        <if test="isUsed != null">
-           AND R.IS_USED = #{isUsed}
-           AND A.IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND R.IS_ENABLED = #{isEnabled}
+           AND A.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -55,7 +55,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.IS_USED
+             , A.IS_ENABLED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -103,8 +103,8 @@
         UPDATE TB_ACTION
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , ACTION_NAME = #{actionName}
              , ACTION_DESC = #{actionDescription}
              , SORT_ORDER = #{sortOrder}

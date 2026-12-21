@@ -24,7 +24,7 @@ public interface UserRepository {
 
     int insertUser(UserSave userSave);
 
-    boolean existsUsedUserByRoleCode(String roleCode);
+    boolean existsEnabledUserByRoleCode(String roleCode);
 
     int updateUser(UserUpdate userUpdate);
 

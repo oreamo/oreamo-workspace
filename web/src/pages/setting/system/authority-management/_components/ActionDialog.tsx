@@ -46,7 +46,7 @@ export function ActionDialog({
           actionName: data.actionName,
           actionDescription: data.actionDescription,
           sortOrder: data.sortOrder,
-          isUsed: data.isUsed,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -137,11 +137,11 @@ export function ActionDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<Action, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<Action, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

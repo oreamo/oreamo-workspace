@@ -9,7 +9,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , IS_USED
+             , IS_ENABLED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -29,8 +29,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="isUsed != null">
-           AND IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY SORT_ORDER
     </select>
@@ -42,7 +42,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , IS_USED
+             , IS_ENABLED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -56,8 +56,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="isUsed != null">
-           AND IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
     </select>
 
@@ -98,8 +98,8 @@
         UPDATE TB_COMMON_CODE
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , COMMON_CODE_NAME = #{commonCodeName}
              , COMMON_CODE_DESC = #{commonCodeDescription}
         </if>

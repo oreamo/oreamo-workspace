@@ -9,7 +9,7 @@
              , LC.LLM_MODEL
              , LC.IS_DEFAULT
              , LC.IS_ARCHIVED
-             , LC.IS_USED
+             , LC.IS_ENABLED
              , LC.CREATED_BY
              , LC.CREATED_AT
              , LC.UPDATED_BY
@@ -18,7 +18,7 @@
     </sql>
 
     <sql id="llmConfigConditions">
-         WHERE LC.IS_USED = TRUE
+         WHERE LC.IS_ENABLED = TRUE
             <if test="llmKey != null and llmKey != ''">
            AND LC.LLM_KEY = #{llmKey}
             </if>
@@ -92,8 +92,8 @@
             <if test="isArchived != null">
              , IS_ARCHIVED  = #{isArchived}
             </if>
-            <if test="isUsed != null">
-             , IS_USED      = #{isUsed}
+            <if test="isEnabled != null">
+             , IS_ENABLED      = #{isEnabled}
             </if>
             <if test="isDefault != null">
              , IS_DEFAULT   = #{isDefault}

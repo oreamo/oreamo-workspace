@@ -40,9 +40,9 @@ export function CodeSearchForm({ onSearch, onRefresh }: CodeSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <BooleanInputField<GroupCodeSearch, "isUsed">
-          name="isUsed"
-          label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+        <BooleanInputField<GroupCodeSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

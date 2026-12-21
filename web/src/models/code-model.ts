@@ -11,7 +11,7 @@ export interface GroupCode extends DataRecord {
 export interface GroupCodeSearch {
   groupCodeName?: string;
   commonCodeName?: string;
-  isUsed?: boolean;
+  isEnabled?: boolean;
 }
 
 export interface GroupCodeSave {
@@ -25,7 +25,7 @@ export interface GroupCodeUpdate {
   groupCode: string;
   groupCodeName: string;
   groupCodeDescription?: string;
-  isUsed: boolean;
+  isEnabled: boolean;
 }
 
 export interface GroupCodeDelete {
@@ -69,7 +69,7 @@ export interface CommonCodeUpdate {
   commonCode: string;
   commonCodeName: string;
   commonCodeDescription?: string;
-  isUsed: boolean;
+  isEnabled: boolean;
 }
 
 export interface CommonCodeDelete {

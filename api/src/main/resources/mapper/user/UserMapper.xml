@@ -9,7 +9,7 @@
              , U.NAME
              , U.EMAIL
              , U.ROLE_CODE
-             , U.IS_USED
+             , U.IS_ENABLED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
@@ -22,8 +22,8 @@
         <if test="roleCode != null and roleCode != ''">
            AND U.ROLE_CODE = #{roleCode}
         </if>
-        <if test="isUsed != null">
-           AND U.IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND U.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY U.USERNAME
     </select>
@@ -38,7 +38,7 @@
              , U.PASSWORD_CHANGED_AT
              , U.ROLE_CODE
              , U.PROFILE_IMAGE_FILE_GROUP_ID
-             , U.IS_USED
+             , U.IS_ENABLED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
@@ -81,14 +81,14 @@
         )
     </insert>
 
-    <select id="existsUsedUserByRoleCode"
+    <select id="existsEnabledUserByRoleCode"
             parameterType="java.lang.String"
             resultType="boolean">
         SELECT EXISTS (
             SELECT 1
               FROM TB_USER
              WHERE ROLE_CODE = #{roleCode}
-               AND IS_USED = TRUE
+               AND IS_ENABLED = TRUE
         )
     </select>
 
@@ -103,8 +103,8 @@
         <if test="email != null and email != ''">
              , EMAIL       = #{email}
         </if>
-        <if test="isUsed != null">
-             , IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
         </if>
         <if test="roleCode != null and roleCode != ''">
              , ROLE_CODE   = #{roleCode}

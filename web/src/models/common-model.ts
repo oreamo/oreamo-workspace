@@ -16,7 +16,7 @@ export type Failure = {
 };
 
 export interface DataRecord {
-  isUsed: boolean;
+  isEnabled: boolean;
   createdBy: string;
   createdAt: Date;
   updatedBy: string;

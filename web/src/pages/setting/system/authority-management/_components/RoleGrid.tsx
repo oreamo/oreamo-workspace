@@ -66,7 +66,7 @@ export function RoleGrid({
           roleCode: row.roleCode,
           roleName: row.roleName,
           sortOrder: row.sortOrder,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         roleDeletes: deletedRows.map((row) => ({
           roleCode: row.roleCode,
@@ -140,8 +140,8 @@ export function RoleGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

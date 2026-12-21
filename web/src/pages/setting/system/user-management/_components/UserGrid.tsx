@@ -72,7 +72,7 @@ export function UserGrid({
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         userDeletes: deletedRows.map((row) => ({
           username: row.username,
@@ -208,8 +208,8 @@ export function UserGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

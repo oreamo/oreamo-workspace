@@ -35,18 +35,18 @@ public class MenuUpdate extends OperationAuthor {
     @Schema(description = "Action Code")
     private String actionCode;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static MenuUpdate ofIsUsed(String menuId, Boolean isUsed, String author) {
+    public static MenuUpdate ofIsEnabled(String menuId, Boolean isEnabled, String author) {
         MenuUpdate menuUpdate = new MenuUpdate();
         menuUpdate.setMenuId(menuId);
-        menuUpdate.setIsUsed(isUsed);
-        menuUpdate.setUsedOnly(true);
+        menuUpdate.setIsEnabled(isEnabled);
+        menuUpdate.setEnabledOnly(true);
         menuUpdate.setAuthor(author);
         return menuUpdate;
     }

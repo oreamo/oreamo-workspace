@@ -6,7 +6,7 @@ public class TranslationKey {
 
         public static class Label {
             public static final String SORT_ORDER = "common.label.SORT_ORDER";
-            public static final String IS_USED = "common.label.IS_USED";
+            public static final String IS_ENABLED = "common.label.IS_ENABLED";
         }
 
         public static class Message {

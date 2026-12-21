@@ -79,7 +79,7 @@ export function MenuGrid({
           menuName: row.menuName,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         menuDeletes: deletedRows.map((row) => ({
           menuId: row.menuId,
@@ -207,8 +207,8 @@ export function MenuGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

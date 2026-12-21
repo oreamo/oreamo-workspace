@@ -23,10 +23,10 @@ public class RolesSearch extends Pagination {
     @Schema(description = "Action Codes")
     private List<String> actionCodes;
 
-    @Schema(description = "Whether the data is used", example = "true")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled", example = "true")
+    private Boolean isEnabled;
 
     public static RolesSearch ofEnabled() {
-        return RolesSearch.builder().isUsed(true).build();
+        return RolesSearch.builder().isEnabled(true).build();
     }
 }

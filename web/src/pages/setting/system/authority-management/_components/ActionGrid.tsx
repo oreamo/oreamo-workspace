@@ -69,7 +69,7 @@ export function ActionGrid({
           actionName: row.actionName,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         actionDeletes: deletedRows.map((row) => ({
           actionCode: row.actionCode,
@@ -161,8 +161,8 @@ export function ActionGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

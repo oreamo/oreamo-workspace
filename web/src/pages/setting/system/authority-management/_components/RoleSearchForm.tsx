@@ -48,9 +48,9 @@ export function RoleSearchForm({ onSearch, onRefresh }: RoleSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <BooleanInputField<RoleSearch, "isUsed">
-          name="isUsed"
-          label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+        <BooleanInputField<RoleSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

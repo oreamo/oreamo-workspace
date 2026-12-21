@@ -20,7 +20,7 @@ export const TRANSLATION_KEY = {
       CLOSE: "common.label.CLOSE",
       DESCRIPTION: "common.label.DESCRIPTION",
       SORT_ORDER: "common.label.SORT_ORDER",
-      IS_USED: "common.label.IS_USED",
+      IS_ENABLED: "common.label.IS_ENABLED",
       YES: "common.label.YES",
       NO: "common.label.NO",
       CREATED_BY: "common.label.CREATED_BY",

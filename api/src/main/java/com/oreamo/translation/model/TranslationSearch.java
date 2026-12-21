@@ -29,14 +29,14 @@ public class TranslationSearch extends Pagination {
     @Schema(description = "Translation Locale")
     private String translationLocale;
 
-    @Schema(description = "Whether the data is used")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    private Boolean isEnabled;
 
     @Schema(description = "Translation Key(group.type.code)")
     private String translationKey;
 
     public static TranslationSearch ofEnabled() {
-        return TranslationSearch.builder().isUsed(true).build();
+        return TranslationSearch.builder().isEnabled(true).build();
     }
 
     public static TranslationSearch ofKey(

@@ -104,11 +104,11 @@ export function GroupCodeDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<GroupCode, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<GroupCode, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

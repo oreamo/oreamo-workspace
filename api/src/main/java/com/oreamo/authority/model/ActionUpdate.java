@@ -35,18 +35,18 @@ public class ActionUpdate extends OperationAuthor {
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static ActionUpdate ofIsUsed(String actionCode, Boolean isUsed, String author) {
+    public static ActionUpdate ofIsEnabled(String actionCode, Boolean isEnabled, String author) {
         ActionUpdate actionUpdate = new ActionUpdate();
         actionUpdate.setActionCode(actionCode);
-        actionUpdate.setIsUsed(isUsed);
-        actionUpdate.setUsedOnly(true);
+        actionUpdate.setIsEnabled(isEnabled);
+        actionUpdate.setEnabledOnly(true);
         actionUpdate.setAuthor(author);
         return actionUpdate;
     }

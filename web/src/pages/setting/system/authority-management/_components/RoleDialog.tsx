@@ -39,7 +39,7 @@ export function RoleDialog({
           roleCode: data.roleCode,
           roleName: data.roleName,
           sortOrder: data.sortOrder,
-          isUsed: data.isUsed,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -107,11 +107,11 @@ export function RoleDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<Role, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<Role, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

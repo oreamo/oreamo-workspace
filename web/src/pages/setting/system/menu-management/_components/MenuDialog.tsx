@@ -56,7 +56,7 @@ export function MenuDialog({
           menuName: data.menuName,
           iconName: data.iconName,
           actionCode: data.actionCode,
-          isUsed: data.isUsed,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -183,11 +183,11 @@ export function MenuDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<Menu, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<Menu, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

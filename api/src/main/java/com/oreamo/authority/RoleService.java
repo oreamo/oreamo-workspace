@@ -63,7 +63,7 @@ public class RoleService {
     public void updateRole(RoleUpdate roleUpdate) {
         RoleSearch roleSearch = RoleSearch.ofRoleCode(roleUpdate.getRoleCode());
         Role role = getRole(roleSearch);
-        if (role.isDeleting(roleUpdate.getIsUsed())) {
+        if (role.isDeleting(roleUpdate.getIsEnabled())) {
             validateDeletable(role.getRoleCode());
         }
 
@@ -80,7 +80,7 @@ public class RoleService {
         validateDeletable(role.getRoleCode());
 
         int deletedCount = roleRepository.updateRole(
-                RoleUpdate.ofIsUsed(role.getRoleCode(), role.getIsUsed(), roleDelete.getAuthor()));
+                RoleUpdate.ofIsEnabled(role.getRoleCode(), role.getIsEnabled(), roleDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -102,7 +102,7 @@ public class RoleService {
     }
 
     private void validateDeletable(String roleCode) {
-        if (userService.existsUsedUserByRoleCode(roleCode)) {
+        if (userService.existsEnabledUserByRoleCode(roleCode)) {
             throw new RestException(TranslationKey.Authority.Message.ROLE_DELETE_FAILURE_BY_USERS);
         }
     }

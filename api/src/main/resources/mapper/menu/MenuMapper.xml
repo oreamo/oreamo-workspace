@@ -13,7 +13,7 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.IS_USED
+             , M.IS_ENABLED
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
@@ -38,8 +38,8 @@
             <if test="menuType != null and menuType != ''">
            AND M.MENU_TYPE = #{menuType}
             </if>
-            <if test="isUsed != null">
-           AND M.IS_USED = #{isUsed}
+            <if test="isEnabled != null">
+           AND M.IS_ENABLED = #{isEnabled}
             </if>
          ORDER BY M.SORT_ORDER
     </select>
@@ -55,7 +55,7 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.IS_USED
+             , M.IS_ENABLED
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
@@ -65,8 +65,8 @@
             <if test="menuId != null and menuId != ''">
            AND M.MENU_ID = #{menuId}
             </if>
-            <if test="isUsed != null">
-           AND M.IS_USED = #{isUsed}
+            <if test="isEnabled != null">
+           AND M.IS_ENABLED = #{isEnabled}
             </if>
     </select>
 
@@ -95,7 +95,7 @@
             <foreach item="actionCode" collection="actionCodes" open="(" separator="," close=")">
                 #{actionCode}
             </foreach>
-               AND M.IS_USED = TRUE
+               AND M.IS_ENABLED = TRUE
 
              UNION
 
@@ -108,7 +108,7 @@
                  , P.ICON_NAME
               FROM TB_MENU P
              INNER JOIN MENU_TREE_NODE C ON P.MENU_ID = C.PARENT_MENU_ID
-             WHERE P.IS_USED = TRUE
+             WHERE P.IS_ENABLED = TRUE
         )
         SELECT DISTINCT MENU_ID
                       , MENU_NAME
@@ -148,14 +148,14 @@
         )
     </insert>
 
-    <select id="existsUsedMenuByActionCode"
+    <select id="existsEnabledMenuByActionCode"
             parameterType="java.lang.String"
             resultType="boolean">
         SELECT EXISTS (
             SELECT 1
               FROM TB_MENU
              WHERE ACTION_CODE = #{actionCode}
-               AND IS_USED = TRUE
+               AND IS_ENABLED = TRUE
         )
     </select>
 
@@ -164,8 +164,8 @@
         UPDATE TB_MENU
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , MENU_NAME = #{menuName}
              , ICON_NAME = #{iconName}
              , ACTION_CODE = NULLIF(#{actionCode}, '')

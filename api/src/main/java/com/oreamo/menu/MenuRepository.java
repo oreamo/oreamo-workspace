@@ -26,7 +26,7 @@ public interface MenuRepository {
 
     int insertMenu(MenuSave menuSave);
 
-    boolean existsUsedMenuByActionCode(String actionCode);
+    boolean existsEnabledMenuByActionCode(String actionCode);
 
     int updateMenu(MenuUpdate menuUpdate);
 }

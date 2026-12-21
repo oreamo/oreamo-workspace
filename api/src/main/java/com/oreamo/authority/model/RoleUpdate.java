@@ -32,18 +32,18 @@ public class RoleUpdate extends OperationAuthor {
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static RoleUpdate ofIsUsed(String roleCode, Boolean isUsed, String author) {
+    public static RoleUpdate ofIsEnabled(String roleCode, Boolean isEnabled, String author) {
         RoleUpdate roleUpdate = new RoleUpdate();
         roleUpdate.setRoleCode(roleCode);
-        roleUpdate.setIsUsed(isUsed);
-        roleUpdate.setUsedOnly(true);
+        roleUpdate.setIsEnabled(isEnabled);
+        roleUpdate.setEnabledOnly(true);
         roleUpdate.setAuthor(author);
         return roleUpdate;
     }

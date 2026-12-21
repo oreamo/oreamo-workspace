@@ -29,7 +29,7 @@ TEST_TIMEOUT_SECONDS = 40
 async def get_llm_config(*, llm_key: str, db: AsyncSession) -> LLMConfig:
     query = select(LLMConfigEntity).where(
         LLMConfigEntity.llm_key == llm_key,
-        LLMConfigEntity.is_used.is_(True),
+        LLMConfigEntity.is_enabled.is_(True),
         LLMConfigEntity.is_archived.is_(False),
     )
     llm_config_entity = (await db.execute(query)).scalar_one_or_none()

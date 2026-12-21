@@ -26,8 +26,8 @@ public class CommonCodeSearch {
     @Schema(description = "Common Code")
     private String commonCode;
 
-    @Schema(description = "Whether the data is used")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    private Boolean isEnabled;
 
     public static CommonCodeSearch ofCode(String groupCode, String commonCode) {
         return CommonCodeSearch.builder()

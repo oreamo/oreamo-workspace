@@ -34,9 +34,9 @@ export function MenuSearchForm({ onSearch, onRefresh }: MenuSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <BooleanInputField<MenuSearch, "isUsed">
-          name="isUsed"
-          label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+        <BooleanInputField<MenuSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

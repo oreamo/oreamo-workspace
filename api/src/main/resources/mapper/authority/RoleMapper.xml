@@ -8,7 +8,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.IS_USED
+             , R.IS_ENABLED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -28,8 +28,8 @@
                 </foreach>
            )
         </if>
-        <if test="isUsed != null">
-           AND R.IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND R.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY R.SORT_ORDER
     </select>
@@ -40,7 +40,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.IS_USED
+             , R.IS_ENABLED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -85,8 +85,8 @@
         UPDATE TB_ROLE
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , ROLE_NAME = #{roleName}
              , SORT_ORDER = #{sortOrder}
         </if>

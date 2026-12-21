@@ -74,7 +74,7 @@ public class ActionService {
     public void updateAction(ActionUpdate actionUpdate) {
         ActionSearch actionSearch = ActionSearch.ofActionCode(actionUpdate.getActionCode());
         Action action = getAction(actionSearch);
-        if (action.isDeleting(actionUpdate.getIsUsed())) {
+        if (action.isDeleting(actionUpdate.getIsEnabled())) {
             validateDeletable(action.getActionCode());
         }
 
@@ -91,7 +91,7 @@ public class ActionService {
         validateDeletable(action.getActionCode());
 
         int deletedCount = actionRepository.updateAction(
-                ActionUpdate.ofIsUsed(action.getActionCode(), action.getIsUsed(), actionDelete.getAuthor()));
+                ActionUpdate.ofIsEnabled(action.getActionCode(), action.getIsEnabled(), actionDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -113,7 +113,7 @@ public class ActionService {
     }
 
     private void validateDeletable(String actionCode) {
-        if (menuService.existsUsedMenuByActionCode(actionCode)) {
+        if (menuService.existsEnabledMenuByActionCode(actionCode)) {
             throw new RestException(TranslationKey.Authority.Message.ACTION_DELETE_FAILURE_BY_MENUS);
         }
     }

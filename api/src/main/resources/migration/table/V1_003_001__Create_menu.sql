@@ -8,7 +8,7 @@ CREATE TABLE TB_MENU
     SORT_ORDER            INTEGER      NOT NULL,
     ICON_NAME             VARCHAR(50),
     ACTION_CODE           VARCHAR(50),
-    IS_USED               BOOLEAN      NOT NULL DEFAULT TRUE,
+    IS_ENABLED            BOOLEAN      NOT NULL DEFAULT TRUE,
     CREATED_BY            VARCHAR(50)  NOT NULL DEFAULT 'oreamo-system',
     CREATED_AT            TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UPDATED_BY            VARCHAR(50)  NOT NULL DEFAULT 'oreamo-system',

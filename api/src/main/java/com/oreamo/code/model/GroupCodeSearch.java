@@ -18,8 +18,8 @@ public class GroupCodeSearch {
     @Schema(description = "Group Code")
     private String groupCode;
 
-    @Schema(description = "Whether the data is used")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    private Boolean isEnabled;
 
     public static GroupCodeSearch ofGroupCode(String groupCode) {
         return GroupCodeSearch.builder().groupCode(groupCode).build();

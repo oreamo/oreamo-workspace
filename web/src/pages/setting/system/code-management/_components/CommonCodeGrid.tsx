@@ -68,7 +68,7 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         commonCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -150,8 +150,8 @@ export function CommonCodeGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

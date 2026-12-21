@@ -28,14 +28,17 @@ public class CommonCodesSearch extends Pagination {
     @Schema(description = "Common Code")
     private String commonCode;
 
-    @Schema(description = "Whether the data is used", example = "true")
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled", example = "true")
+    private Boolean isEnabled;
 
     public static CommonCodesSearch ofGroupCode(String groupCode) {
         return CommonCodesSearch.builder().groupCode(groupCode).build();
     }
 
     public static CommonCodesSearch ofEnabledGroupCodes(List<String> groupCodes) {
-        return CommonCodesSearch.builder().groupCodes(groupCodes).isUsed(true).build();
+        return CommonCodesSearch.builder()
+                .groupCodes(groupCodes)
+                .isEnabled(true)
+                .build();
     }
 }

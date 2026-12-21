@@ -38,27 +38,27 @@ public class TranslationUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static TranslationUpdate ofIsUsed(
+    public static TranslationUpdate ofIsEnabled(
             String translationGroup,
             String translationType,
             String translationCode,
             String translationLocale,
-            Boolean isUsed,
+            Boolean isEnabled,
             String author) {
         TranslationUpdate translationUpdate = new TranslationUpdate();
         translationUpdate.setTranslationGroup(translationGroup);
         translationUpdate.setTranslationType(translationType);
         translationUpdate.setTranslationCode(translationCode);
         translationUpdate.setTranslationLocale(translationLocale);
-        translationUpdate.setIsUsed(isUsed);
-        translationUpdate.setUsedOnly(true);
+        translationUpdate.setIsEnabled(isEnabled);
+        translationUpdate.setEnabledOnly(true);
         translationUpdate.setAuthor(author);
         return translationUpdate;
     }

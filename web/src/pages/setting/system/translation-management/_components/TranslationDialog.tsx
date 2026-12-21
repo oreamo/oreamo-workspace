@@ -62,7 +62,7 @@ export function TranslationDialog({
           translationCode: data.translationCode,
           translationLocale: data.translationLocale,
           translationContent: data.translationContent,
-          isUsed: data.isUsed,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -156,11 +156,11 @@ export function TranslationDialog({
       </DetailForm.Item>
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<Translation, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<Translation, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

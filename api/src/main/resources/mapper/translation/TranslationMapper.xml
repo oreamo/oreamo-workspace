@@ -10,7 +10,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , IS_USED
+             , IS_ENABLED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -29,8 +29,8 @@
         <if test="translationLocale != null and translationLocale != ''">
            AND TRANSLATION_LOCALE = #{translationLocale}
         </if>
-        <if test="isUsed != null">
-           AND IS_USED = #{isUsed}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
         <if test="translationKey != null and translationKey != ''">
            AND CONCAT(TRANSLATION_GROUP, '.', TRANSLATION_TYPE, '.', TRANSLATION_CODE) ILIKE CONCAT('%', #{translationKey}, '%')
@@ -46,7 +46,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , IS_USED
+             , IS_ENABLED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -97,8 +97,8 @@
         UPDATE TB_TRANSLATION
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , TRANSLATION_CONTENT = #{translationContent}
         </if>
          WHERE TRANSLATION_GROUP = #{translationGroup}

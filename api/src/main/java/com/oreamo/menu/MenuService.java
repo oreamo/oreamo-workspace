@@ -80,8 +80,8 @@ public class MenuService {
     }
 
     @Transactional(readOnly = true)
-    public boolean existsUsedMenuByActionCode(String actionCode) {
-        return menuRepository.existsUsedMenuByActionCode(actionCode);
+    public boolean existsEnabledMenuByActionCode(String actionCode) {
+        return menuRepository.existsEnabledMenuByActionCode(actionCode);
     }
 
     @Transactional
@@ -94,7 +94,7 @@ public class MenuService {
         }
 
         if (menuSave.hasParentMenu()) {
-            validateParentMenuUsed(menuSave.getParentMenuId());
+            validateParentMenuEnabled(menuSave.getParentMenuId());
         }
 
         validateAccessAction(menuSave.getActionCode());
@@ -114,8 +114,8 @@ public class MenuService {
     public void updateMenu(MenuUpdate menuUpdate) {
         MenuSearch menuSearch = MenuSearch.ofMenuId(menuUpdate.getMenuId());
         Menu menu = getMenu(menuSearch);
-        if (menu.isRestoring(menuUpdate.getIsUsed()) && menu.hasParentMenu()) {
-            validateParentMenuUsed(menu.getParentMenuId());
+        if (menu.isRestoring(menuUpdate.getIsEnabled()) && menu.hasParentMenu()) {
+            validateParentMenuEnabled(menu.getParentMenuId());
         }
 
         validateAccessAction(menuUpdate.getActionCode());
@@ -125,7 +125,7 @@ public class MenuService {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
         }
 
-        if (menu.isDeleting(menuUpdate.getIsUsed())) {
+        if (menu.isDeleting(menuUpdate.getIsEnabled())) {
             deleteSubMenus(menu.getMenuId(), menuUpdate.getAuthor());
         }
     }
@@ -136,7 +136,7 @@ public class MenuService {
         menu.delete();
 
         int deletedCount = menuRepository.updateMenu(
-                MenuUpdate.ofIsUsed(menu.getMenuId(), menu.getIsUsed(), menuDelete.getAuthor()));
+                MenuUpdate.ofIsEnabled(menu.getMenuId(), menu.getIsEnabled(), menuDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -173,7 +173,7 @@ public class MenuService {
                 subMenu.delete();
 
                 int deletedCount = menuRepository.updateMenu(
-                        MenuUpdate.ofIsUsed(subMenu.getMenuId(), subMenu.getIsUsed(), author));
+                        MenuUpdate.ofIsEnabled(subMenu.getMenuId(), subMenu.getIsEnabled(), author));
                 if (deletedCount == 0) {
                     throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
                 }
@@ -205,7 +205,7 @@ public class MenuService {
         }
     }
 
-    private void validateParentMenuUsed(String parentMenuId) {
+    private void validateParentMenuEnabled(String parentMenuId) {
         MenuSearch parentMenuSearch = MenuSearch.ofMenuId(parentMenuId);
         Menu parentMenu = getMenu(parentMenuSearch);
 

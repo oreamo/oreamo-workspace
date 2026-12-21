@@ -7,7 +7,7 @@
         <collection property="commonCodes" ofType="com.oreamo.code.model.CommonCode">
             <id property="commonCode" column="COMMON_CODE" />
             <result property="groupCode" column="COMMON_CODE_GROUP_CODE" />
-            <result property="isUsed" column="COMMON_CODE_IS_USED" />
+            <result property="isEnabled" column="COMMON_CODE_IS_ENABLED" />
             <result property="sortOrder" column="COMMON_CODE_SORT_ORDER" />
             <result property="createdAt" column="COMMON_CODE_CREATED_AT" />
             <result property="createdBy" column="COMMON_CODE_CREATED_BY" />
@@ -22,7 +22,7 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.IS_USED
+             , GC.IS_ENABLED
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
@@ -49,8 +49,8 @@
                   AND CC.COMMON_CODE_NAME ILIKE CONCAT('%', #{commonCodeName}, '%')
            )
             </if>
-            <if test="isUsed != null">
-           AND GC.IS_USED = #{isUsed}
+            <if test="isEnabled != null">
+           AND GC.IS_ENABLED = #{isEnabled}
             </if>
          ORDER BY GC.SORT_ORDER
     </select>
@@ -61,7 +61,7 @@
         SELECT GC.GROUP_CODE
              , GC.GROUP_CODE_NAME
              , GC.GROUP_CODE_DESC AS GROUP_CODE_DESCRIPTION
-             , GC.IS_USED
+             , GC.IS_ENABLED
              , GC.SORT_ORDER
              , GC.CREATED_BY
              , GC.CREATED_AT
@@ -71,7 +71,7 @@
              , CC.COMMON_CODE
              , CC.COMMON_CODE_NAME
              , CC.COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , CC.IS_USED AS COMMON_CODE_IS_USED
+             , CC.IS_ENABLED AS COMMON_CODE_IS_ENABLED
              , CC.SORT_ORDER AS COMMON_CODE_SORT_ORDER
              , CC.CREATED_AT AS COMMON_CODE_CREATED_AT
              , CC.CREATED_BY AS COMMON_CODE_CREATED_BY
@@ -84,8 +84,8 @@
             <if test="groupCode != null and groupCode != ''">
            AND GC.GROUP_CODE = #{groupCode}
             </if>
-            <if test="isUsed != null">
-           AND GC.IS_USED = #{isUsed}
+            <if test="isEnabled != null">
+           AND GC.IS_ENABLED = #{isEnabled}
             </if>
          ORDER BY GC.SORT_ORDER, CC.SORT_ORDER
     </select>
@@ -124,8 +124,8 @@
         UPDATE TB_GROUP_CODE
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
-             , IS_USED = #{isUsed}
-        <if test="!usedOnly">
+             , IS_ENABLED = #{isEnabled}
+        <if test="!enabledOnly">
              , GROUP_CODE_NAME = #{groupCodeName}
              , GROUP_CODE_DESC = #{groupCodeDescription}
         </if>

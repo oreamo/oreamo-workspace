@@ -74,7 +74,7 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
-          isUsed: row.isUsed,
+          isEnabled: row.isEnabled,
         })),
         translationDeletes: deletedRows.map((row) => ({
           translationGroup: row.translationGroup,
@@ -183,8 +183,8 @@ export function TranslationGrid({
             },
           },
           {
-            field: "isUsed",
-            headerName: translate(TRANSLATION_KEY.common.label.IS_USED),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
             context: {
               align: "center",

@@ -68,9 +68,9 @@ export function TranslationSearchForm({
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <BooleanInputField<TranslationSearch, "isUsed">
-          name="isUsed"
-          label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+        <BooleanInputField<TranslationSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

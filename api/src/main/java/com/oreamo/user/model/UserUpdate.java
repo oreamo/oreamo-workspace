@@ -38,14 +38,14 @@ public class UserUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
-    public static UserUpdate ofIsUsed(String username, Boolean isUsed, String author) {
+    public static UserUpdate ofIsEnabled(String username, Boolean isEnabled, String author) {
         UserUpdate userUpdate = new UserUpdate();
         userUpdate.setUsername(username);
-        userUpdate.setIsUsed(isUsed);
+        userUpdate.setIsEnabled(isEnabled);
         userUpdate.setAuthor(author);
         return userUpdate;
     }

@@ -35,19 +35,19 @@ public class CommonCodeUpdate extends OperationAuthor {
     @Schema(description = "Common Code Description")
     private String commonCodeDescription;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static CommonCodeUpdate ofIsUsed(String groupCode, String commonCode, Boolean isUsed, String author) {
+    public static CommonCodeUpdate ofIsEnabled(String groupCode, String commonCode, Boolean isEnabled, String author) {
         CommonCodeUpdate commonCodeUpdate = new CommonCodeUpdate();
         commonCodeUpdate.setGroupCode(groupCode);
         commonCodeUpdate.setCommonCode(commonCode);
-        commonCodeUpdate.setIsUsed(isUsed);
-        commonCodeUpdate.setUsedOnly(true);
+        commonCodeUpdate.setIsEnabled(isEnabled);
+        commonCodeUpdate.setEnabledOnly(true);
         commonCodeUpdate.setAuthor(author);
         return commonCodeUpdate;
     }

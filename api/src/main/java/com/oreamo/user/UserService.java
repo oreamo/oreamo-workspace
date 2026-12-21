@@ -97,8 +97,8 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public boolean existsUsedUserByRoleCode(String roleCode) {
-        return userRepository.existsUsedUserByRoleCode(roleCode);
+    public boolean existsEnabledUserByRoleCode(String roleCode) {
+        return userRepository.existsEnabledUserByRoleCode(roleCode);
     }
 
     @Transactional
@@ -200,7 +200,7 @@ public class UserService {
         user.delete();
 
         int deletedCount = userRepository.updateUser(
-                UserUpdate.ofIsUsed(user.getUsername(), user.getIsUsed(), userDelete.getAuthor()));
+                UserUpdate.ofIsEnabled(user.getUsername(), user.getIsEnabled(), userDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

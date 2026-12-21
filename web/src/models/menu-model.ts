@@ -24,7 +24,7 @@ export interface MenuTreeNode {
 
 export interface MenuSearch {
   menuName?: string;
-  isUsed?: boolean;
+  isEnabled?: boolean;
 }
 
 export interface MenuSave {
@@ -43,7 +43,7 @@ export interface MenuUpdate {
   menuName: string;
   iconName?: string;
   actionCode?: string;
-  isUsed: boolean;
+  isEnabled: boolean;
 }
 
 export interface MenuDelete {

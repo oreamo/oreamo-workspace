@@ -49,7 +49,7 @@ export function CommonCodeDialog({
           commonCode: data.commonCode,
           commonCodeName: data.commonCodeName,
           commonCodeDescription: data.commonCodeDescription,
-          isUsed: data.isUsed,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -133,11 +133,11 @@ export function CommonCodeDialog({
       )}
       {isEditMode && (
         <DetailForm.Item
-          title={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         >
-          <BooleanInputField<CommonCode, "isUsed">
-            name="isUsed"
-            label={translate(TRANSLATION_KEY.common.label.IS_USED)}
+          <BooleanInputField<CommonCode, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
             readonly={readonly}
           />
         </DetailForm.Item>

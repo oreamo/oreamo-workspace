@@ -31,18 +31,18 @@ public class GroupCodeUpdate extends OperationAuthor {
     @Schema(description = "Group Code Description")
     private String groupCodeDescription;
 
-    @Schema(description = "Whether the data is used")
-    @NotNull(message = TranslationKey.Common.Label.IS_USED)
-    private Boolean isUsed;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
     @JsonIgnore
-    private boolean usedOnly;
+    private boolean enabledOnly;
 
-    public static GroupCodeUpdate ofIsUsed(String groupCode, Boolean isUsed, String author) {
+    public static GroupCodeUpdate ofIsEnabled(String groupCode, Boolean isEnabled, String author) {
         GroupCodeUpdate groupCodeUpdate = new GroupCodeUpdate();
         groupCodeUpdate.setGroupCode(groupCode);
-        groupCodeUpdate.setIsUsed(isUsed);
-        groupCodeUpdate.setUsedOnly(true);
+        groupCodeUpdate.setIsEnabled(isEnabled);
+        groupCodeUpdate.setEnabledOnly(true);
         groupCodeUpdate.setAuthor(author);
         return groupCodeUpdate;
     }
