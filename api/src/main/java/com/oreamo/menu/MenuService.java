@@ -12,15 +12,12 @@ import com.github.pagehelper.Page;
 import com.oreamo.authority.ActionService;
 import com.oreamo.authority.model.Action;
 import com.oreamo.authority.model.ActionSearch;
-import com.oreamo.authority.model.ActionsSearch;
-import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.menu.model.*;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -48,16 +45,12 @@ public class MenuService {
     }
 
     @Transactional(readOnly = true)
-    public List<MenuTreeNode> getMenuTree(String roleCode) {
-        ActionsSearch actionsSearch = ActionsSearch.ofEnabledRoleCode(roleCode);
-        List<RoleAction> roleActions = actionService.getRoleActions(actionsSearch);
-        List<String> grantedActionCodes =
-                roleActions.stream().map(RoleAction::getActionCode).toList();
-        if (CollectionUtils.isEmpty(grantedActionCodes)) {
+    public List<MenuTreeNode> getMenuTree(MenuTreeNodeSearch menuTreeNodeSearch) {
+        if (!menuTreeNodeSearch.hasAccessibleActions()) {
             return List.of();
         }
 
-        List<MenuTreeNode> menus = menuRepository.selectMenuTreeNodes(grantedActionCodes);
+        List<MenuTreeNode> menus = menuRepository.selectMenuTreeNodes(menuTreeNodeSearch);
 
         Map<String, MenuTreeNode> map = menus.stream().collect(Collectors.toMap(MenuTreeNode::getMenuId, menu -> menu));
 

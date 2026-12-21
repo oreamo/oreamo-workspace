@@ -1,7 +1,11 @@
 package com.oreamo.core.security;
 
+import java.util.List;
 import java.util.Optional;
 
+import com.oreamo.authority.ActionService;
+import com.oreamo.authority.model.ActionsSearch;
+import com.oreamo.authority.model.RoleAction;
 import com.oreamo.user.UserRepository;
 import com.oreamo.user.model.SessionUser;
 import com.oreamo.user.model.User;
@@ -22,6 +26,8 @@ public class AuthenticationService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
+    private final ActionService actionService;
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserSearch userSearch = UserSearch.ofUsername(username);
@@ -29,7 +35,11 @@ public class AuthenticationService implements UserDetailsService {
 
         if (foundUser.isPresent()) {
             User user = foundUser.get();
-            return SessionUser.ofUser(user);
+            ActionsSearch actionsSearch = ActionsSearch.ofEnabledRoleCode(user.getRoleCode());
+            List<RoleAction> roleActions = actionService.getRoleActions(actionsSearch);
+            List<String> actionCodes =
+                    roleActions.stream().map(RoleAction::getActionCode).toList();
+            return SessionUser.ofUser(user, actionCodes);
         }
 
         log.error("Username {} not found", username);

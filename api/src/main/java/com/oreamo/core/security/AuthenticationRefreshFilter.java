@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -77,17 +76,18 @@ public class AuthenticationRefreshFilter extends OncePerRequestFilter {
                 return;
             }
 
-            UserDetails foundSessionUser = authenticationService.loadUserByUsername(sessionUser.getUsername());
+            SessionUser foundSessionUser =
+                    (SessionUser) authenticationService.loadUserByUsername(sessionUser.getUsername());
             if (!foundSessionUser.isEnabled()) {
                 log.warn("Disabled user tried to refresh session: {}", sessionUser.getUsername());
                 authenticationHandler.handleAuthenticationFailure(response);
                 return;
             }
 
-            authenticationHandler.handleAuthenticationSuccess(sessionUser, response);
+            authenticationHandler.handleAuthenticationSuccess(foundSessionUser, response);
 
-            Authentication authentication =
-                    UsernamePasswordAuthenticationToken.authenticated(sessionUser, null, sessionUser.getAuthorities());
+            Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
+                    foundSessionUser, null, foundSessionUser.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (JwtException e) {
             log.warn("Invalid or expired refresh token: {}", e.getMessage());

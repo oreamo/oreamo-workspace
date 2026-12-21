@@ -47,7 +47,10 @@ public class MenuController {
     @Operation(summary = "Get Menu Tree")
     @GetMapping("/tree")
     public RestResponse<List<MenuTreeNode>> getMenuTree(@AuthenticationPrincipal SessionUser sessionUser) {
-        return RestResponse.ofSuccess(menuService.getMenuTree(sessionUser.getRoleCode()));
+        MenuTreeNodeSearch menuTreeNodeSearch =
+                MenuTreeNodeSearch.ofAccessibleActionCodes(sessionUser.getActionCodes());
+        List<MenuTreeNode> menuTree = menuService.getMenuTree(menuTreeNodeSearch);
+        return RestResponse.ofSuccess(menuTree);
     }
 
     @Operation(summary = "Post Menu")

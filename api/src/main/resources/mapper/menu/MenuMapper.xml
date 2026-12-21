@@ -74,6 +74,7 @@
     </select>
 
     <select id="selectMenuTreeNodes"
+            parameterType="com.oreamo.menu.model.MenuTreeNodeSearch"
             resultType="com.oreamo.menu.model.MenuTreeNode">
         WITH RECURSIVE MENU_TREE_NODE AS (
             SELECT M.MENU_ID
@@ -85,7 +86,7 @@
                  , M.ICON_NAME
               FROM TB_MENU M
              WHERE M.ACTION_CODE IN
-            <foreach item="actionCode" collection="actionCodes" open="(" separator="," close=")">
+            <foreach item="actionCode" collection="accessibleActionCodes" open="(" separator="," close=")">
                 #{actionCode}
             </foreach>
                AND M.IS_ENABLED = TRUE
