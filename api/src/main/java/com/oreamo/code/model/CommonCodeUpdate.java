@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -43,15 +42,11 @@ public class CommonCodeUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    @JsonIgnore
-    private boolean enabledOnly;
-
-    public static CommonCodeUpdate ofIsEnabled(String groupCode, String commonCode, Boolean isEnabled, String author) {
+    public static CommonCodeUpdate ofDelete(String groupCode, String commonCode, String author) {
         return CommonCodeUpdate.builder()
                 .groupCode(groupCode)
                 .commonCode(commonCode)
-                .isEnabled(isEnabled)
-                .enabledOnly(true)
+                .isEnabled(false)
                 .author(author)
                 .build();
     }

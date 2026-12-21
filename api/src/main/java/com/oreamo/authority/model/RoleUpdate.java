@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -40,14 +39,10 @@ public class RoleUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    @JsonIgnore
-    private boolean enabledOnly;
-
-    public static RoleUpdate ofIsEnabled(String roleCode, Boolean isEnabled, String author) {
+    public static RoleUpdate ofDelete(String roleCode, String author) {
         return RoleUpdate.builder()
                 .roleCode(roleCode)
-                .isEnabled(isEnabled)
-                .enabledOnly(true)
+                .isEnabled(false)
                 .author(author)
                 .build();
     }

@@ -46,10 +46,10 @@ public class UserUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static UserUpdate ofIsEnabled(String username, Boolean isEnabled, String author) {
+    public static UserUpdate ofDelete(String username, String author) {
         return UserUpdate.builder()
                 .username(username)
-                .isEnabled(isEnabled)
+                .isEnabled(false)
                 .author(author)
                 .build();
     }

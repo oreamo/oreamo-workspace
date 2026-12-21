@@ -164,10 +164,16 @@
         UPDATE TB_MENU
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
              , IS_ENABLED = #{isEnabled}
-        <if test="!enabledOnly">
+        </if>
+        <if test="menuName != null">
              , MENU_NAME = #{menuName}
+        </if>
+        <if test="iconName != null">
              , ICON_NAME = #{iconName}
+        </if>
+        <if test="actionCode != null">
              , ACTION_CODE = NULLIF(#{actionCode}, '')
         </if>
          WHERE MENU_ID = #{menuId}

@@ -124,9 +124,13 @@
         UPDATE TB_GROUP_CODE
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
              , IS_ENABLED = #{isEnabled}
-        <if test="!enabledOnly">
+        </if>
+        <if test="groupCodeName != null">
              , GROUP_CODE_NAME = #{groupCodeName}
+        </if>
+        <if test="groupCodeDescription != null">
              , GROUP_CODE_DESC = #{groupCodeDescription}
         </if>
          WHERE GROUP_CODE = #{groupCode}

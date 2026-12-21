@@ -103,10 +103,16 @@
         UPDATE TB_ACTION
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
              , IS_ENABLED = #{isEnabled}
-        <if test="!enabledOnly">
+        </if>
+        <if test="actionName != null">
              , ACTION_NAME = #{actionName}
+        </if>
+        <if test="actionDescription != null">
              , ACTION_DESC = #{actionDescription}
+        </if>
+        <if test="sortOrder != null">
              , SORT_ORDER = #{sortOrder}
         </if>
          WHERE ACTION_CODE = #{actionCode}

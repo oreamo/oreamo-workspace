@@ -98,9 +98,13 @@
         UPDATE TB_COMMON_CODE
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
              , IS_ENABLED = #{isEnabled}
-        <if test="!enabledOnly">
+        </if>
+        <if test="commonCodeName != null">
              , COMMON_CODE_NAME = #{commonCodeName}
+        </if>
+        <if test="commonCodeDescription != null">
              , COMMON_CODE_DESC = #{commonCodeDescription}
         </if>
          WHERE GROUP_CODE = #{groupCode}

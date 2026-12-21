@@ -79,8 +79,7 @@ public class RoleService {
         role.delete();
         validateDeletable(role.getRoleCode());
 
-        int deletedCount = roleRepository.updateRole(
-                RoleUpdate.ofIsEnabled(role.getRoleCode(), role.getIsEnabled(), roleDelete.getAuthor()));
+        int deletedCount = roleRepository.updateRole(RoleUpdate.ofDelete(role.getRoleCode(), roleDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

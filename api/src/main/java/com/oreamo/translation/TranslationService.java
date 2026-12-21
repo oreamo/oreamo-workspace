@@ -98,12 +98,11 @@ public class TranslationService {
                 translationDelete.getTranslationLocale()));
         translation.delete();
 
-        int deletedCount = translationRepository.updateTranslation(TranslationUpdate.ofIsEnabled(
+        int deletedCount = translationRepository.updateTranslation(TranslationUpdate.ofDelete(
                 translation.getTranslationGroup(),
                 translation.getTranslationType(),
                 translation.getTranslationCode(),
                 translation.getTranslationLocale(),
-                translation.getIsEnabled(),
                 translationDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);

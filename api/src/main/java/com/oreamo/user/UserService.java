@@ -199,8 +199,7 @@ public class UserService {
         User user = getUser(UserSearch.ofUsername(userDelete.getUsername()));
         user.delete();
 
-        int deletedCount = userRepository.updateUser(
-                UserUpdate.ofIsEnabled(user.getUsername(), user.getIsEnabled(), userDelete.getAuthor()));
+        int deletedCount = userRepository.updateUser(UserUpdate.ofDelete(user.getUsername(), userDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

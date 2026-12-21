@@ -97,8 +97,10 @@
         UPDATE TB_TRANSLATION
            SET UPDATED_BY = #{author}
              , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
              , IS_ENABLED = #{isEnabled}
-        <if test="!enabledOnly">
+        </if>
+        <if test="translationContent != null">
              , TRANSLATION_CONTENT = #{translationContent}
         </if>
          WHERE TRANSLATION_GROUP = #{translationGroup}

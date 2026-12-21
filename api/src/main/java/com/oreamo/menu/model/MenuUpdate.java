@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -43,14 +42,10 @@ public class MenuUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    @JsonIgnore
-    private boolean enabledOnly;
-
-    public static MenuUpdate ofIsEnabled(String menuId, Boolean isEnabled, String author) {
+    public static MenuUpdate ofDelete(String menuId, String author) {
         return MenuUpdate.builder()
                 .menuId(menuId)
-                .isEnabled(isEnabled)
-                .enabledOnly(true)
+                .isEnabled(false)
                 .author(author)
                 .build();
     }

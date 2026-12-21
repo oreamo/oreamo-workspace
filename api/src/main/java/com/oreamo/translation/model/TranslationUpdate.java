@@ -3,7 +3,6 @@ package com.oreamo.translation.model;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
@@ -46,23 +45,18 @@ public class TranslationUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    @JsonIgnore
-    private boolean enabledOnly;
-
-    public static TranslationUpdate ofIsEnabled(
+    public static TranslationUpdate ofDelete(
             String translationGroup,
             String translationType,
             String translationCode,
             String translationLocale,
-            Boolean isEnabled,
             String author) {
         return TranslationUpdate.builder()
                 .translationGroup(translationGroup)
                 .translationType(translationType)
                 .translationCode(translationCode)
                 .translationLocale(translationLocale)
-                .isEnabled(isEnabled)
-                .enabledOnly(true)
+                .isEnabled(false)
                 .author(author)
                 .build();
     }

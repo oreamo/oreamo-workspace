@@ -92,11 +92,8 @@ class CommonCodeService {
                 CommonCodeSearch.ofCode(commonCodeDelete.getGroupCode(), commonCodeDelete.getCommonCode()));
         commonCode.delete();
 
-        int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsEnabled(
-                commonCode.getGroupCode(),
-                commonCode.getCommonCode(),
-                commonCode.getIsEnabled(),
-                commonCodeDelete.getAuthor()));
+        int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofDelete(
+                commonCode.getGroupCode(), commonCode.getCommonCode(), commonCodeDelete.getAuthor()));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -124,8 +121,8 @@ class CommonCodeService {
                 .forEach(commonCode -> {
                     commonCode.delete();
 
-                    int deletedCount = commonCodeRepository.updateCommonCode(CommonCodeUpdate.ofIsEnabled(
-                            commonCode.getGroupCode(), commonCode.getCommonCode(), commonCode.getIsEnabled(), author));
+                    int deletedCount = commonCodeRepository.updateCommonCode(
+                            CommonCodeUpdate.ofDelete(commonCode.getGroupCode(), commonCode.getCommonCode(), author));
                     if (deletedCount == 0) {
                         throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
                     }
