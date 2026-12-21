@@ -10,13 +10,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class CommonCodeUpdate extends OperationAuthor {
 
     @Schema(description = "Group Code")
@@ -43,11 +47,12 @@ public class CommonCodeUpdate extends OperationAuthor {
     private boolean enabledOnly;
 
     public static CommonCodeUpdate ofIsEnabled(String groupCode, String commonCode, Boolean isEnabled, String author) {
-        CommonCodeUpdate commonCodeUpdate = new CommonCodeUpdate();
-        commonCodeUpdate.setGroupCode(groupCode);
-        commonCodeUpdate.setCommonCode(commonCode);
-        commonCodeUpdate.setIsEnabled(isEnabled);
-        commonCodeUpdate.setEnabledOnly(true);
+        CommonCodeUpdate commonCodeUpdate = CommonCodeUpdate.builder()
+                .groupCode(groupCode)
+                .commonCode(commonCode)
+                .isEnabled(isEnabled)
+                .enabledOnly(true)
+                .build();
         commonCodeUpdate.setAuthor(author);
         return commonCodeUpdate;
     }

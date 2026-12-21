@@ -10,13 +10,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class ActionUpdate extends OperationAuthor {
 
     @Schema(description = "Action Code", example = "ACT_ROLE_READ")
@@ -43,10 +47,11 @@ public class ActionUpdate extends OperationAuthor {
     private boolean enabledOnly;
 
     public static ActionUpdate ofIsEnabled(String actionCode, Boolean isEnabled, String author) {
-        ActionUpdate actionUpdate = new ActionUpdate();
-        actionUpdate.setActionCode(actionCode);
-        actionUpdate.setIsEnabled(isEnabled);
-        actionUpdate.setEnabledOnly(true);
+        ActionUpdate actionUpdate = ActionUpdate.builder()
+                .actionCode(actionCode)
+                .isEnabled(isEnabled)
+                .enabledOnly(true)
+                .build();
         actionUpdate.setAuthor(author);
         return actionUpdate;
     }

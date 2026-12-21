@@ -10,13 +10,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class MenuUpdate extends OperationAuthor {
 
     @Schema(description = "Menu ID")
@@ -43,10 +47,11 @@ public class MenuUpdate extends OperationAuthor {
     private boolean enabledOnly;
 
     public static MenuUpdate ofIsEnabled(String menuId, Boolean isEnabled, String author) {
-        MenuUpdate menuUpdate = new MenuUpdate();
-        menuUpdate.setMenuId(menuId);
-        menuUpdate.setIsEnabled(isEnabled);
-        menuUpdate.setEnabledOnly(true);
+        MenuUpdate menuUpdate = MenuUpdate.builder()
+                .menuId(menuId)
+                .isEnabled(isEnabled)
+                .enabledOnly(true)
+                .build();
         menuUpdate.setAuthor(author);
         return menuUpdate;
     }

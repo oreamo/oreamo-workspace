@@ -9,13 +9,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class TranslationUpdate extends OperationAuthor {
 
     @Schema(description = "Translation Group")
@@ -52,13 +56,14 @@ public class TranslationUpdate extends OperationAuthor {
             String translationLocale,
             Boolean isEnabled,
             String author) {
-        TranslationUpdate translationUpdate = new TranslationUpdate();
-        translationUpdate.setTranslationGroup(translationGroup);
-        translationUpdate.setTranslationType(translationType);
-        translationUpdate.setTranslationCode(translationCode);
-        translationUpdate.setTranslationLocale(translationLocale);
-        translationUpdate.setIsEnabled(isEnabled);
-        translationUpdate.setEnabledOnly(true);
+        TranslationUpdate translationUpdate = TranslationUpdate.builder()
+                .translationGroup(translationGroup)
+                .translationType(translationType)
+                .translationCode(translationCode)
+                .translationLocale(translationLocale)
+                .isEnabled(isEnabled)
+                .enabledOnly(true)
+                .build();
         translationUpdate.setAuthor(author);
         return translationUpdate;
     }
