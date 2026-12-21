@@ -38,11 +38,11 @@ public class GroupCodeUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static GroupCodeUpdate ofDelete(String groupCode, String author) {
+    public static GroupCodeUpdate ofDelete(GroupCodeDelete groupCodeDelete) {
         return GroupCodeUpdate.builder()
-                .groupCode(groupCode)
+                .groupCode(groupCodeDelete.getGroupCode())
                 .isEnabled(false)
-                .author(author)
+                .author(groupCodeDelete.getAuthor())
                 .build();
     }
 }

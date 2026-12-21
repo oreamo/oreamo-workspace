@@ -104,8 +104,7 @@ public class GroupCodeService {
         GroupCode groupCode = getGroupCode(GroupCodeSearch.ofGroupCode(groupCodeDelete.getGroupCode()));
         groupCode.delete();
 
-        int deletedCount = groupCodeRepository.updateGroupCode(
-                GroupCodeUpdate.ofDelete(groupCode.getGroupCode(), groupCodeDelete.getAuthor()));
+        int deletedCount = groupCodeRepository.updateGroupCode(GroupCodeUpdate.ofDelete(groupCodeDelete));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

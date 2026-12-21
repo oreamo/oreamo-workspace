@@ -45,19 +45,14 @@ public class TranslationUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static TranslationUpdate ofDelete(
-            String translationGroup,
-            String translationType,
-            String translationCode,
-            String translationLocale,
-            String author) {
+    public static TranslationUpdate ofDelete(TranslationDelete translationDelete) {
         return TranslationUpdate.builder()
-                .translationGroup(translationGroup)
-                .translationType(translationType)
-                .translationCode(translationCode)
-                .translationLocale(translationLocale)
+                .translationGroup(translationDelete.getTranslationGroup())
+                .translationType(translationDelete.getTranslationType())
+                .translationCode(translationDelete.getTranslationCode())
+                .translationLocale(translationDelete.getTranslationLocale())
                 .isEnabled(false)
-                .author(author)
+                .author(translationDelete.getAuthor())
                 .build();
     }
 }

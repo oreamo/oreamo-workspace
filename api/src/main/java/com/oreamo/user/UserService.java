@@ -199,7 +199,7 @@ public class UserService {
         User user = getUser(UserSearch.ofUsername(userDelete.getUsername()));
         user.delete();
 
-        int deletedCount = userRepository.updateUser(UserUpdate.ofDelete(user.getUsername(), userDelete.getAuthor()));
+        int deletedCount = userRepository.updateUser(UserUpdate.ofDelete(userDelete));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

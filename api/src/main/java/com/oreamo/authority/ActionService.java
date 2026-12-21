@@ -90,8 +90,7 @@ public class ActionService {
         action.delete();
         validateDeletable(action.getActionCode());
 
-        int deletedCount =
-                actionRepository.updateAction(ActionUpdate.ofDelete(action.getActionCode(), actionDelete.getAuthor()));
+        int deletedCount = actionRepository.updateAction(ActionUpdate.ofDelete(actionDelete));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }

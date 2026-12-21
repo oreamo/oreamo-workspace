@@ -42,12 +42,12 @@ public class CommonCodeUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static CommonCodeUpdate ofDelete(String groupCode, String commonCode, String author) {
+    public static CommonCodeUpdate ofDelete(CommonCodeDelete commonCodeDelete) {
         return CommonCodeUpdate.builder()
-                .groupCode(groupCode)
-                .commonCode(commonCode)
+                .groupCode(commonCodeDelete.getGroupCode())
+                .commonCode(commonCodeDelete.getCommonCode())
                 .isEnabled(false)
-                .author(author)
+                .author(commonCodeDelete.getAuthor())
                 .build();
     }
 }

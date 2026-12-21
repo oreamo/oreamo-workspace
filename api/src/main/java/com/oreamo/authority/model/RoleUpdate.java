@@ -39,11 +39,11 @@ public class RoleUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static RoleUpdate ofDelete(String roleCode, String author) {
+    public static RoleUpdate ofDelete(RoleDelete roleDelete) {
         return RoleUpdate.builder()
-                .roleCode(roleCode)
+                .roleCode(roleDelete.getRoleCode())
                 .isEnabled(false)
-                .author(author)
+                .author(roleDelete.getAuthor())
                 .build();
     }
 }

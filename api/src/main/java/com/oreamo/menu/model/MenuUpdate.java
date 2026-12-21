@@ -42,11 +42,11 @@ public class MenuUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static MenuUpdate ofDelete(String menuId, String author) {
+    public static MenuUpdate ofDelete(MenuDelete menuDelete) {
         return MenuUpdate.builder()
-                .menuId(menuId)
+                .menuId(menuDelete.getMenuId())
                 .isEnabled(false)
-                .author(author)
+                .author(menuDelete.getAuthor())
                 .build();
     }
 }

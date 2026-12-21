@@ -42,11 +42,11 @@ public class ActionUpdate extends OperationAuthor {
     @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
     private Boolean isEnabled;
 
-    public static ActionUpdate ofDelete(String actionCode, String author) {
+    public static ActionUpdate ofDelete(ActionDelete actionDelete) {
         return ActionUpdate.builder()
-                .actionCode(actionCode)
+                .actionCode(actionDelete.getActionCode())
                 .isEnabled(false)
-                .author(author)
+                .author(actionDelete.getAuthor())
                 .build();
     }
 }

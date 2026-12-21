@@ -135,7 +135,7 @@ public class MenuService {
         Menu menu = getMenu(MenuSearch.ofMenuId(menuDelete.getMenuId()));
         menu.delete();
 
-        int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(menu.getMenuId(), menuDelete.getAuthor()));
+        int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(menuDelete));
         if (deletedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
@@ -171,7 +171,10 @@ public class MenuService {
             if (subMenu.isEnabled()) {
                 subMenu.delete();
 
-                int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(subMenu.getMenuId(), author));
+                int deletedCount = menuRepository.updateMenu(MenuUpdate.ofDelete(MenuDelete.builder()
+                        .menuId(subMenu.getMenuId())
+                        .author(author)
+                        .build()));
                 if (deletedCount == 0) {
                     throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
                 }
