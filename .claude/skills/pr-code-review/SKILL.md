@@ -38,7 +38,7 @@ bash ${CLAUDE_SKILL_DIR}/scripts/list-threads.sh {number}
 - Collect: Gather every thread that is not resolved.
 - Understand: Read each thread and the related code of the pull request.
 - Judge: Decide only whether the thread is still valid. Do not judge by its replies.
-- Valid: Do nothing.
+- Valid: Do nothing. Do the same if it is not certain.
 - Invalid: Resolve the thread.
 
 ```bash
