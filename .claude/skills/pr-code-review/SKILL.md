@@ -39,10 +39,10 @@ bash ${CLAUDE_SKILL_DIR}/scripts/list-threads.sh {number}
 - Understand: Read each thread and the related code of the pull request.
 - Judge: Decide only whether the thread is still valid. Do not judge by its replies.
 - Valid: Do nothing. Do the same if it is not certain.
-- Invalid: Resolve the thread.
+- Invalid: Resolve the thread with a brief reason in Korean. It is left as the reply `Resolved: {reason}`.
 
 ```bash
-bash ${CLAUDE_SKILL_DIR}/scripts/resolve-thread.sh {thread id}
+bash ${CLAUDE_SKILL_DIR}/scripts/resolve-thread.sh {thread id} '{reason}'
 ```
 
 #### 3. Review
