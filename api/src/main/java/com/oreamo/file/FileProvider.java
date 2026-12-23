@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class FileExternalService {
+public class FileProvider {
 
     private final FileRepository fileRepository;
 

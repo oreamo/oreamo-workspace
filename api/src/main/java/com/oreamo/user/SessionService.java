@@ -2,7 +2,7 @@ package com.oreamo.user;
 
 import java.util.List;
 
-import com.oreamo.authority.ActionExternalService;
+import com.oreamo.authority.ActionProvider;
 import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.cache.RedisRepository;
@@ -25,12 +25,12 @@ class SessionService {
 
     private final UserService userService;
 
-    private final ActionExternalService actionExternalService;
+    private final ActionProvider actionProvider;
 
     @Transactional(readOnly = true)
     public SessionUserInfo getSessionUserInfo(SessionUser sessionUser) {
         ActionsSearch actionsSearch = ActionsSearch.ofEnabledRoleCode(sessionUser.getRoleCode());
-        List<RoleAction> roleActions = actionExternalService.getRoleActions(actionsSearch);
+        List<RoleAction> roleActions = actionProvider.getRoleActions(actionsSearch);
 
         UserSearch userSearch = UserSearch.ofUsername(sessionUser.getUsername());
         User user = userService.getUser(userSearch);

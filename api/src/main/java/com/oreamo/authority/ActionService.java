@@ -13,7 +13,7 @@ import com.oreamo.authority.model.ActionUpdate;
 import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.menu.MenuExternalService;
+import com.oreamo.menu.MenuProvider;
 import com.oreamo.menu.model.Menu;
 import com.oreamo.menu.model.MenusSearch;
 
@@ -28,7 +28,7 @@ public class ActionService {
 
     private final ActionRepository actionRepository;
 
-    private final MenuExternalService menuExternalService;
+    private final MenuProvider menuProvider;
 
     @Transactional(readOnly = true)
     public Page<Action> getActions(ActionsSearch actionsSearch) {
@@ -110,7 +110,7 @@ public class ActionService {
 
     private void validateDeletable(String actionCode) {
         MenusSearch menusSearch = MenusSearch.ofEnabledActionCode(actionCode);
-        List<Menu> enabledMenus = menuExternalService.getMenus(menusSearch);
+        List<Menu> enabledMenus = menuProvider.getMenus(menusSearch);
         if (!enabledMenus.isEmpty()) {
             throw new RestException(TranslationKey.Authority.Message.ACTION_DELETE_FAILURE_BY_MENUS);
         }

@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class UserExternalService {
+public class UserProvider {
 
     private final UserRepository userRepository;
 

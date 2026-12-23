@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.github.pagehelper.Page;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.file.FileExternalService;
+import com.oreamo.file.FileProvider;
 import com.oreamo.file.model.FileGroup;
 import com.oreamo.file.model.FileInfo;
 import com.oreamo.file.model.FilesSearch;
@@ -40,7 +40,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    private final FileExternalService fileExternalService;
+    private final FileProvider fileProvider;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -70,7 +70,7 @@ public class UserService {
 
         String profileImageFileGroupId = foundUser.getProfileImageFileGroupId();
         FilesSearch filesSearch = FilesSearch.ofFileGroupId(profileImageFileGroupId);
-        return fileExternalService
+        return fileProvider
                 .getFileGroup(filesSearch)
                 .findLatestFile()
                 .map(fileInfo -> UserProfileImage.ofFileInfo(profileImageFileGroupId, fileInfo))
@@ -157,7 +157,7 @@ public class UserService {
         getUser(userSearch);
 
         FilesSearch filesSearch = FilesSearch.ofFileGroupId(userProfileImageUpdate.getFileGroupId());
-        FileGroup profileImageFileGroup = fileExternalService.getFileGroup(filesSearch);
+        FileGroup profileImageFileGroup = fileProvider.getFileGroup(filesSearch);
         FileInfo profileImage = profileImageFileGroup
                 .findLatestFile()
                 .orElseThrow(() -> new RestException(

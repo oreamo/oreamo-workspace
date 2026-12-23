@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class ActionExternalService {
+public class ActionProvider {
 
     private final ActionRepository actionRepository;
 

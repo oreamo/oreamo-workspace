@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class MenuExternalService {
+public class MenuProvider {
 
     private final MenuRepository menuRepository;
 

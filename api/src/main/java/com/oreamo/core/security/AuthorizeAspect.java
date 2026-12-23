@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import com.oreamo.authority.ActionExternalService;
+import com.oreamo.authority.ActionProvider;
 import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.authority.model.RoleAction;
 import com.oreamo.user.model.SessionUser;
@@ -33,7 +33,7 @@ public class AuthorizeAspect {
     private static final String AUTHORIZATION_FAILURE_MESSAGE =
             "[AuthorizeAspect] Authorization failed because user is not authorized.";
 
-    private final ActionExternalService actionExternalService;
+    private final ActionProvider actionProvider;
 
     @Before("@annotation(com.oreamo.core.security.Authorize)")
     public void authorize(JoinPoint joinPoint) {
@@ -46,7 +46,7 @@ public class AuthorizeAspect {
                 .orElseThrow(() -> new IllegalArgumentException(AUTHENTICATION_FAILURE_MESSAGE))
                 .getRoleCode();
 
-        List<RoleAction> roleActions = actionExternalService.getRoleActions(ActionsSearch.ofEnabledRoleCode(roleCode));
+        List<RoleAction> roleActions = actionProvider.getRoleActions(ActionsSearch.ofEnabledRoleCode(roleCode));
 
         boolean isNotAuthorized = Arrays.stream(authorize.actions())
                 .anyMatch(actionCode -> roleActions.stream().noneMatch(roleAction -> roleAction.isGranted(actionCode)));
