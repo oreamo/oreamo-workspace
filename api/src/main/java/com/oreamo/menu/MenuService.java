@@ -130,6 +130,10 @@ public class MenuService {
     public void deleteMenu(MenuDelete menuDelete) {
         MenuSearch menuSearch = MenuSearch.ofMenuId(menuDelete.getMenuId());
         Menu menu = getMenu(menuSearch);
+        if (!menu.isEnabled()) {
+            return;
+        }
+
         menu.delete();
 
         MenuUpdate menuUpdate = MenuUpdate.ofDelete(menuDelete);
@@ -144,11 +148,7 @@ public class MenuService {
     @Transactional
     public void operateMenus(MenuOperate menuOperate) {
         if (menuOperate.hasDeleteTargets()) {
-            Map<String, String> parentMenuIdsOfDeleteMenus = getParentMenuIds(menuOperate.getDeleteMenuIds());
-
-            menuOperate
-                    .getMenuDeletesSortedByHierarchy(parentMenuIdsOfDeleteMenus)
-                    .forEach(this::deleteMenu);
+            menuOperate.getMenuDeletes().forEach(this::deleteMenu);
         }
 
         if (menuOperate.hasUpdateTargets()) {
