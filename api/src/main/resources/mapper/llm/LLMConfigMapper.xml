@@ -18,7 +18,10 @@
     </sql>
 
     <sql id="llmConfigConditions">
-         WHERE LC.IS_ENABLED = TRUE
+         WHERE TRUE
+            <if test="isEnabled != null">
+           AND LC.IS_ENABLED = #{isEnabled}
+            </if>
             <if test="llmKey != null and llmKey != ''">
            AND LC.LLM_KEY = #{llmKey}
             </if>
@@ -40,16 +43,6 @@
             resultType="com.oreamo.llm.model.LLMConfig">
         <include refid="llmConfigColumns" />
         <include refid="llmConfigConditions" />
-    </select>
-
-    <select id="existsLLMConfig"
-            parameterType="java.lang.String"
-            resultType="boolean">
-        SELECT EXISTS (
-            SELECT 1
-              FROM TB_LLM_CONFIG
-             WHERE LLM_KEY = #{llmKey}
-        )
     </select>
 
     <insert id="insertLLMConfig"

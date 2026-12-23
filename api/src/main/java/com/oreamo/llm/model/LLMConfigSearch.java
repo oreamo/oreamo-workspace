@@ -21,11 +21,22 @@ public class LLMConfigSearch {
     @Schema(description = "LLM Type")
     private String llmType;
 
+    @Schema(description = "Whether the data is enabled", example = "true")
+    private Boolean isEnabled;
+
+    public static LLMConfigSearch ofEnabled() {
+        return LLMConfigSearch.builder().isEnabled(true).build();
+    }
+
     public static LLMConfigSearch ofLLMKey(String llmKey) {
         return LLMConfigSearch.builder().llmKey(llmKey).build();
     }
 
-    public static LLMConfigSearch ofLLMType(String llmType) {
-        return LLMConfigSearch.builder().llmType(llmType).build();
+    public static LLMConfigSearch ofEnabledLLMKey(String llmKey) {
+        return LLMConfigSearch.builder().llmKey(llmKey).isEnabled(true).build();
+    }
+
+    public static LLMConfigSearch ofEnabledLLMType(String llmType) {
+        return LLMConfigSearch.builder().llmType(llmType).isEnabled(true).build();
     }
 }

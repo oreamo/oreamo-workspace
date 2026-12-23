@@ -31,7 +31,8 @@ public class LLMConfigService {
 
     @Transactional(readOnly = true)
     public List<LLMConfig> getLLMConfigs() {
-        return llmConfigRepository.selectLLMConfigs(new LLMConfigSearch());
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabled();
+        return llmConfigRepository.selectLLMConfigs(llmConfigSearch);
     }
 
     @Transactional(readOnly = true)
@@ -54,14 +55,14 @@ public class LLMConfigService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigSave.getLlmKey());
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigSave.getLlmKey());
 
         return getLLMConfig(llmConfigSearch);
     }
 
     @Transactional
     public LLMConfig updateLLMConfig(LLMConfigUpdate llmConfigUpdate) {
-        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigUpdate.getLlmKey());
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigUpdate.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
         if (llmConfigUpdate.hasArchivedChange()) {
             validateArchivedChange(llmConfig, llmConfigUpdate.getIsArchived());
@@ -85,13 +86,13 @@ public class LLMConfigService {
 
     @Transactional
     public LLMConfig changeDefaultLLMConfig(LLMConfigDefaultUpdate llmConfigDefaultUpdate) {
-        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigDefaultUpdate.getLlmKey());
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigDefaultUpdate.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
         if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DISABLED_DEFAULT_FAILURE);
         }
 
-        LLMConfigSearch sameTypeSearch = LLMConfigSearch.ofLLMType(llmConfig.getLlmType());
+        LLMConfigSearch sameTypeSearch = LLMConfigSearch.ofEnabledLLMType(llmConfig.getLlmType());
         List<LLMConfig> sameTypeLLMConfigs = llmConfigRepository.selectLLMConfigs(sameTypeSearch);
         Optional<LLMConfig> currentDefault =
                 sameTypeLLMConfigs.stream().filter(LLMConfig::getIsDefault).findFirst();
@@ -112,7 +113,7 @@ public class LLMConfigService {
     }
 
     public void testLLMConfig(String llmKey) {
-        LLMConfigSearch lLMConfigSearch = LLMConfigSearch.ofLLMKey(llmKey);
+        LLMConfigSearch lLMConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmKey);
         LLMConfig llmConfig = getLLMConfig(lLMConfigSearch);
         if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_ARCHIVED_FAILURE);
@@ -122,7 +123,7 @@ public class LLMConfigService {
 
     @Transactional
     public void deleteLLMConfig(LLMConfigDelete llmConfigDelete) {
-        LLMConfigSearch lLMConfigSearch = LLMConfigSearch.ofLLMKey(llmConfigDelete.getLlmKey());
+        LLMConfigSearch lLMConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigDelete.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(lLMConfigSearch);
 
         if (llmConfig.getIsDefault()) {
@@ -151,7 +152,9 @@ public class LLMConfigService {
     }
 
     private void validateLLMKeyUnique(String llmKey) {
-        if (llmConfigRepository.existsLLMConfig(llmKey)) {
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmKey);
+        Optional<LLMConfig> foundLLMConfig = llmConfigRepository.selectLLMConfig(llmConfigSearch);
+        if (foundLLMConfig.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE, TranslationKey.LLM.Label.LLM_KEY, llmKey);
         }
