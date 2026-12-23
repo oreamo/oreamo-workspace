@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
-
 thread="$1"
-commit="$(git rev-parse --verify --short "$2^{commit}")"
+reason="$2"
 
-gh api graphql -f thread="$thread" -f body="Resolved by commit $commit" -f query='
+gh api graphql -f thread="$thread" -f body="Resolved: $reason" -f query='
   mutation($thread: ID!, $body: String!) {
     addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $thread, body: $body}) {
       comment { url }
