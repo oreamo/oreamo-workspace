@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.github.pagehelper.Page;
-import com.oreamo.authority.ActionService;
+import com.oreamo.authority.ActionExternalService;
 import com.oreamo.authority.model.Action;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.common.constant.TranslationKey;
@@ -28,7 +28,7 @@ public class MenuService {
 
     private final MenuRepository menuRepository;
 
-    private final ActionService actionService;
+    private final ActionExternalService actionExternalService;
 
     @Transactional(readOnly = true)
     public Page<Menu> getMenus(MenusSearch menusSearch) {
@@ -195,7 +195,7 @@ public class MenuService {
         }
 
         ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
-        Action action = actionService.getAction(actionSearch);
+        Action action = actionExternalService.getAction(actionSearch);
 
         if (!action.isAccess()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION);

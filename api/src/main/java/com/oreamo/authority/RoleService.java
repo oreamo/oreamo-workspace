@@ -1,5 +1,6 @@
 package com.oreamo.authority;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.github.pagehelper.Page;
@@ -12,7 +13,7 @@ import com.oreamo.authority.model.RoleUpdate;
 import com.oreamo.authority.model.RolesSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.user.UserService;
+import com.oreamo.user.UserExternalService;
 import com.oreamo.user.model.User;
 import com.oreamo.user.model.UsersSearch;
 
@@ -27,7 +28,7 @@ public class RoleService {
 
     private final RoleRepository roleRepository;
 
-    private final UserService userService;
+    private final UserExternalService userExternalService;
 
     @Transactional(readOnly = true)
     public Page<Role> getRoles(RolesSearch rolesSearch) {
@@ -109,7 +110,7 @@ public class RoleService {
 
     private void validateDeletable(String roleCode) {
         UsersSearch usersSearch = UsersSearch.ofEnabledRoleCode(roleCode);
-        Page<User> enabledUsers = userService.getUsers(usersSearch);
+        List<User> enabledUsers = userExternalService.getUsers(usersSearch);
         if (!enabledUsers.isEmpty()) {
             throw new RestException(TranslationKey.Authority.Message.ROLE_DELETE_FAILURE_BY_USERS);
         }

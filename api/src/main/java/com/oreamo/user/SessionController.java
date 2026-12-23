@@ -5,7 +5,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import com.oreamo.authority.ActionService;
+import com.oreamo.authority.ActionExternalService;
 import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.dto.RestResponse;
@@ -35,7 +35,7 @@ public class SessionController {
 
     private final UserService userService;
 
-    private final ActionService actionService;
+    private final ActionExternalService actionExternalService;
 
     private final AuthenticationHandler authenticationHandler;
 
@@ -43,7 +43,7 @@ public class SessionController {
     @GetMapping("/user-info")
     public RestResponse<SessionUserInfo> getSessionUserInfo(@AuthenticationPrincipal SessionUser sessionUser) {
         List<RoleAction> roleActions =
-                actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(sessionUser.getRoleCode()));
+                actionExternalService.getRoleActions(ActionsSearch.ofEnabledRoleCode(sessionUser.getRoleCode()));
         UserSearch userSearch = UserSearch.ofUsername(sessionUser.getUsername());
         User user = userService.getUser(userSearch);
         UserProfileImage userProfileImage = userService.getUserProfileImage(userSearch);

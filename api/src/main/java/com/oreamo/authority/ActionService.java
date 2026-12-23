@@ -11,38 +11,29 @@ import com.oreamo.authority.model.ActionSave;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionUpdate;
 import com.oreamo.authority.model.ActionsSearch;
-import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.menu.MenuService;
+import com.oreamo.menu.MenuExternalService;
 import com.oreamo.menu.model.Menu;
 import com.oreamo.menu.model.MenusSearch;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class ActionService {
 
     private final ActionRepository actionRepository;
 
-    private final MenuService menuService;
-
-    public ActionService(ActionRepository actionRepository, @Lazy MenuService menuService) {
-        this.actionRepository = actionRepository;
-        this.menuService = menuService;
-    }
+    private final MenuExternalService menuExternalService;
 
     @Transactional(readOnly = true)
     public Page<Action> getActions(ActionsSearch actionsSearch) {
         actionsSearch.validatePageable();
         return actionRepository.selectActions(actionsSearch);
-    }
-
-    @Transactional(readOnly = true)
-    public List<RoleAction> getRoleActions(ActionsSearch actionsSearch) {
-        return actionRepository.selectRoleActions(actionsSearch);
     }
 
     @Transactional(readOnly = true)
@@ -119,7 +110,7 @@ public class ActionService {
 
     private void validateDeletable(String actionCode) {
         MenusSearch menusSearch = MenusSearch.ofEnabledActionCode(actionCode);
-        Page<Menu> enabledMenus = menuService.getMenus(menusSearch);
+        List<Menu> enabledMenus = menuExternalService.getMenus(menusSearch);
         if (!enabledMenus.isEmpty()) {
             throw new RestException(TranslationKey.Authority.Message.ACTION_DELETE_FAILURE_BY_MENUS);
         }
