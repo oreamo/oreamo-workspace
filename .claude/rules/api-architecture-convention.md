@@ -5,28 +5,31 @@ paths:
 
 # Architecture Convention
 
-The codebase is organized into two **conceptual** layers — **presentation** and **application** — and three **concrete**
-roles — **controller**, **service**, and **repository**. Concepts describe _what_ is separated; concrete roles describe
-_how_ that split is usually implemented.
+The codebase is organized into three **conceptual** layers — **presentation**, **application**, and **infrastructure** —
+and five **concrete** roles — **controller**, **service**, **repository**, **client**, and **external service**. Concepts
+describe _what_ is separated; concrete roles describe _how_ that split is usually implemented.
 
 ---
 
 ### Architecture
 
-| Layer            | Role                 | Responsibility                                                                     |
-|------------------|----------------------|------------------------------------------------------------------------------------|
-| **Presentation** | **Controller**       | Boundary validation, invoke use cases, map results to response DTOs.               |
-| **Application**  | **Service**          | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
-|                  | **External Service** | Entry point for other bounded contexts, backed by its own repositories.            |
-|                  | **Repository**       | Load and persist feature state behind a narrow surface.                            |
-|                  | **Model**            | All model types for a feature                                                      |
+| Layer              | Role                 | Responsibility                                                                     |
+|--------------------|----------------------|------------------------------------------------------------------------------------|
+| **Presentation**   | **Controller**       | Boundary validation, invoke use cases, map results to response DTOs.               |
+| **Application**    | **Service**          | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
+|                    | **Repository**       | Load and persist feature state behind a narrow surface.                            |
+|                    | **Model**            | All model types for a feature                                                      |
+| **Infrastructure** | **Client**           | Communicate with the systems outside of the application.                           |
+|                    | **External Service** | Entry point for other bounded contexts, backed by its own repositories.            |
 
 ### Dependency Direction
 
 - Presentation may call application (controller -> service).
 - Application may call repository (service -> repository).
+- Application may call infrastructure (service -> client, service -> external service of another context).
+- Infrastructure must not depend on services (client -> outside system, external service -> its own repository).
 - Application must not depend on presentation (no transport types inside services/repositories).
-- Model types are shared across both layers within the same feature.
+- Model types are shared across the layers within the same feature.
 - Within the same bounded context, a service may call its own repository directly.
 - Across bounded contexts, communication must go through the external service of the target context — never call another
   context's service or repository directly.
@@ -58,8 +61,9 @@ MenuService   -> ActionExternalService -> ActionRepository
 │   ├── model/       # all model types for the feature
 │   ├── *Controller   # presentation
 │   ├── *Service      # application
-│   ├── *ExternalService  # application, entry point for other domains
-│   └── *Repository
+│   ├── *Repository   # application
+│   ├── *Client       # infrastructure, communication with outside systems
+│   └── *ExternalService  # infrastructure, entry point for other domains
 ├── common/           # shared code not tied to a single domain
 └── core/             # framework configuration and security
 ```
