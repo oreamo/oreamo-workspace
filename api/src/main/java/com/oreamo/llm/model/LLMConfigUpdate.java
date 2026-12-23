@@ -54,19 +54,19 @@ public class LLMConfigUpdate extends OperationAuthor {
         return isArchived != null;
     }
 
-    public static LLMConfigUpdate ofDefault(LLMConfigDefaultUpdate llmConfigDefaultUpdate) {
+    public static LLMConfigUpdate ofDefaultAssign(LLMConfigDefaultAssign llmConfigDefaultAssign) {
         return LLMConfigUpdate.builder()
-                .llmKey(llmConfigDefaultUpdate.getLlmKey())
+                .llmKey(llmConfigDefaultAssign.getLlmKey())
                 .isDefault(true)
-                .author(llmConfigDefaultUpdate.getAuthor())
+                .author(llmConfigDefaultAssign.getAuthor())
                 .build();
     }
 
-    public static LLMConfigUpdate ofDefaultRelease(LLMConfig defaultLLMConfig, String author) {
+    public static LLMConfigUpdate ofDefaultRelease(LLMConfigDefaultRelease llmConfigDefaultRelease) {
         return LLMConfigUpdate.builder()
-                .llmKey(defaultLLMConfig.getLlmKey())
+                .llmKey(llmConfigDefaultRelease.getLlmKey())
                 .isDefault(false)
-                .author(author)
+                .author(llmConfigDefaultRelease.getAuthor())
                 .build();
     }
 

@@ -7,7 +7,8 @@ import com.oreamo.common.cipher.SecretCipher;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.llm.model.LLMConfig;
-import com.oreamo.llm.model.LLMConfigDefaultUpdate;
+import com.oreamo.llm.model.LLMConfigDefaultAssign;
+import com.oreamo.llm.model.LLMConfigDefaultRelease;
 import com.oreamo.llm.model.LLMConfigDelete;
 import com.oreamo.llm.model.LLMConfigSave;
 import com.oreamo.llm.model.LLMConfigSearch;
@@ -85,8 +86,8 @@ public class LLMConfigService {
     }
 
     @Transactional
-    public LLMConfig changeDefaultLLMConfig(LLMConfigDefaultUpdate llmConfigDefaultUpdate) {
-        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigDefaultUpdate.getLlmKey());
+    public LLMConfig changeDefaultLLMConfig(LLMConfigDefaultAssign llmConfigDefaultAssign) {
+        LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofEnabledLLMKey(llmConfigDefaultAssign.getLlmKey());
         LLMConfig llmConfig = getLLMConfig(llmConfigSearch);
         if (llmConfig.isArchived()) {
             throw new RestException(TranslationKey.LLM.Message.LLM_DISABLED_DEFAULT_FAILURE);
@@ -97,12 +98,13 @@ public class LLMConfigService {
         Optional<LLMConfig> currentDefault =
                 sameTypeLLMConfigs.stream().filter(LLMConfig::getIsDefault).findFirst();
         currentDefault.ifPresent(defaultLLMConfig -> {
-            LLMConfigUpdate releaseDefault =
-                    LLMConfigUpdate.ofDefaultRelease(defaultLLMConfig, llmConfigDefaultUpdate.getAuthor());
+            LLMConfigDefaultRelease llmConfigDefaultRelease =
+                    LLMConfigDefaultRelease.ofLLMConfig(defaultLLMConfig, llmConfigDefaultAssign.getAuthor());
+            LLMConfigUpdate releaseDefault = LLMConfigUpdate.ofDefaultRelease(llmConfigDefaultRelease);
             llmConfigRepository.updateLLMConfig(releaseDefault);
         });
 
-        LLMConfigUpdate assignDefault = LLMConfigUpdate.ofDefault(llmConfigDefaultUpdate);
+        LLMConfigUpdate assignDefault = LLMConfigUpdate.ofDefaultAssign(llmConfigDefaultAssign);
         int updatedCount = llmConfigRepository.updateLLMConfig(assignDefault);
         if (updatedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
