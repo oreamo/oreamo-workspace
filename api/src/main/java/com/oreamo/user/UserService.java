@@ -234,7 +234,9 @@ public class UserService {
 
     private void validateRoleEnabled(String roleCode) {
         RoleSearch roleSearch = RoleSearch.ofRoleCode(roleCode);
-        Role role = roleProvider.getRole(roleSearch);
+        Optional<Role> foundRole = roleProvider.findRole(roleSearch);
+        Role role = foundRole.orElseThrow(() -> new RestException(
+                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ROLE));
 
         if (!role.isEnabled()) {
             throw new RestException(TranslationKey.User.Message.USER_ROLE_FAILURE_BY_DELETED_ROLE);

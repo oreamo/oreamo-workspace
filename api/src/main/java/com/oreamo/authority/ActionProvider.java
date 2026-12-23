@@ -7,8 +7,6 @@ import com.oreamo.authority.model.Action;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionsSearch;
 import com.oreamo.authority.model.RoleAction;
-import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.exception.RestException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +20,8 @@ public class ActionProvider {
     private final ActionRepository actionRepository;
 
     @Transactional(readOnly = true)
-    public Action getAction(ActionSearch actionSearch) {
-        Optional<Action> foundAction = actionRepository.selectAction(actionSearch);
-
-        return foundAction.orElseThrow(() -> new RestException(
-                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ACTION));
+    public Optional<Action> findAction(ActionSearch actionSearch) {
+        return actionRepository.selectAction(actionSearch);
     }
 
     @Transactional(readOnly = true)

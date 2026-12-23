@@ -196,13 +196,20 @@ public class MenuService {
                         HashMap::putAll);
     }
 
+    private Action getAction(String actionCode) {
+        ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
+        Optional<Action> foundAction = actionProvider.findAction(actionSearch);
+
+        return foundAction.orElseThrow(() -> new RestException(
+                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ACTION));
+    }
+
     private void validateAccessAction(String actionCode) {
         if (!StringUtils.hasText(actionCode)) {
             return;
         }
 
-        ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
-        Action action = actionProvider.getAction(actionSearch);
+        Action action = getAction(actionCode);
 
         if (!action.isAccess()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION);
@@ -214,8 +221,7 @@ public class MenuService {
             return;
         }
 
-        ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
-        Action action = actionProvider.getAction(actionSearch);
+        Action action = getAction(actionCode);
 
         if (!action.isEnabled()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_DELETED_ACTION);
