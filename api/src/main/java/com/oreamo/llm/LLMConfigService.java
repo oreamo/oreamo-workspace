@@ -155,9 +155,16 @@ public class LLMConfigService {
     private void validateLLMKeyUnique(String llmKey) {
         LLMConfigSearch llmConfigSearch = LLMConfigSearch.ofLLMKey(llmKey);
         Optional<LLMConfig> foundLLMConfig = llmConfigRepository.selectLLMConfig(llmConfigSearch);
-        if (foundLLMConfig.isPresent()) {
-            throw new RestException(
-                    TranslationKey.Common.Message.DUPLICATE_FAILURE, TranslationKey.LLM.Label.LLM_KEY, llmKey);
+        if (foundLLMConfig.isEmpty()) {
+            return;
         }
+
+        LLMConfig existingLLMConfig = foundLLMConfig.get();
+        if (!existingLLMConfig.isEnabled()) {
+            throw new RestException(TranslationKey.LLM.Message.LLM_KEY_FAILURE_BY_DELETED_LLM);
+        }
+
+        throw new RestException(
+                TranslationKey.Common.Message.DUPLICATE_FAILURE, TranslationKey.LLM.Label.LLM_KEY, llmKey);
     }
 }
