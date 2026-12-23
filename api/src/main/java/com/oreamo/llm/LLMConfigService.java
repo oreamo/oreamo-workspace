@@ -98,12 +98,11 @@ public class LLMConfigService {
                 sameTypeLLMConfigs.stream().filter(LLMConfig::getIsDefault).findFirst();
         currentDefault.ifPresent(defaultLLMConfig -> {
             LLMConfigUpdate releaseDefault =
-                    LLMConfigUpdate.ofDefault(defaultLLMConfig.getLlmKey(), false, llmConfigDefaultUpdate.getAuthor());
+                    LLMConfigUpdate.ofDefaultRelease(defaultLLMConfig, llmConfigDefaultUpdate.getAuthor());
             llmConfigRepository.updateLLMConfig(releaseDefault);
         });
 
-        LLMConfigUpdate assignDefault =
-                LLMConfigUpdate.ofDefault(llmConfigDefaultUpdate.getLlmKey(), true, llmConfigDefaultUpdate.getAuthor());
+        LLMConfigUpdate assignDefault = LLMConfigUpdate.ofDefault(llmConfigDefaultUpdate);
         int updatedCount = llmConfigRepository.updateLLMConfig(assignDefault);
         if (updatedCount == 0) {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
