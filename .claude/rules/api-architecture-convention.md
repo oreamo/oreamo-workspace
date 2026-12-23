@@ -13,12 +13,13 @@ _how_ that split is usually implemented.
 
 ### Architecture
 
-| Layer            | Role           | Responsibility                                                                     |
-|------------------|----------------|------------------------------------------------------------------------------------|
-| **Presentation** | **Controller** | Boundary validation, invoke use cases, map results to response DTOs.               |
-| **Application**  | **Service**    | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
-|                  | **Repository** | Load and persist feature state behind a narrow surface.                            |
-|                  | **Model**      | All model types for a feature                                                      |
+| Layer            | Role                 | Responsibility                                                                     |
+|------------------|----------------------|------------------------------------------------------------------------------------|
+| **Presentation** | **Controller**       | Boundary validation, invoke use cases, map results to response DTOs.               |
+| **Application**  | **Service**          | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
+|                  | **External Service** | Entry point for other bounded contexts, backed by its own repositories.            |
+|                  | **Repository**       | Load and persist feature state behind a narrow surface.                            |
+|                  | **Model**            | All model types for a feature                                                      |
 
 ### Dependency Direction
 
@@ -27,8 +28,25 @@ _how_ that split is usually implemented.
 - Application must not depend on presentation (no transport types inside services/repositories).
 - Model types are shared across both layers within the same feature.
 - Within the same bounded context, a service may call its own repository directly.
-- Across bounded contexts, communication must go through the target service — never call another context's repository
-  directly.
+- Across bounded contexts, communication must go through the external service of the target context — never call another
+  context's service or repository directly.
+
+### External Service
+
+An external service (`*ExternalService`) is the only entry point that a bounded context provides to the other contexts.
+
+- The referenced context provides the external service, and the referencing context calls it.
+- An external service depends only on the repositories of its own context — never on a service or another external
+  service. The dependency always ends at the repository, so contexts can refer to each other without a circular
+  dependency.
+- Add only the methods that other contexts need. The own context uses its service, not its external service.
+- A flow across multiple contexts is orchestrated by the calling service, not by the external service.
+- `core/` follows the same rule when it refers to a bounded context.
+
+```
+ActionService -> MenuExternalService   -> MenuRepository
+MenuService   -> ActionExternalService -> ActionRepository
+```
 
 ### Package Layout
 
@@ -40,6 +58,7 @@ _how_ that split is usually implemented.
 │   ├── model/       # all model types for the feature
 │   ├── *Controller   # presentation
 │   ├── *Service      # application
+│   ├── *ExternalService  # application, entry point for other domains
 │   └── *Repository
 ├── common/           # shared code not tied to a single domain
 └── core/             # framework configuration and security
