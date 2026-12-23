@@ -147,16 +147,16 @@ public class MenuService {
 
     @Transactional
     public void operateMenus(MenuOperate menuOperate) {
-        if (menuOperate.hasDeleteTargets()) {
-            menuOperate.getMenuDeletes().forEach(this::deleteMenu);
-        }
-
         if (menuOperate.hasUpdateTargets()) {
             Map<String, String> parentMenuIdsOfUpdateMenus = getParentMenuIds(menuOperate.getUpdateMenuIds());
 
             menuOperate
                     .getMenuUpdatesSortedByHierarchy(parentMenuIdsOfUpdateMenus)
                     .forEach(this::updateMenu);
+        }
+
+        if (menuOperate.hasDeleteTargets()) {
+            menuOperate.getMenuDeletes().forEach(this::deleteMenu);
         }
 
         if (menuOperate.hasSaveTargets()) {
