@@ -35,11 +35,6 @@ describe _what_ is separated; concrete roles describe _how_ that split is usuall
 - A provider is provided by the referenced context and depends only on its own repositories — never on another
   provider. A flow across multiple contexts is orchestrated by the calling service.
 
-```
-ActionService -> MenuProvider   -> MenuRepository
-MenuService   -> ActionProvider -> ActionRepository
-```
-
 ### Package Layout
 
 **`{root-package}`** — root package. **`{domain-name}`** — one bounded context; repeat the subtree per domain.
