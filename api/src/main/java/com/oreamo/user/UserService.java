@@ -3,6 +3,9 @@ package com.oreamo.user;
 import java.util.Optional;
 
 import com.github.pagehelper.Page;
+import com.oreamo.authority.RoleProvider;
+import com.oreamo.authority.model.Role;
+import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
 import com.oreamo.file.FileProvider;
@@ -39,6 +42,8 @@ public class UserService {
     private static final String PROFILE_IMAGE_MAX_SIZE_LABEL = "5MB";
 
     private final UserRepository userRepository;
+
+    private final RoleProvider roleProvider;
 
     private final FileProvider fileProvider;
 
@@ -87,6 +92,8 @@ public class UserService {
                     TranslationKey.User.Label.USERNAME,
                     userSave.getUsername());
         }
+
+        validateRoleEnabled(userSave.getRoleCode());
 
         userSave.encodePassword(passwordEncoder, initialPassword);
         int createdUserCount = userRepository.insertUser(userSave);
@@ -144,6 +151,11 @@ public class UserService {
     public void updateUser(UserUpdate userUpdate) {
         UserSearch userSearch = UserSearch.ofUsername(userUpdate.getUsername());
         User user = getUser(userSearch);
+
+        if (Boolean.TRUE.equals(userUpdate.getIsEnabled())) {
+            String nextRoleCode = Optional.ofNullable(userUpdate.getRoleCode()).orElse(user.getRoleCode());
+            validateRoleEnabled(nextRoleCode);
+        }
 
         int updatedUserCount = userRepository.updateUser(userUpdate);
         if (updatedUserCount == 0) {
@@ -217,6 +229,15 @@ public class UserService {
 
         if (userOperation.hasSaveTargets()) {
             userOperation.getUserSaves().forEach(this::saveUser);
+        }
+    }
+
+    private void validateRoleEnabled(String roleCode) {
+        RoleSearch roleSearch = RoleSearch.ofRoleCode(roleCode);
+        Role role = roleProvider.getRole(roleSearch);
+
+        if (!role.isEnabled()) {
+            throw new RestException(TranslationKey.User.Message.USER_ROLE_FAILURE_BY_DELETED_ROLE);
         }
     }
 }

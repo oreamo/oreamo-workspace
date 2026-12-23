@@ -64,6 +64,8 @@ public class TranslationKey {
             public static final String PASSWORD_REUSE_FAILURE = "user.message.PASSWORD_REUSE_FAILURE";
             public static final String PASSWORD_RULE_VALIDATION_FAILURE =
                     "user.message.PASSWORD_RULE_VALIDATION_FAILURE";
+            public static final String USER_ROLE_FAILURE_BY_DELETED_ROLE =
+                    "user.message.USER_ROLE_FAILURE_BY_DELETED_ROLE";
         }
     }
 
