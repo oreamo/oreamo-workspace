@@ -88,6 +88,7 @@ public class MenuService {
         }
 
         validateAccessAction(menuSave.getActionCode());
+        validateActionEnabled(menuSave.getActionCode());
 
         int createdCount = menuRepository.insertMenu(menuSave);
         if (createdCount == 0) {
@@ -108,6 +109,12 @@ public class MenuService {
         }
 
         validateAccessAction(menuUpdate.getActionCode());
+
+        if (Boolean.TRUE.equals(menuUpdate.getIsEnabled())) {
+            String nextActionCode =
+                    Optional.ofNullable(menuUpdate.getActionCode()).orElse(menu.getActionCode());
+            validateActionEnabled(nextActionCode);
+        }
 
         int updatedMenuCount = menuRepository.updateMenu(menuUpdate);
         if (updatedMenuCount == 0) {
@@ -199,6 +206,19 @@ public class MenuService {
 
         if (!action.isAccess()) {
             throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION);
+        }
+    }
+
+    private void validateActionEnabled(String actionCode) {
+        if (!StringUtils.hasText(actionCode)) {
+            return;
+        }
+
+        ActionSearch actionSearch = ActionSearch.ofActionCode(actionCode);
+        Action action = actionProvider.getAction(actionSearch);
+
+        if (!action.isEnabled()) {
+            throw new RestException(TranslationKey.Menu.Message.MENU_ACTION_FAILURE_BY_DELETED_ACTION);
         }
     }
 

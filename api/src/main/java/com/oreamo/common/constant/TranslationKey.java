@@ -126,6 +126,8 @@ public class TranslationKey {
                     "menu.message.MENU_USE_FAILURE_BY_DELETED_PARENT_MENU";
             public static final String MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION =
                     "menu.message.MENU_ACTION_FAILURE_BY_NON_ACCESS_ACTION";
+            public static final String MENU_ACTION_FAILURE_BY_DELETED_ACTION =
+                    "menu.message.MENU_ACTION_FAILURE_BY_DELETED_ACTION";
         }
     }
 
