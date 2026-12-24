@@ -37,6 +37,22 @@ echo
 echo "### Commits"
 if [ -z "$(git rev-list "origin/$base..HEAD")" ]; then
   echo "None"
+else
+  git log --reverse --format='---%n%s%n%n%b' --name-status "origin/$base..HEAD"
+fi
+echo
+
+echo "### Uncommitted Changes"
+if [ -z "$(git status --porcelain)" ]; then
+  echo "None"
   exit 0
 fi
-git log --reverse --format='---%n%s%n%n%b' --name-status "origin/$base..HEAD"
+git status --short
+echo
+
+echo "### Uncommitted Diff"
+git diff HEAD
+
+git ls-files --others --exclude-standard | while IFS= read -r file; do
+  git diff --no-index /dev/null "$file" || true
+done
