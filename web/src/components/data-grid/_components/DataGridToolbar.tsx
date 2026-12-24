@@ -31,7 +31,6 @@ export interface DataGridToolbarProps<R> {
   resetChanges: () => void;
   onAdd?: () => void;
   onAddRow: () => void;
-  onRemoveRow: () => void;
   onDeleteRow: () => void;
   onRestoreRow: () => void;
   onModeChange: (mode: GridMode) => void;
@@ -52,7 +51,6 @@ export function DataGridToolbar<R>({
   resetChanges,
   onAdd,
   onAddRow,
-  onRemoveRow,
   onDeleteRow,
   onRestoreRow,
   onModeChange,
@@ -98,7 +96,6 @@ export function DataGridToolbar<R>({
             resetChanges();
             onModeChange("read");
             toast({
-              type: "info",
               message: translate(
                 TRANSLATION_KEY.common.message.OPERATE_SUCCESS,
               ),
@@ -158,15 +155,6 @@ export function DataGridToolbar<R>({
                 }}
                 {...actionButtonCommonProps}
                 onClick={onAddRow}
-              />
-              <IconButton
-                iconName="Remove"
-                tooltip={{
-                  message: `${translate(TRANSLATION_KEY.common.label.REMOVE)} ${translate(TRANSLATION_KEY.common.label.ROW)}`,
-                  placement: "top",
-                }}
-                {...actionButtonCommonProps}
-                onClick={onRemoveRow}
               />
               <IconButton
                 iconName="Delete"

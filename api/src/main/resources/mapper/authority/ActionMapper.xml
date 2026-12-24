@@ -10,7 +10,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_ENABLED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -24,8 +24,8 @@
                   AND RA.ROLE_CODE = #{roleCode}
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND A.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -40,9 +40,9 @@
          INNER JOIN TB_ACTION A
                  ON RA.ACTION_CODE = A.ACTION_CODE
          WHERE RA.ROLE_CODE = #{roleCode}
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
-           AND A.DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND R.IS_ENABLED = #{isEnabled}
+           AND A.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY A.SORT_ORDER
     </select>
@@ -55,7 +55,7 @@
              , A.ACTION_TYPE
              , A.ACTION_DESC AS ACTION_DESCRIPTION
              , A.SORT_ORDER
-             , A.DATA_STATUS
+             , A.IS_ENABLED
              , A.CREATED_BY
              , A.CREATED_AT
              , A.UPDATED_BY
@@ -74,7 +74,6 @@
           , ACTION_NAME
           , ACTION_TYPE
           , ACTION_DESC
-          , DATA_STATUS
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -83,7 +82,6 @@
           , #{actionName}
           , #{actionType}
           , #{actionDescription}
-          , #{dataStatus}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -93,25 +91,21 @@
     <update id="updateAction"
             parameterType="com.oreamo.authority.model.ActionUpdate">
         UPDATE TB_ACTION
-           SET ACTION_NAME = #{actionName}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
+        </if>
+        <if test="actionName != null">
+             , ACTION_NAME = #{actionName}
+        </if>
+        <if test="actionDescription != null">
              , ACTION_DESC = #{actionDescription}
-             , DATA_STATUS = #{dataStatus}
-             , SORT_ORDER  = #{sortOrder}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
+        </if>
+        <if test="sortOrder != null">
+             , SORT_ORDER = #{sortOrder}
+        </if>
          WHERE ACTION_CODE = #{actionCode}
     </update>
-
-    <delete id="deleteAction"
-            parameterType="com.oreamo.authority.model.ActionDelete">
-        DELETE FROM TB_ACTION
-         WHERE ACTION_CODE = #{actionCode}
-    </delete>
-
-    <delete id="deleteRoleActionsByActionDelete"
-            parameterType="com.oreamo.authority.model.ActionDelete">
-        DELETE FROM TB_ROLE_ACTION
-         WHERE ACTION_CODE = #{actionCode}
-    </delete>
 
 </mapper>

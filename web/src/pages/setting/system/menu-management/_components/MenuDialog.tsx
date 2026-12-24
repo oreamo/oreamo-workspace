@@ -1,5 +1,6 @@
 import { useIcon } from "@/components/common/display/hooks/useIcon";
 import { Flex } from "@/components/common/layout/Flex";
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { NumberInputField } from "@/components/data-form/components/NumberInputField";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
@@ -13,7 +14,6 @@ import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormMo
 import { MenuIconGuideButton } from "@/pages/setting/system/menu-management/_components/MenuIconGuideButton";
 import { useActionInfos } from "@/resources/authority/useActionInfos";
 import { useMenu } from "@/resources/menu/useMenu";
-import { useMenuDelete } from "@/resources/menu/useMenuDelete";
 import { useMenuSave } from "@/resources/menu/useMenuSave";
 import { useMenuUpdate } from "@/resources/menu/useMenuUpdate";
 
@@ -30,10 +30,7 @@ export function MenuDialog({
   readonly = false,
   onClose,
 }: MenuDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
-    "MENU_TYPE",
-  ]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
   const { translate } = useTranslate();
   const { isIconName } = useIcon();
 
@@ -50,9 +47,6 @@ export function MenuDialog({
   const { mutate: updateMenu } = useMenuUpdate({
     menuId: menuValue,
   });
-  const { mutate: deleteMenu } = useMenuDelete({
-    menuId: menuValue,
-  });
 
   const handleSubmit = (data: Menu, options: { onSuccess: () => void }) => {
     if (isEditMode) {
@@ -62,7 +56,7 @@ export function MenuDialog({
           menuName: data.menuName,
           iconName: data.iconName,
           actionCode: data.actionCode,
-          dataStatus: data.dataStatus,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -72,21 +66,15 @@ export function MenuDialog({
     saveMenu(data, options);
   };
 
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteMenu({ menuId: menuValue as string }, options);
-  };
-
   return (
     <DetailFormModal<Menu>
       open={open}
-      keyValue={menuValue}
       labelKey={TRANSLATION_KEY.menu.label.MENU}
       formValue={menu ?? ({} as Menu)}
       isEditMode={isEditMode}
       readonly={readonly}
       getTargetValue={(data) => data.menuId}
       onSubmit={handleSubmit}
-      onDelete={handleDelete}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -193,18 +181,17 @@ export function MenuDialog({
           }))}
         />
       </DetailForm.Item>
-      <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-        required
-      >
-        <SelectInputField<Menu, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-          required
-          readonly={readonly}
-          options={getOptions("DATA_STATUS")}
-        />
-      </DetailForm.Item>
+      {isEditMode && (
+        <DetailForm.Item
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+        >
+          <BooleanInputField<Menu, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+            readonly={readonly}
+          />
+        </DetailForm.Item>
+      )}
     </DetailFormModal>
   );
 }

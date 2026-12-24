@@ -1,9 +1,8 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { SearchForm } from "@/components/data-form/components/SearchForm";
-import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
 import { useDataForm } from "@/components/data-form/hooks/useDataForm";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCodeSearch } from "@/models/code-model";
 
@@ -14,8 +13,6 @@ interface CodeSearchFormProps {
 
 export function CodeSearchForm({ onSearch, onRefresh }: CodeSearchFormProps) {
   const { translate } = useTranslate();
-
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
 
   const { form, handleSubmit, handleEnter } = useDataForm<GroupCodeSearch>({
     onValid: (data) => {
@@ -43,10 +40,9 @@ export function CodeSearchForm({ onSearch, onRefresh }: CodeSearchFormProps) {
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <SelectInputField<GroupCodeSearch, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-          options={getOptions("DATA_STATUS")}
+        <BooleanInputField<GroupCodeSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

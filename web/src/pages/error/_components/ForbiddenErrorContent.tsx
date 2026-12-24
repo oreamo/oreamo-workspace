@@ -19,7 +19,6 @@ export function ForbiddenErrorContent() {
     logout(undefined, {
       onSuccess: () => {
         toast({
-          type: "info",
           message: translate(TRANSLATION_KEY.user.message.LOGOUT_SUCCESS),
         });
         navigate(ROUTE.AUTH.LOGIN.URL);

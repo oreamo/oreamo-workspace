@@ -11,7 +11,6 @@ import com.oreamo.common.dto.PageResponse;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -74,14 +73,6 @@ public class CommonCodeController {
     public RestResponse<CommonCode> putCommonCode(@Valid @RequestBody CommonCodeUpdate commonCodeUpdate) {
         CommonCode updatedCommonCode = commonCodeService.updateCommonCode(commonCodeUpdate);
         return RestResponse.ofSuccess(updatedCommonCode);
-    }
-
-    @Operation(summary = "Delete Common Code")
-    @DeleteMapping("/{commonCode}")
-    @Authorize(actions = ActionCode.ACT_COMMON_CODE_DELETE)
-    public RestResponse<Boolean> deleteCommonCode(@Valid @RequestBody CommonCodeDelete commonCodeDelete) {
-        commonCodeService.deleteCommonCode(commonCodeDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Common Codes")

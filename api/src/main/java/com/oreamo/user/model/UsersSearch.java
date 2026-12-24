@@ -23,8 +23,12 @@ public class UsersSearch extends Pagination {
     @Schema(description = "Role Code")
     private String roleCode;
 
-    @Schema(description = "Data Status")
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    private Boolean isEnabled;
+
+    public static UsersSearch ofEnabledRoleCode(String roleCode) {
+        return UsersSearch.builder().roleCode(roleCode).isEnabled(true).build();
+    }
 
     public static UsersSearch ofRoleCode(String roleCode) {
         return UsersSearch.builder().roleCode(roleCode).build();

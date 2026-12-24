@@ -8,7 +8,8 @@
              , LC.LLM_PROVIDER
              , LC.LLM_MODEL
              , LC.IS_DEFAULT
-             , LC.DATA_STATUS
+             , LC.IS_ARCHIVED
+             , LC.IS_ENABLED
              , LC.CREATED_BY
              , LC.CREATED_AT
              , LC.UPDATED_BY
@@ -18,6 +19,9 @@
 
     <sql id="llmConfigConditions">
          WHERE TRUE
+            <if test="isEnabled != null">
+           AND LC.IS_ENABLED = #{isEnabled}
+            </if>
             <if test="llmKey != null and llmKey != ''">
            AND LC.LLM_KEY = #{llmKey}
             </if>
@@ -50,7 +54,6 @@
           , LLM_MODEL
           , LLM_API_KEY
           , IS_DEFAULT
-          , DATA_STATUS
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -60,7 +63,6 @@
           , #{llmModel}
           , #{llmApiKey}
           , NOT EXISTS (SELECT 1 FROM TB_LLM_CONFIG WHERE LLM_TYPE = #{llmType} AND IS_DEFAULT = TRUE)
-          , 'ENABLED'
           , #{author}
           , #{author}
         )
@@ -80,19 +82,16 @@
             <if test="llmApiKey != null">
              , LLM_API_KEY  = #{llmApiKey}
             </if>
-            <if test="dataStatus != null">
-             , DATA_STATUS  = #{dataStatus}
+            <if test="isArchived != null">
+             , IS_ARCHIVED  = #{isArchived}
+            </if>
+            <if test="isEnabled != null">
+             , IS_ENABLED      = #{isEnabled}
             </if>
             <if test="isDefault != null">
              , IS_DEFAULT   = #{isDefault}
             </if>
          WHERE LLM_KEY      = #{llmKey}
     </update>
-
-    <delete id="deleteLLMConfig"
-            parameterType="com.oreamo.llm.model.LLMConfigSearch">
-        DELETE FROM TB_LLM_CONFIG
-         WHERE LLM_KEY = #{llmKey}
-    </delete>
 
 </mapper>

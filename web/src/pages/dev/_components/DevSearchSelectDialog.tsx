@@ -92,7 +92,6 @@ export function DevSearchSelectDialog({
         </SearchForm.Item>
       </SearchForm>
       <DataGrid<SearchInputValue>
-        visibleRowCount={10}
         readonly
         selectionMode="single"
         getRowId={(params) => params.data.value}

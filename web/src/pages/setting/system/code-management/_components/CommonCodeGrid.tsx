@@ -13,7 +13,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { CommonCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -36,8 +35,6 @@ export function CommonCodeGrid({
   const [openCommonCodeDialog, setOpenCommonCodeDialog] = useState(false);
   const [editCommonCodeTarget, setEditCommonCodeTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -64,7 +61,6 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
-          dataStatus: row.dataStatus,
           sortOrder: row.sortOrder,
         })),
         commonCodeUpdates: editedRows.map((row) => ({
@@ -72,7 +68,7 @@ export function CommonCodeGrid({
           commonCode: row.commonCode,
           commonCodeName: row.commonCodeName,
           commonCodeDescription: row.commonCodeDescription,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         commonCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -154,20 +150,16 @@ export function CommonCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

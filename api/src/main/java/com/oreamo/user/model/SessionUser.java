@@ -21,15 +21,18 @@ public class SessionUser implements UserDetails {
 
     private String roleCode;
 
+    private List<String> actionCodes;
+
     private boolean passwordChangeRequired;
 
     private boolean enabled;
 
-    public static SessionUser ofUser(User user) {
+    public static SessionUser ofUser(User user, List<String> actionCodes) {
         return SessionUser.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .roleCode(user.getRoleCode())
+                .actionCodes(actionCodes)
                 .passwordChangeRequired(user.isPasswordChangeRequired())
                 .enabled(user.isEnabled())
                 .build();

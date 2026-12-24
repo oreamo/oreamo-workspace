@@ -1,6 +1,7 @@
 package com.oreamo.code.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
@@ -8,13 +9,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class GroupCodeUpdate extends OperationAuthor {
 
     @Schema(description = "Group Code", example = "USAGE")
@@ -29,11 +34,15 @@ public class GroupCodeUpdate extends OperationAuthor {
     @Schema(description = "Group Code Description")
     private String groupCodeDescription;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
-    public boolean hasDataStatusChanged(GroupCode groupCode) {
-        return !dataStatus.equals(groupCode.getDataStatus());
+    public static GroupCodeUpdate ofDelete(GroupCodeDelete groupCodeDelete) {
+        return GroupCodeUpdate.builder()
+                .groupCode(groupCodeDelete.getGroupCode())
+                .isEnabled(false)
+                .author(groupCodeDelete.getAuthor())
+                .build();
     }
 }

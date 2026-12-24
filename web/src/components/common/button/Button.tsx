@@ -15,12 +15,11 @@ type ButtonTooltip = {
   placement?: TooltipProps["placement"];
 };
 
-type ButtonStatus = "submit" | "default" | "cancel" | "navigate" | "caution";
+type ButtonStatus = "default" | "submit" | "navigate" | "caution";
 
 const BUTTON_STATUS_STYLES = {
-  submit: { variant: "contained", color: "primary" },
   default: { variant: "outlined", color: "primary" },
-  cancel: { variant: "outlined", color: "primary" },
+  submit: { variant: "contained", color: "primary" },
   navigate: { variant: "text", color: "primary" },
   caution: { variant: "outlined", color: "error" },
 } as const satisfies Record<

@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.user.model.User;
-import com.oreamo.user.model.UserDelete;
 import com.oreamo.user.model.UserPasswordUpdate;
 import com.oreamo.user.model.UserProfileImageUpdate;
 import com.oreamo.user.model.UserSave;
@@ -28,6 +27,4 @@ public interface UserRepository {
     int updateUserPassword(UserPasswordUpdate userPasswordUpdate);
 
     int updateUserProfileImage(UserProfileImageUpdate userProfileImageUpdate);
-
-    int deleteUser(UserDelete userDelete);
 }

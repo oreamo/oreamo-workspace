@@ -13,7 +13,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { PageInfo } from "@/models/common-model";
 import { User } from "@/models/user-model";
@@ -41,7 +40,6 @@ export function UserGrid({
   const confirm = useSystemConfirm();
   const toast = useSystemToast();
 
-  const { getCodeOptions: getOptions } = useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasAction, hasActions } = useAuthorization();
@@ -68,14 +66,13 @@ export function UserGrid({
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          dataStatus: row.dataStatus,
         })),
         userUpdates: editedRows.map((row) => ({
           username: row.username,
           name: row.name,
           email: row.email,
           roleCode: row.roleCode,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         userDeletes: deletedRows.map((row) => ({
           username: row.username,
@@ -132,7 +129,6 @@ export function UserGrid({
     <Card>
       <DataGrid<User>
         title={translate(TRANSLATION_KEY.user.label.USER)}
-        visibleRowCount={10}
         readonly={!hasWriteActions && !hasPasswordResetAction}
         rowData={rowData}
         columnDefs={[
@@ -211,17 +207,16 @@ export function UserGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
+            },
+            valueFormatter: (params) => {
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

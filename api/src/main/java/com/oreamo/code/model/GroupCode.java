@@ -4,8 +4,6 @@ import java.util.List;
 
 import com.oreamo.common.model.DataRecord;
 
-import org.springframework.util.CollectionUtils;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.Getter;
@@ -31,15 +29,4 @@ public class GroupCode extends DataRecord {
 
     @Schema(description = "Common Code List")
     private List<CommonCode> commonCodes;
-
-    public boolean hasEnabledCommonCodes() {
-        if (CollectionUtils.isEmpty(commonCodes)) {
-            return false;
-        }
-        return commonCodes.stream().anyMatch(DataRecord::isEnabled);
-    }
-
-    public boolean hasCommonCodes() {
-        return !CollectionUtils.isEmpty(commonCodes);
-    }
 }

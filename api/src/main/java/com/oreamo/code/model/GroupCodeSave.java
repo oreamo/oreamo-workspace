@@ -29,10 +29,6 @@ public class GroupCodeSave extends OperationAuthor {
     @Schema(description = "Group Code Description")
     private String groupCodeDescription;
 
-    @Schema(description = "Data Status")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)

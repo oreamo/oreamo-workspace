@@ -9,7 +9,7 @@
              , U.NAME
              , U.EMAIL
              , U.ROLE_CODE
-             , U.DATA_STATUS
+             , U.IS_ENABLED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
@@ -22,8 +22,8 @@
         <if test="roleCode != null and roleCode != ''">
            AND U.ROLE_CODE = #{roleCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND U.DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND U.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY U.USERNAME
     </select>
@@ -38,14 +38,15 @@
              , U.PASSWORD_CHANGED_AT
              , U.ROLE_CODE
              , U.PROFILE_IMAGE_FILE_GROUP_ID
-             , U.DATA_STATUS
+             , U.IS_ENABLED
              , U.CREATED_BY
              , U.CREATED_AT
              , U.UPDATED_BY
              , U.UPDATED_AT
           FROM TB_USER U
+         WHERE TRUE
         <if test="username != null and username != ''">
-         WHERE U.USERNAME = #{username}
+           AND U.USERNAME = #{username}
         </if>
     </select>
 
@@ -57,7 +58,6 @@
           , EMAIL
           , PASSWORD
           , ROLE_CODE
-          , DATA_STATUS
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -66,7 +66,6 @@
           , #{email}
           , #{password}
           , #{roleCode}
-          , #{dataStatus}
           , #{author}
           , #{author}
         )
@@ -83,8 +82,8 @@
         <if test="email != null and email != ''">
              , EMAIL       = #{email}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-             , DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
         </if>
         <if test="roleCode != null and roleCode != ''">
              , ROLE_CODE   = #{roleCode}
@@ -117,11 +116,5 @@
              , UPDATED_AT                  = NOW()
          WHERE USERNAME                    = #{username}
     </update>
-
-    <delete id="deleteUser"
-            parameterType="com.oreamo.user.model.UserDelete">
-        DELETE FROM TB_USER
-         WHERE USERNAME = #{username}
-    </delete>
 
 </mapper>

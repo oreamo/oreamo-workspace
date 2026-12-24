@@ -1,3 +1,4 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { SearchForm } from "@/components/data-form/components/SearchForm";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextInputField } from "@/components/data-form/components/TextInputField";
@@ -19,7 +20,6 @@ export function TranslationSearchForm({
   const { translate } = useTranslate();
 
   const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
     "TRANSLATION_GROUP",
     "TRANSLATION_TYPE",
     "TRANSLATION_LOCALE",
@@ -68,10 +68,9 @@ export function TranslationSearchForm({
         />
       </SearchForm.Item>
       <SearchForm.Item>
-        <SelectInputField<TranslationSearch, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-          options={getOptions("DATA_STATUS")}
+        <BooleanInputField<TranslationSearch, "isEnabled">
+          name="isEnabled"
+          label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
         />
       </SearchForm.Item>
     </SearchForm>

@@ -8,7 +8,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_ENABLED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -28,8 +28,8 @@
                 </foreach>
            )
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND R.DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND R.IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY R.SORT_ORDER
     </select>
@@ -40,7 +40,7 @@
         SELECT R.ROLE_CODE
              , R.ROLE_NAME
              , R.SORT_ORDER
-             , R.DATA_STATUS
+             , R.IS_ENABLED
              , R.CREATED_BY
              , R.CREATED_AT
              , R.UPDATED_BY
@@ -58,14 +58,12 @@
         INSERT INTO TB_ROLE (
             ROLE_CODE
           , ROLE_NAME
-          , DATA_STATUS
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
             #{roleCode}
           , #{roleName}
-          , #{dataStatus}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -75,24 +73,18 @@
     <update id="updateRole"
             parameterType="com.oreamo.authority.model.RoleUpdate">
         UPDATE TB_ROLE
-           SET ROLE_NAME   = #{roleName}
-             , DATA_STATUS = #{dataStatus}
-             , SORT_ORDER  = #{sortOrder}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE ROLE_CODE   = #{roleCode}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
+        </if>
+        <if test="roleName != null">
+             , ROLE_NAME = #{roleName}
+        </if>
+        <if test="sortOrder != null">
+             , SORT_ORDER = #{sortOrder}
+        </if>
+         WHERE ROLE_CODE = #{roleCode}
     </update>
-
-    <delete id="deleteRole"
-            parameterType="com.oreamo.authority.model.RoleDelete">
-        DELETE FROM TB_ROLE
-         WHERE ROLE_CODE = #{roleCode}
-    </delete>
-
-    <delete id="deleteRoleActionsByRoleDelete"
-            parameterType="com.oreamo.authority.model.RoleDelete">
-        DELETE FROM TB_ROLE_ACTION
-         WHERE ROLE_CODE = #{roleCode}
-    </delete>
 
 </mapper>

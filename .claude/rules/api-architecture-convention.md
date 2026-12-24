@@ -5,30 +5,35 @@ paths:
 
 # Architecture Convention
 
-The codebase is organized into two **conceptual** layers — **presentation** and **application** — and three **concrete**
-roles — **controller**, **service**, and **repository**. Concepts describe _what_ is separated; concrete roles describe
-_how_ that split is usually implemented.
+The codebase is organized into three **conceptual** layers — **presentation**, **application**, and **infrastructure** —
+and five **concrete** roles — **controller**, **service**, **repository**, **client**, and **provider**. Concepts
+describe _what_ is separated; concrete roles describe _how_ that split is usually implemented.
 
 ---
 
 ### Architecture
 
-| Layer            | Role           | Responsibility                                                                     |
-|------------------|----------------|------------------------------------------------------------------------------------|
-| **Presentation** | **Controller** | Boundary validation, invoke use cases, map results to response DTOs.               |
-| **Application**  | **Service**    | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
-|                  | **Repository** | Load and persist feature state behind a narrow surface.                            |
-|                  | **Model**      | All model types for a feature                                                      |
+| Layer              | Role           | Responsibility                                                                     |
+|--------------------|----------------|------------------------------------------------------------------------------------|
+| **Presentation**   | **Controller** | Boundary validation, invoke use cases, map results to response DTOs.               |
+| **Application**    | **Service**    | Rules, orchestration, transaction boundaries where the app defines a unit of work. |
+|                    | **Model**      | All model types for a feature                                                      |
+| **Infrastructure** | **Repository** | Load and persist feature state behind a narrow surface.                            |
+|                    | **Client**     | Communicate with the systems outside of the application.                           |
+|                    | **Provider**   | Entry point for other bounded contexts, backed by its own repositories.            |
 
 ### Dependency Direction
 
 - Presentation may call application (controller -> service).
-- Application may call repository (service -> repository).
-- Application must not depend on presentation (no transport types inside services/repositories).
-- Model types are shared across both layers within the same feature.
-- Within the same bounded context, a service may call its own repository directly.
-- Across bounded contexts, communication must go through the target service — never call another context's repository
-  directly.
+- Application may call infrastructure (service -> repository, client, provider).
+- Application must not depend on presentation (no transport types inside services).
+- Infrastructure must not depend on controllers or services. It may use only the model types.
+- Model types are shared across the layers within the same feature.
+- Within the same bounded context, a service calls its own repository directly, not its own provider.
+- Across bounded contexts, a service must call the provider of the target context — never another context's
+  service or repository directly. `core/` follows the same rule.
+- A provider is provided by the referenced context and depends only on its own repositories — never on another
+  provider. A flow across multiple contexts is orchestrated by the calling service.
 
 ### Package Layout
 
@@ -37,10 +42,12 @@ _how_ that split is usually implemented.
 ```
 {root-package}/
 ├── {domain-name}/
-│   ├── model/       # all model types for the feature
-│   ├── *Controller   # presentation
-│   ├── *Service      # application
-│   └── *Repository
-├── common/           # shared code not tied to a single domain
-└── core/             # framework configuration and security
+│   ├── model/              # all model types for the feature
+│   ├── *Controller         # presentation
+│   ├── *Service            # application
+│   ├── *Repository         # infrastructure, persistence
+│   ├── *Client             # infrastructure, communication with outside systems
+│   └── *Provider           # infrastructure, entry point for other domains
+├── common/                 # shared code not tied to a single domain
+└── core/                   # framework configuration and security
 ```

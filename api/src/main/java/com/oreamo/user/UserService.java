@@ -1,9 +1,14 @@
 package com.oreamo.user;
 
+import java.util.Optional;
+
 import com.github.pagehelper.Page;
+import com.oreamo.authority.RoleProvider;
+import com.oreamo.authority.model.Role;
+import com.oreamo.authority.model.RoleSearch;
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.exception.RestException;
-import com.oreamo.file.FileService;
+import com.oreamo.file.FileProvider;
 import com.oreamo.file.model.FileGroup;
 import com.oreamo.file.model.FileInfo;
 import com.oreamo.file.model.FilesSearch;
@@ -38,7 +43,9 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    private final FileService fileService;
+    private final RoleProvider roleProvider;
+
+    private final FileProvider fileProvider;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -53,10 +60,10 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public User getUser(UserSearch userSearch) {
-        return userRepository
-                .selectUser(userSearch)
-                .orElseThrow(() -> new RestException(
-                        TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.User.Label.USER));
+        Optional<User> foundUser = userRepository.selectUser(userSearch);
+
+        return foundUser.orElseThrow(() ->
+                new RestException(TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.User.Label.USER));
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +75,7 @@ public class UserService {
 
         String profileImageFileGroupId = foundUser.getProfileImageFileGroupId();
         FilesSearch filesSearch = FilesSearch.ofFileGroupId(profileImageFileGroupId);
-        return fileService
+        return fileProvider
                 .getFileGroup(filesSearch)
                 .findLatestFile()
                 .map(fileInfo -> UserProfileImage.ofFileInfo(profileImageFileGroupId, fileInfo))
@@ -78,13 +85,15 @@ public class UserService {
     @Transactional
     public User saveUser(UserSave userSave) {
         UserSearch userSearch = UserSearch.ofUsername(userSave.getUsername());
-        boolean userAlreadyExist = userRepository.selectUser(userSearch).isPresent();
-        if (userAlreadyExist) {
+        Optional<User> existingUser = userRepository.selectUser(userSearch);
+        if (existingUser.isPresent()) {
             throw new RestException(
                     TranslationKey.Common.Message.DUPLICATE_FAILURE,
                     TranslationKey.User.Label.USERNAME,
                     userSave.getUsername());
         }
+
+        validateRoleEnabled(userSave.getRoleCode());
 
         userSave.encodePassword(passwordEncoder, initialPassword);
         int createdUserCount = userRepository.insertUser(userSave);
@@ -92,9 +101,9 @@ public class UserService {
             throw new RestException(TranslationKey.Common.Message.CREATE_FAILURE);
         }
 
-        return userRepository
-                .selectUser(userSearch)
-                .orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
+        Optional<User> foundUser = userRepository.selectUser(userSearch);
+
+        return foundUser.orElseThrow(() -> new RestException(TranslationKey.Common.Message.CREATE_FAILURE));
     }
 
     @Transactional
@@ -115,7 +124,7 @@ public class UserService {
         UserSearch userSearch = UserSearch.ofUsername(userPasswordChange.getUsername());
         User foundUser = getUser(userSearch);
 
-        if (foundUser.isDisabled()) {
+        if (!foundUser.isEnabled()) {
             throw new RestException(TranslationKey.User.Message.AUTHENTICATION_FAILURE);
         }
 
@@ -141,7 +150,12 @@ public class UserService {
     @Transactional
     public void updateUser(UserUpdate userUpdate) {
         UserSearch userSearch = UserSearch.ofUsername(userUpdate.getUsername());
-        getUser(userSearch);
+        User user = getUser(userSearch);
+
+        if (Boolean.TRUE.equals(userUpdate.getIsEnabled())) {
+            String nextRoleCode = Optional.ofNullable(userUpdate.getRoleCode()).orElse(user.getRoleCode());
+            validateRoleEnabled(nextRoleCode);
+        }
 
         int updatedUserCount = userRepository.updateUser(userUpdate);
         if (updatedUserCount == 0) {
@@ -155,7 +169,7 @@ public class UserService {
         getUser(userSearch);
 
         FilesSearch filesSearch = FilesSearch.ofFileGroupId(userProfileImageUpdate.getFileGroupId());
-        FileGroup profileImageFileGroup = fileService.getFileGroup(filesSearch);
+        FileGroup profileImageFileGroup = fileProvider.getFileGroup(filesSearch);
         FileInfo profileImage = profileImageFileGroup
                 .findLatestFile()
                 .orElseThrow(() -> new RestException(
@@ -179,17 +193,6 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(UserDelete userDelete) {
-        UserSearch userSearch = UserSearch.ofUsername(userDelete.getUsername());
-        getUser(userSearch);
-
-        int deletedUserCount = userRepository.deleteUser(userDelete);
-        if (deletedUserCount == 0) {
-            throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
-        }
-    }
-
-    @Transactional
     public void deleteUserProfileImage(UserProfileImageDelete userProfileImageDelete) {
         UserProfileImageUpdate userProfileImageUpdate = userProfileImageDelete.toUserProfileImageUpdate();
         UserSearch userSearch = UserSearch.ofUsername(userProfileImageUpdate.getUsername());
@@ -198,6 +201,19 @@ public class UserService {
         int updatedUserCount = userRepository.updateUserProfileImage(userProfileImageUpdate);
         if (updatedUserCount == 0) {
             throw new RestException(TranslationKey.Common.Message.UPDATE_FAILURE);
+        }
+    }
+
+    @Transactional
+    public void deleteUser(UserDelete userDelete) {
+        UserSearch userSearch = UserSearch.ofUsername(userDelete.getUsername());
+        User user = getUser(userSearch);
+        user.delete();
+
+        UserUpdate userUpdate = UserUpdate.ofDelete(userDelete);
+        int deletedCount = userRepository.updateUser(userUpdate);
+        if (deletedCount == 0) {
+            throw new RestException(TranslationKey.Common.Message.DELETE_FAILURE);
         }
     }
 
@@ -213,6 +229,17 @@ public class UserService {
 
         if (userOperation.hasSaveTargets()) {
             userOperation.getUserSaves().forEach(this::saveUser);
+        }
+    }
+
+    private void validateRoleEnabled(String roleCode) {
+        RoleSearch roleSearch = RoleSearch.ofRoleCode(roleCode);
+        Optional<Role> foundRole = roleProvider.findRole(roleSearch);
+        Role role = foundRole.orElseThrow(() -> new RestException(
+                TranslationKey.Common.Message.NOT_FOUND_FAILURE, TranslationKey.Authority.Label.ROLE));
+
+        if (!role.isEnabled()) {
+            throw new RestException(TranslationKey.User.Message.USER_ROLE_FAILURE_BY_DELETED_ROLE);
         }
     }
 }

@@ -1,19 +1,24 @@
 package com.oreamo.translation.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import com.oreamo.common.constant.TranslationKey;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class TranslationUpdate extends OperationAuthor {
 
     @Schema(description = "Translation Group")
@@ -36,7 +41,18 @@ public class TranslationUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
 
-    @Schema(description = "Data Status")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
+
+    public static TranslationUpdate ofDelete(TranslationDelete translationDelete) {
+        return TranslationUpdate.builder()
+                .translationGroup(translationDelete.getTranslationGroup())
+                .translationType(translationDelete.getTranslationType())
+                .translationCode(translationDelete.getTranslationCode())
+                .translationLocale(translationDelete.getTranslationLocale())
+                .isEnabled(false)
+                .author(translationDelete.getAuthor())
+                .build();
+    }
 }

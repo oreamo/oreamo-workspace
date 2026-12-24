@@ -140,7 +140,6 @@ export function FileModal({
       actions={[
         {
           label: translate(TRANSLATION_KEY.common.label.CANCEL),
-          status: "cancel",
           disabled: isPending,
           onClick: onCancel,
         },

@@ -44,10 +44,6 @@ public class UserSave extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
     public void encodePassword(PasswordEncoder passwordEncoder, String initialPassword) {
         String rawPassword = StringUtils.hasText(password) ? password : initialPassword;
         this.password = passwordEncoder.encode(rawPassword);

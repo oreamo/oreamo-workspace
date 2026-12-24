@@ -79,10 +79,10 @@ export function ProfileForm({ userInfo }: ProfileFormProps) {
           maxLength={100}
         />
         <Flex justify="end" gap={2}>
-          <Button type="button" onClick={handlePasswordChangeClick}>
+          <Button onClick={handlePasswordChangeClick}>
             {translate(TRANSLATION_KEY.user.label.CHANGE_PASSWORD)}
           </Button>
-          <Button type="button" status="submit" onClick={handleSubmit}>
+          <Button status="submit" onClick={handleSubmit}>
             {translate(TRANSLATION_KEY.common.label.SAVE)}
           </Button>
         </Flex>

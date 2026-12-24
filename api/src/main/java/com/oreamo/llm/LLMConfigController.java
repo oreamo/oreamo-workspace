@@ -9,7 +9,8 @@ import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 import com.oreamo.llm.model.LLMConfig;
 import com.oreamo.llm.model.LLMConfigArchive;
-import com.oreamo.llm.model.LLMConfigDefaultUpdate;
+import com.oreamo.llm.model.LLMConfigDefaultAssign;
+import com.oreamo.llm.model.LLMConfigDelete;
 import com.oreamo.llm.model.LLMConfigRestore;
 import com.oreamo.llm.model.LLMConfigSave;
 import com.oreamo.llm.model.LLMConfigUpdate;
@@ -56,8 +57,8 @@ public class LLMConfigController {
     @Operation(summary = "Put Default LLM Config")
     @PutMapping("/{llmKey}/default")
     @Authorize(actions = ActionCode.ACT_LLM_CONFIG_SET_DEFAULT)
-    public RestResponse<LLMConfig> putDefaultLLMConfig(@ModelAttribute LLMConfigDefaultUpdate llmConfigDefaultUpdate) {
-        LLMConfig defaultLLMConfig = llmConfigService.changeDefaultLLMConfig(llmConfigDefaultUpdate);
+    public RestResponse<LLMConfig> putDefaultLLMConfig(@ModelAttribute LLMConfigDefaultAssign llmConfigDefaultAssign) {
+        LLMConfig defaultLLMConfig = llmConfigService.changeDefaultLLMConfig(llmConfigDefaultAssign);
         return RestResponse.ofSuccess(defaultLLMConfig);
     }
 
@@ -88,8 +89,8 @@ public class LLMConfigController {
     @Operation(summary = "Delete LLM Config")
     @DeleteMapping("/{llmKey}")
     @Authorize(actions = ActionCode.ACT_LLM_CONFIG_DELETE)
-    public RestResponse<Boolean> deleteLLMConfig(@PathVariable String llmKey) {
-        llmConfigService.deleteLLMConfig(llmKey);
+    public RestResponse<Boolean> deleteLLMConfig(@ModelAttribute LLMConfigDelete llmConfigDelete) {
+        llmConfigService.deleteLLMConfig(llmConfigDelete);
         return RestResponse.ofSuccess(true);
     }
 }

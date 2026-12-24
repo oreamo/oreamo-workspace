@@ -35,8 +35,4 @@ public class TranslationSave extends OperationAuthor {
     @Schema(description = "Translation Content")
     @NotBlank(message = TranslationKey.Translation.Label.TRANSLATION_CONTENT)
     private String translationContent;
-
-    @Schema(description = "Data Status")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
 }

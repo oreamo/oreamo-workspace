@@ -2,7 +2,7 @@ class TranslationKey:
     class Common:
         class Label:
             SORT_ORDER = "common.label.SORT_ORDER"
-            DATA_STATUS = "common.label.DATA_STATUS"
+            IS_ENABLED = "common.label.IS_ENABLED"
 
         class Message:
             CREATE_FAILURE = "common.message.CREATE_FAILURE"

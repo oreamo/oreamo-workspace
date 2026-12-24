@@ -1,21 +1,13 @@
 package com.oreamo.user;
 
-import java.util.List;
-
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import com.oreamo.authority.ActionService;
-import com.oreamo.authority.model.ActionsSearch;
-import com.oreamo.authority.model.RoleAction;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.AuthenticationHandler;
 import com.oreamo.user.model.SessionUser;
 import com.oreamo.user.model.SessionUserInfo;
-import com.oreamo.user.model.User;
 import com.oreamo.user.model.UserPasswordChange;
-import com.oreamo.user.model.UserProfileImage;
-import com.oreamo.user.model.UserSearch;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -35,19 +27,12 @@ public class SessionController {
 
     private final UserService userService;
 
-    private final ActionService actionService;
-
     private final AuthenticationHandler authenticationHandler;
 
     @Operation(summary = "Get Session Info", description = "Get information about authenticated session user")
     @GetMapping("/user-info")
     public RestResponse<SessionUserInfo> getSessionUserInfo(@AuthenticationPrincipal SessionUser sessionUser) {
-        List<RoleAction> roleActions =
-                actionService.getRoleActions(ActionsSearch.ofEnabledRoleCode(sessionUser.getRoleCode()));
-        UserSearch userSearch = UserSearch.ofUsername(sessionUser.getUsername());
-        User user = userService.getUser(userSearch);
-        UserProfileImage userProfileImage = userService.getUserProfileImage(userSearch);
-        SessionUserInfo sessionUserInfo = sessionUser.toPublicInfo(user, roleActions, userProfileImage);
+        SessionUserInfo sessionUserInfo = sessionService.getSessionUserInfo(sessionUser);
         return RestResponse.ofSuccess(sessionUserInfo);
     }
 

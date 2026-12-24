@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
-import com.oreamo.authority.model.ActionDelete;
 import com.oreamo.authority.model.ActionSave;
 import com.oreamo.authority.model.ActionSearch;
 import com.oreamo.authority.model.ActionUpdate;
@@ -26,8 +25,4 @@ public interface ActionRepository {
     int insertAction(ActionSave actionSave);
 
     int updateAction(ActionUpdate actionUpdate);
-
-    int deleteAction(ActionDelete actionDelete);
-
-    int deleteRoleActionsByActionDelete(ActionDelete actionDelete);
 }

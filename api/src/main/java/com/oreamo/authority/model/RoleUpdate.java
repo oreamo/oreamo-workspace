@@ -9,13 +9,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class RoleUpdate extends OperationAuthor {
 
     @Schema(description = "Role Code", example = "ROLE_PROJECT_DEVELOPER")
@@ -26,12 +30,20 @@ public class RoleUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE_NAME)
     private String roleName;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
+
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
+
+    public static RoleUpdate ofDelete(RoleDelete roleDelete) {
+        return RoleUpdate.builder()
+                .roleCode(roleDelete.getRoleCode())
+                .isEnabled(false)
+                .author(roleDelete.getAuthor())
+                .build();
+    }
 }

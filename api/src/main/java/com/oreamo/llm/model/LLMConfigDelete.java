@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class LLMConfigDefaultUpdate extends OperationAuthor {
+public class LLMConfigDelete extends OperationAuthor {
 
     @Schema(description = "LLM Key")
     private String llmKey;

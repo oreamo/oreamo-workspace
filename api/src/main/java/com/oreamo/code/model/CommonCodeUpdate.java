@@ -5,18 +5,21 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class CommonCodeUpdate extends OperationAuthor {
 
     @Schema(description = "Group Code")
@@ -35,11 +38,16 @@ public class CommonCodeUpdate extends OperationAuthor {
     @Schema(description = "Common Code Description")
     private String commonCodeDescription;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotNull(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
-    public boolean isEnabled() {
-        return DataStatus.ofValue(dataStatus).isEnabled();
+    public static CommonCodeUpdate ofDelete(CommonCodeDelete commonCodeDelete) {
+        return CommonCodeUpdate.builder()
+                .groupCode(commonCodeDelete.getGroupCode())
+                .commonCode(commonCodeDelete.getCommonCode())
+                .isEnabled(false)
+                .author(commonCodeDelete.getAuthor())
+                .build();
     }
 }

@@ -13,7 +13,7 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.DATA_STATUS
+             , M.IS_ENABLED
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
@@ -32,14 +32,17 @@
             <if test="parentMenuId != null and parentMenuId != ''">
            AND M.PARENT_MENU_ID = #{parentMenuId}
             </if>
+            <if test="actionCode != null and actionCode != ''">
+           AND M.ACTION_CODE = #{actionCode}
+            </if>
             <if test="menuName != null and menuName != ''">
            AND M.MENU_NAME ILIKE CONCAT('%', #{menuName}, '%')
             </if>
             <if test="menuType != null and menuType != ''">
            AND M.MENU_TYPE = #{menuType}
             </if>
-            <if test="dataStatus != null and dataStatus != ''">
-           AND M.DATA_STATUS = #{dataStatus}
+            <if test="isEnabled != null">
+           AND M.IS_ENABLED = #{isEnabled}
             </if>
          ORDER BY M.SORT_ORDER
     </select>
@@ -55,7 +58,7 @@
              , M.SORT_ORDER
              , M.ICON_NAME
              , M.ACTION_CODE
-             , M.DATA_STATUS
+             , M.IS_ENABLED
              , M.CREATED_BY
              , M.CREATED_AT
              , M.UPDATED_BY
@@ -65,12 +68,13 @@
             <if test="menuId != null and menuId != ''">
            AND M.MENU_ID = #{menuId}
             </if>
-            <if test="dataStatus != null and dataStatus != ''">
-           AND M.DATA_STATUS = #{dataStatus}
+            <if test="isEnabled != null">
+           AND M.IS_ENABLED = #{isEnabled}
             </if>
     </select>
 
     <select id="selectMenuTreeNodes"
+            parameterType="com.oreamo.menu.model.MenuTreeNodeSearch"
             resultType="com.oreamo.menu.model.MenuTreeNode">
         WITH RECURSIVE MENU_TREE_NODE AS (
             SELECT M.MENU_ID
@@ -82,10 +86,10 @@
                  , M.ICON_NAME
               FROM TB_MENU M
              WHERE M.ACTION_CODE IN
-            <foreach item="actionCode" collection="actionCodes" open="(" separator="," close=")">
+            <foreach item="actionCode" collection="accessibleActionCodes" open="(" separator="," close=")">
                 #{actionCode}
             </foreach>
-               AND M.DATA_STATUS = 'ENABLED'
+               AND M.IS_ENABLED = TRUE
 
              UNION
 
@@ -98,7 +102,7 @@
                  , P.ICON_NAME
               FROM TB_MENU P
              INNER JOIN MENU_TREE_NODE C ON P.MENU_ID = C.PARENT_MENU_ID
-             WHERE P.DATA_STATUS = 'ENABLED'
+             WHERE P.IS_ENABLED = TRUE
         )
         SELECT DISTINCT MENU_ID
                       , MENU_NAME
@@ -122,7 +126,6 @@
           , SORT_ORDER
           , ICON_NAME
           , ACTION_CODE
-          , DATA_STATUS
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -134,7 +137,6 @@
           , #{sortOrder}
           , #{iconName}
           , NULLIF(#{actionCode}, '')
-          , #{dataStatus}
           , #{author}
           , #{author}
         )
@@ -143,36 +145,21 @@
     <update id="updateMenu"
             parameterType="com.oreamo.menu.model.MenuUpdate">
         UPDATE TB_MENU
-           SET MENU_NAME   = #{menuName}
-             , ICON_NAME   = #{iconName}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
+        </if>
+        <if test="menuName != null">
+             , MENU_NAME = #{menuName}
+        </if>
+        <if test="iconName != null">
+             , ICON_NAME = #{iconName}
+        </if>
+        <if test="actionCode != null">
              , ACTION_CODE = NULLIF(#{actionCode}, '')
-             , DATA_STATUS = #{dataStatus}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE MENU_ID     = #{menuId}
+        </if>
+         WHERE MENU_ID = #{menuId}
     </update>
 
-    <update id="updateSubMenusByMenuUpdate"
-            parameterType="com.oreamo.menu.model.MenuUpdate">
-        WITH RECURSIVE SUB_MENU AS (
-            SELECT M.MENU_ID
-              FROM TB_MENU M
-             WHERE M.PARENT_MENU_ID = #{menuId}
-             UNION
-            SELECT M.MENU_ID
-              FROM TB_MENU M
-             INNER JOIN SUB_MENU S ON M.PARENT_MENU_ID = S.MENU_ID
-        )
-        UPDATE TB_MENU
-           SET DATA_STATUS = #{dataStatus}
-             , UPDATED_BY  = #{author}
-             , UPDATED_AT  = NOW()
-         WHERE MENU_ID IN (SELECT MENU_ID FROM SUB_MENU)
-    </update>
-
-    <delete id="deleteMenu"
-            parameterType="com.oreamo.menu.model.MenuDelete">
-        DELETE FROM TB_MENU
-         WHERE MENU_ID     = #{menuId}
-    </delete>
 </mapper>

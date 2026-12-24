@@ -18,8 +18,8 @@ public class MenuSearch {
     @Schema(description = "Menu ID", hidden = true)
     private String menuId;
 
-    @Schema(description = "Data Status")
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    private Boolean isEnabled;
 
     public static MenuSearch ofMenuId(String menuId) {
         return MenuSearch.builder().menuId(menuId).build();

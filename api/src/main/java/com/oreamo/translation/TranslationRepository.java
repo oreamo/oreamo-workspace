@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import com.github.pagehelper.Page;
 import com.oreamo.translation.model.Translation;
-import com.oreamo.translation.model.TranslationDelete;
 import com.oreamo.translation.model.TranslationSave;
 import com.oreamo.translation.model.TranslationSearch;
 import com.oreamo.translation.model.TranslationUpdate;
@@ -21,6 +20,4 @@ public interface TranslationRepository {
     int insertTranslation(TranslationSave translationSave);
 
     int updateTranslation(TranslationUpdate translationUpdate);
-
-    int deleteTranslation(TranslationDelete translationDelete);
 }
