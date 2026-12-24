@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.ActionCode;
 import com.oreamo.authority.model.Role;
-import com.oreamo.authority.model.RoleDelete;
 import com.oreamo.authority.model.RoleInfo;
 import com.oreamo.authority.model.RoleOperation;
 import com.oreamo.authority.model.RoleSave;
@@ -71,14 +70,6 @@ public class RoleController {
     public RestResponse<Void> putRole(@Valid @RequestBody RoleUpdate roleUpdate) {
         roleService.updateRole(roleUpdate);
         return RestResponse.ofSuccess(null);
-    }
-
-    @Operation(summary = "Delete Role")
-    @DeleteMapping("/{roleCode}")
-    @Authorize(actions = ActionCode.ACT_ROLE_DELETE)
-    public RestResponse<Boolean> deleteRole(@Valid @RequestBody RoleDelete roleDelete) {
-        roleService.deleteRole(roleDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Roles")

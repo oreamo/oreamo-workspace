@@ -47,7 +47,6 @@ export function LoginForm({ onPasswordChangeRequire }: LoginFormProps) {
           }
 
           toast({
-            type: "info",
             message: translate(TRANSLATION_KEY.user.message.LOGIN_SUCCESS, {
               username: variables.username,
             }),
@@ -137,7 +136,6 @@ export function LoginForm({ onPasswordChangeRequire }: LoginFormProps) {
           </DataForm.Column>
           <DataForm.Column span>
             <Button
-              type="button"
               status="submit"
               size="large"
               fullWidth

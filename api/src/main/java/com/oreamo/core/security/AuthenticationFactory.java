@@ -3,6 +3,7 @@ package com.oreamo.core.security;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import javax.crypto.SecretKey;
@@ -62,8 +63,10 @@ public class AuthenticationFactory {
     }
 
     private String generateToken(SessionUser sessionUser, long expirationMillis) {
-        Map<String, Object> claims =
-                Map.of("username", sessionUser.getUsername(), "roleCode", sessionUser.getRoleCode());
+        Map<String, Object> claims = Map.of(
+                "username", sessionUser.getUsername(),
+                "roleCode", sessionUser.getRoleCode(),
+                "actionCodes", sessionUser.getActionCodes());
 
         Instant now = Instant.now();
         Instant expiration = now.plusMillis(expirationMillis);
@@ -90,6 +93,14 @@ public class AuthenticationFactory {
         String username = claims.getSubject();
         String roleCode = claims.get("roleCode", String.class);
 
-        return SessionUser.builder().username(username).roleCode(roleCode).build();
+        List<?> claimedActionCodes = claims.get("actionCodes", List.class);
+        List<String> actionCodes =
+                claimedActionCodes.stream().map(String::valueOf).toList();
+
+        return SessionUser.builder()
+                .username(username)
+                .roleCode(roleCode)
+                .actionCodes(actionCodes)
+                .build();
     }
 }

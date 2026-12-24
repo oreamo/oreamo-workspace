@@ -6,20 +6,19 @@ import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 public class LLMConfigUpdate extends OperationAuthor {
@@ -43,37 +42,55 @@ public class LLMConfigUpdate extends OperationAuthor {
     private String llmApiKey;
 
     @JsonIgnore
-    private String dataStatus;
+    private Boolean isArchived;
+
+    @JsonIgnore
+    private Boolean isEnabled;
 
     @JsonIgnore
     private Boolean isDefault;
 
-    public boolean hasDataStatus() {
-        return dataStatus != null;
+    public boolean hasArchivedChange() {
+        return isArchived != null;
     }
 
-    public static LLMConfigUpdate ofDefault(String llmKey, boolean isDefault, String author) {
-        LLMConfigUpdate llmConfigUpdate =
-                LLMConfigUpdate.builder().llmKey(llmKey).isDefault(isDefault).build();
-        llmConfigUpdate.setAuthor(author);
-        return llmConfigUpdate;
+    public static LLMConfigUpdate ofDefaultAssign(LLMConfigDefaultAssign llmConfigDefaultAssign) {
+        return LLMConfigUpdate.builder()
+                .llmKey(llmConfigDefaultAssign.getLlmKey())
+                .isDefault(true)
+                .author(llmConfigDefaultAssign.getAuthor())
+                .build();
+    }
+
+    public static LLMConfigUpdate ofDefaultRelease(LLMConfigDefaultRelease llmConfigDefaultRelease) {
+        return LLMConfigUpdate.builder()
+                .llmKey(llmConfigDefaultRelease.getLlmKey())
+                .isDefault(false)
+                .author(llmConfigDefaultRelease.getAuthor())
+                .build();
     }
 
     public static LLMConfigUpdate ofArchive(LLMConfigArchive llmConfigArchive) {
-        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+        return LLMConfigUpdate.builder()
                 .llmKey(llmConfigArchive.getLlmKey())
-                .dataStatus(DataStatus.DISABLED.getValue())
+                .isArchived(true)
+                .author(llmConfigArchive.getAuthor())
                 .build();
-        llmConfigUpdate.setAuthor(llmConfigArchive.getAuthor());
-        return llmConfigUpdate;
+    }
+
+    public static LLMConfigUpdate ofDelete(LLMConfigDelete llmConfigDelete) {
+        return LLMConfigUpdate.builder()
+                .llmKey(llmConfigDelete.getLlmKey())
+                .isEnabled(false)
+                .author(llmConfigDelete.getAuthor())
+                .build();
     }
 
     public static LLMConfigUpdate ofRestore(LLMConfigRestore llmConfigRestore) {
-        LLMConfigUpdate llmConfigUpdate = LLMConfigUpdate.builder()
+        return LLMConfigUpdate.builder()
                 .llmKey(llmConfigRestore.getLlmKey())
-                .dataStatus(DataStatus.ENABLED.getValue())
+                .isArchived(false)
+                .author(llmConfigRestore.getAuthor())
                 .build();
-        llmConfigUpdate.setAuthor(llmConfigRestore.getAuthor());
-        return llmConfigUpdate;
     }
 }

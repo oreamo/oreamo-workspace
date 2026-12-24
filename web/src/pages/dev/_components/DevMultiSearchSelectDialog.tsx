@@ -87,7 +87,6 @@ export function DevMultiSearchSelectDialog({
         </SearchForm.Item>
       </SearchForm>
       <DataGrid<SearchInputValue>
-        visibleRowCount={10}
         readonly
         selectionMode="multi"
         getRowId={(params) => params.data.value}

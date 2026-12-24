@@ -35,7 +35,7 @@ export function ActionGrid({
   const [editActionTarget, setEditActionTarget] = useState<string>();
 
   const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "ACTION_TYPE"]);
+    useCodeOptions(["ACTION_TYPE"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -63,14 +63,13 @@ export function ActionGrid({
           actionType: row.actionType,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
         })),
         actionUpdates: editedRows.map((row) => ({
           actionCode: row.actionCode,
           actionName: row.actionName,
           actionDescription: row.actionDescription,
           sortOrder: row.sortOrder,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         actionDeletes: deletedRows.map((row) => ({
           actionCode: row.actionCode,
@@ -162,20 +161,16 @@ export function ActionGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

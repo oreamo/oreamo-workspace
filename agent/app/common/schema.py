@@ -7,12 +7,10 @@ from pydantic import (
     Field,
     ModelWrapValidatorHandler,
     ValidationError,
-    computed_field,
     model_validator,
 )
 from pydantic.alias_generators import to_camel
 
-from app.common.enums import DataStatus
 from app.common.validation import translate_validation_error
 
 
@@ -42,9 +40,7 @@ class RequestSchema(Schema):
 
 
 class DataRecord(Schema):
-    data_status: str = Field(
-        default=DataStatus.ENABLED.value, description="Data Status"
-    )
+    is_enabled: bool = Field(default=True, description="Whether the data is enabled")
     created_by: str = Field(
         default="oreamo-system", description="Creator", examples=["oreamo-system"]
     )
@@ -61,11 +57,6 @@ class DataRecord(Schema):
         description="Updated Date Time",
         examples=["2024-01-02T12:00:00"],
     )
-
-    @computed_field
-    @property
-    def enabled(self) -> bool:
-        return self.data_status == DataStatus.ENABLED
 
 
 class Pagination(RequestSchema):

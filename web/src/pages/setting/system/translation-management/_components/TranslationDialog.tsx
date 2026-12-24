@@ -1,3 +1,4 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
 import { TextareaField } from "@/components/data-form/components/TextareaField";
@@ -8,7 +9,6 @@ import { useTranslate } from "@/hooks/useTranslate";
 import { Translation } from "@/models/translation-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
 import { useTranslation } from "@/resources/translation/useTranslation";
-import { useTranslationDelete } from "@/resources/translation/useTranslationDelete";
 import { useTranslationSave } from "@/resources/translation/useTranslationSave";
 import { useTranslationUpdate } from "@/resources/translation/useTranslationUpdate";
 
@@ -32,7 +32,6 @@ export function TranslationDialog({
   onClose,
 }: TranslationDialogProps) {
   const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
     "TRANSLATION_GROUP",
     "TRANSLATION_TYPE",
     "TRANSLATION_LOCALE",
@@ -50,9 +49,6 @@ export function TranslationDialog({
   const { mutate: updateTranslation } = useTranslationUpdate({
     translationCode,
   });
-  const { mutate: deleteTranslation } = useTranslationDelete({
-    translationCode,
-  });
 
   const handleSubmit = (
     data: Translation,
@@ -66,7 +62,7 @@ export function TranslationDialog({
           translationCode: data.translationCode,
           translationLocale: data.translationLocale,
           translationContent: data.translationContent,
-          dataStatus: data.dataStatus,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -76,22 +72,9 @@ export function TranslationDialog({
     saveTranslation(data, options);
   };
 
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteTranslation(
-      {
-        translationGroup: translationGroup as string,
-        translationType: translationType as string,
-        translationCode: translationCode as string,
-        translationLocale: translationLocale as string,
-      },
-      options,
-    );
-  };
-
   return (
     <DetailFormModal<Translation>
       open={open}
-      keyValue={translationCode}
       labelKey={TRANSLATION_KEY.translation.label.TRANSLATION}
       formValue={
         translation ??
@@ -106,7 +89,6 @@ export function TranslationDialog({
       readonly={readonly}
       getTargetValue={(data) => data.translationCode}
       onSubmit={handleSubmit}
-      onDelete={handleDelete}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -172,18 +154,17 @@ export function TranslationDialog({
           readonly={readonly}
         />
       </DetailForm.Item>
-      <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-        required
-      >
-        <SelectInputField<Translation, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-          required
-          readonly={readonly}
-          options={getOptions("DATA_STATUS")}
-        />
-      </DetailForm.Item>
+      {isEditMode && (
+        <DetailForm.Item
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+        >
+          <BooleanInputField<Translation, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+            readonly={readonly}
+          />
+        </DetailForm.Item>
+      )}
     </DetailFormModal>
   );
 }

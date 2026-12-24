@@ -47,7 +47,10 @@ public class MenuController {
     @Operation(summary = "Get Menu Tree")
     @GetMapping("/tree")
     public RestResponse<List<MenuTreeNode>> getMenuTree(@AuthenticationPrincipal SessionUser sessionUser) {
-        return RestResponse.ofSuccess(menuService.getMenuTree(sessionUser.getRoleCode()));
+        MenuTreeNodeSearch menuTreeNodeSearch =
+                MenuTreeNodeSearch.ofAccessibleActionCodes(sessionUser.getActionCodes());
+        List<MenuTreeNode> menuTree = menuService.getMenuTree(menuTreeNodeSearch);
+        return RestResponse.ofSuccess(menuTree);
     }
 
     @Operation(summary = "Post Menu")
@@ -64,14 +67,6 @@ public class MenuController {
     public RestResponse<Void> putMenu(@Valid @RequestBody MenuUpdate menuUpdate) {
         menuService.updateMenu(menuUpdate);
         return RestResponse.ofSuccess(null);
-    }
-
-    @Operation(summary = "Delete Menu")
-    @DeleteMapping("/{menuId}")
-    @Authorize(actions = ActionCode.ACT_MENU_DELETE)
-    public RestResponse<Boolean> deleteMenu(@Valid @RequestBody MenuDelete menuDelete) {
-        menuService.deleteMenu(menuDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Menus")

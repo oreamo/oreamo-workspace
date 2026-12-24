@@ -9,18 +9,19 @@ import type { AgGridReact } from "ag-grid-react";
 
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useTranslate } from "@/hooks/useTranslate";
-import { DataStatus } from "@/models/common-model";
 import { useSystemConfirm } from "@/stores/system-dialog-store";
 import { RowEditState } from "@/types/ag-grid";
 
 interface UseDataGridRowStatesOptions<R extends object> {
   gridRef: RefObject<AgGridReact<R> | null>;
   rowDefaultValue?: Partial<R>;
+  deleteWarning?: string;
 }
 
 export function useDataGridRowStates<R extends object>({
   gridRef,
   rowDefaultValue,
+  deleteWarning,
 }: UseDataGridRowStatesOptions<R>) {
   const rowStatesRef = useRef<
     Map<string, { state: RowEditState; original?: R }>
@@ -110,31 +111,14 @@ export function useDataGridRowStates<R extends object>({
     }
   };
 
-  const removeRow = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes() ?? [];
-    const otherNodes = removeNewNodesFromGrid(selectedNodes);
-
-    otherNodes.forEach((node) => {
-      if (!node.id || !node.data) return;
-
-      const current = rowStatesRef.current.get(node.id);
-
-      rowStatesRef.current.set(node.id, {
-        state: "edited",
-        original: current?.original ?? { ...node.data },
-      });
-      node.setData({
-        ...node.data,
-        dataStatus: DataStatus.DISABLED,
-      } as R);
+  const stageDeleteRows = () => {
+    const selectedNodes = (
+      gridRef.current?.api.getSelectedNodes() ?? []
+    ).filter((node) => {
+      return (
+        (node.data as { isEnabled?: boolean } | undefined)?.isEnabled !== false
+      );
     });
-
-    gridRef.current?.api.redrawRows({ rowNodes: otherNodes });
-    gridRef.current?.api.deselectAll();
-  };
-
-  const deleteRow = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes() ?? [];
     const otherNodes = removeNewNodesFromGrid(selectedNodes);
 
     otherNodes.forEach((node) => {
@@ -151,6 +135,20 @@ export function useDataGridRowStates<R extends object>({
 
     gridRef.current?.api.redrawRows({ rowNodes: otherNodes });
     gridRef.current?.api.deselectAll();
+  };
+
+  const deleteRow = () => {
+    if (!deleteWarning) {
+      stageDeleteRows();
+      return;
+    }
+
+    if ((gridRef.current?.api.getSelectedNodes() ?? []).length === 0) return;
+
+    confirm({
+      content: deleteWarning,
+      onConfirm: stageDeleteRows,
+    });
   };
 
   const restoreRow = () => {
@@ -242,7 +240,6 @@ export function useDataGridRowStates<R extends object>({
   return {
     rowStatesRef,
     addRow,
-    removeRow,
     deleteRow,
     restoreRow,
     hasPendingChanges,

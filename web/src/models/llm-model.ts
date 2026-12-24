@@ -6,6 +6,7 @@ export interface LLMConfig extends DataRecord {
   llmProvider: string;
   llmModel: string;
   isDefault: boolean;
+  isArchived: boolean;
 }
 
 export interface LLMConfigUpdate {

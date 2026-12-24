@@ -10,13 +10,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class UserUpdate extends OperationAuthor {
 
     @Schema(description = "Username")
@@ -38,7 +42,15 @@ public class UserUpdate extends OperationAuthor {
     @NotBlank(message = TranslationKey.Authority.Label.ROLE)
     private String roleCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotNull(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
+
+    public static UserUpdate ofDelete(UserDelete userDelete) {
+        return UserUpdate.builder()
+                .username(userDelete.getUsername())
+                .isEnabled(false)
+                .author(userDelete.getAuthor())
+                .build();
+    }
 }

@@ -42,10 +42,6 @@ public class MenuOperate extends OperationAuthor {
         return !CollectionUtils.isEmpty(menuDeletes);
     }
 
-    public List<String> getDeleteMenuIds() {
-        return menuDeletes.stream().map(MenuDelete::getMenuId).collect(Collectors.toList());
-    }
-
     public List<String> getUpdateMenuIds() {
         return menuUpdates.stream().map(MenuUpdate::getMenuId).collect(Collectors.toList());
     }
@@ -67,14 +63,6 @@ public class MenuOperate extends OperationAuthor {
         return menuUpdates.stream()
                 .sorted(Comparator.comparingInt(
                         menuUpdate -> depthWithinBatch(menuUpdate.getMenuId(), parentMenuIdsOfUpdateMenus)))
-                .toList();
-    }
-
-    public List<MenuDelete> getMenuDeletesSortedByHierarchy(Map<String, String> parentMenuIdsOfDeleteMenus) {
-        return menuDeletes.stream()
-                .sorted(Comparator.comparingInt((MenuDelete menuDelete) ->
-                                depthWithinBatch(menuDelete.getMenuId(), parentMenuIdsOfDeleteMenus))
-                        .reversed())
                 .toList();
     }
 

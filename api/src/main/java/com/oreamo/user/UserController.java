@@ -8,7 +8,6 @@ import com.oreamo.common.dto.PageResponse;
 import com.oreamo.common.dto.RestResponse;
 import com.oreamo.core.security.Authorize;
 import com.oreamo.user.model.User;
-import com.oreamo.user.model.UserDelete;
 import com.oreamo.user.model.UserOperation;
 import com.oreamo.user.model.UserPasswordReset;
 import com.oreamo.user.model.UserSave;
@@ -69,14 +68,6 @@ public class UserController {
     public RestResponse<Void> putUser(@Valid @RequestBody UserUpdate userUpdate) {
         userService.updateUser(userUpdate);
         return RestResponse.ofSuccess(null);
-    }
-
-    @Operation(summary = "Delete User")
-    @DeleteMapping("/{username}")
-    @Authorize(actions = ActionCode.ACT_USER_DELETE)
-    public RestResponse<Boolean> deleteUser(@Valid @RequestBody UserDelete userDelete) {
-        userService.deleteUser(userDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Users")

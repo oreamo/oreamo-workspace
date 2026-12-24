@@ -29,7 +29,6 @@ export function FileImagePreviewModal({
       title={file.fileName}
       actions={[
         {
-          status: "cancel",
           label: translate(TRANSLATION_KEY.common.label.CLOSE),
           onClick: handleClose,
         },

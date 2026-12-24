@@ -14,7 +14,6 @@ import { DATE_TIME_FORMAT } from "@/constants/date-time-constant";
 import { GRID_WIDTH } from "@/constants/foundation-constant";
 import { TRANSLATION_KEY } from "@/constants/translation-constant";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useTranslate } from "@/hooks/useTranslate";
 import { GroupCode } from "@/models/code-model";
 import { PageInfo } from "@/models/common-model";
@@ -37,8 +36,6 @@ export function GroupCodeGrid({
   const [openGroupCodeDialog, setOpenGroupCodeDialog] = useState(false);
   const [editGroupCodeTarget, setEditGroupCodeTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS"]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -64,14 +61,13 @@ export function GroupCodeGrid({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          dataStatus: row.dataStatus,
           sortOrder: row.sortOrder,
         })),
         groupCodeUpdates: editedRows.map((row) => ({
           groupCode: row.groupCode,
           groupCodeName: row.groupCodeName,
           groupCodeDescription: row.groupCodeDescription,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         groupCodeDeletes: deletedRows.map((row) => ({
           groupCode: row.groupCode,
@@ -153,20 +149,16 @@ export function GroupCodeGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {
@@ -204,6 +196,9 @@ export function GroupCodeGrid({
             },
           },
         ]}
+        deleteWarning={translate(
+          TRANSLATION_KEY.code.message.GROUP_CODE_DELETE_WARNING,
+        )}
         onAdd={handleAddGroupCode}
         onCellClicked={handleCellClicked}
         onDetail={handleDetailGroupCode}

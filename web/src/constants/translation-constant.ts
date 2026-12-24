@@ -11,7 +11,6 @@ export const TRANSLATION_KEY = {
       STATUS: "common.label.STATUS",
       NEW: "common.label.NEW",
       ADD: "common.label.ADD",
-      REMOVE: "common.label.REMOVE",
       RESTORE: "common.label.RESTORE",
       RESET: "common.label.RESET",
       RELOAD: "common.label.RELOAD",
@@ -21,7 +20,9 @@ export const TRANSLATION_KEY = {
       CLOSE: "common.label.CLOSE",
       DESCRIPTION: "common.label.DESCRIPTION",
       SORT_ORDER: "common.label.SORT_ORDER",
-      DATA_STATUS: "common.label.DATA_STATUS",
+      IS_ENABLED: "common.label.IS_ENABLED",
+      YES: "common.label.YES",
+      NO: "common.label.NO",
       CREATED_BY: "common.label.CREATED_BY",
       CREATED_AT: "common.label.CREATED_AT",
       UPDATED_BY: "common.label.UPDATED_BY",
@@ -64,6 +65,9 @@ export const TRANSLATION_KEY = {
       GROUP_CODE_NAME: "code.label.GROUP_CODE_NAME",
       COMMON_CODE: "code.label.COMMON_CODE",
       COMMON_CODE_NAME: "code.label.COMMON_CODE_NAME",
+    },
+    message: {
+      GROUP_CODE_DELETE_WARNING: "code.message.GROUP_CODE_DELETE_WARNING",
     },
   },
   llm: {
@@ -116,6 +120,7 @@ export const TRANSLATION_KEY = {
     message: {
       ICON_NAME_VALIDATION_FAILURE: "menu.message.ICON_NAME_VALIDATION_FAILURE",
       ICON_NAME_GUIDE: "menu.message.ICON_NAME_GUIDE",
+      MENU_DELETE_WARNING: "menu.message.MENU_DELETE_WARNING",
     },
   },
   translation: {
@@ -140,6 +145,7 @@ export const TRANSLATION_KEY = {
       ACTION_NAME: "authority.label.ACTION_NAME",
       ACTION_TYPE: "authority.label.ACTION_TYPE",
     },
+    message: {},
   },
   user: {
     label: {

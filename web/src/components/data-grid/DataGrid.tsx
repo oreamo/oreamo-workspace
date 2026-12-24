@@ -50,6 +50,7 @@ export interface DataGridProps<R extends object> extends AgGridReactProps<R> {
   enableSelectByClick?: boolean;
   selectedRows?: R[];
   rowDefaultValue?: Partial<R>;
+  deleteWarning?: string;
   onAdd?: () => void;
   onDetail?: (data: R) => void;
   onSave?: (
@@ -74,6 +75,7 @@ export function DataGrid<R extends object>({
   enableSelectByClick = false,
   selectedRows,
   rowDefaultValue,
+  deleteWarning,
   getRowId,
   onAdd: handleAdd,
   onDetail,
@@ -94,7 +96,6 @@ export function DataGrid<R extends object>({
   const {
     rowStatesRef,
     addRow: handleRowAdd,
-    removeRow: handleRowRemove,
     deleteRow: handleRowDelete,
     restoreRow: handleRowRestore,
     hasPendingChanges,
@@ -103,7 +104,7 @@ export function DataGrid<R extends object>({
     resetChanges,
     handleRowCellEditingStarted,
     handleRowCellValueChanged,
-  } = useDataGridRowStates<R>({ gridRef, rowDefaultValue });
+  } = useDataGridRowStates<R>({ gridRef, rowDefaultValue, deleteWarning });
 
   const resolvedColumnDefs = useDataGridColumns<R>({
     rowStatesRef,
@@ -207,7 +208,6 @@ export function DataGrid<R extends object>({
         resetChanges={resetChanges}
         onAdd={handleAdd}
         onAddRow={handleRowAdd}
-        onRemoveRow={handleRowRemove}
         onDeleteRow={handleRowDelete}
         onRestoreRow={handleRowRestore}
         onModeChange={setGridMode}

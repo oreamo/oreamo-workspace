@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -34,16 +33,8 @@ public class CommonCodeSave extends OperationAuthor {
     @Schema(description = "Common Code Description")
     private String commonCodeDescription;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotNull(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
-
-    public boolean isEnabled() {
-        return DataStatus.ofValue(dataStatus).isEnabled();
-    }
 }

@@ -145,17 +145,10 @@ export function PasswordChangeForm({
             />
           </DataForm.Column>
           <DataForm.Column span>
-            <Button
-              type="button"
-              status="cancel"
-              size="large"
-              fullWidth
-              onClick={handleCancelClick}
-            >
+            <Button size="large" fullWidth onClick={handleCancelClick}>
               {translate(TRANSLATION_KEY.common.label.CANCEL)}
             </Button>
             <Button
-              type="button"
               status="submit"
               size="large"
               fullWidth

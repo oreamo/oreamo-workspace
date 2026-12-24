@@ -10,7 +10,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_ENABLED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -29,8 +29,8 @@
         <if test="translationLocale != null and translationLocale != ''">
            AND TRANSLATION_LOCALE = #{translationLocale}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
         <if test="translationKey != null and translationKey != ''">
            AND CONCAT(TRANSLATION_GROUP, '.', TRANSLATION_TYPE, '.', TRANSLATION_CODE) ILIKE CONCAT('%', #{translationKey}, '%')
@@ -46,7 +46,7 @@
              , TRANSLATION_CODE
              , TRANSLATION_LOCALE
              , TRANSLATION_CONTENT
-             , DATA_STATUS
+             , IS_ENABLED
              , CREATED_BY
              , CREATED_AT
              , UPDATED_BY
@@ -66,7 +66,6 @@
           , TRANSLATION_CODE
           , TRANSLATION_LOCALE
           , TRANSLATION_CONTENT
-          , DATA_STATUS
           , CREATED_BY
           , UPDATED_BY
         ) VALUES (
@@ -75,7 +74,6 @@
           , #{translationCode}
           , #{translationLocale}
           , #{translationContent}
-          , #{dataStatus}
           , #{author}
           , #{author}
         )
@@ -84,23 +82,18 @@
     <update id="updateTranslation"
             parameterType="com.oreamo.translation.model.TranslationUpdate">
         UPDATE TB_TRANSLATION
-           SET TRANSLATION_CONTENT = #{translationContent}
-             , DATA_STATUS         = #{dataStatus}
-             , UPDATED_BY          = #{author}
-             , UPDATED_AT          = NOW()
-         WHERE TRANSLATION_GROUP   = #{translationGroup}
-           AND TRANSLATION_TYPE    = #{translationType}
-           AND TRANSLATION_CODE    = #{translationCode}
-           AND TRANSLATION_LOCALE  = #{translationLocale}
-    </update>
-
-    <delete id="deleteTranslation"
-            parameterType="com.oreamo.translation.model.TranslationDelete">
-        DELETE FROM TB_TRANSLATION
-         WHERE TRANSLATION_GROUP  = #{translationGroup}
-           AND TRANSLATION_TYPE   = #{translationType}
-           AND TRANSLATION_CODE   = #{translationCode}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
+        </if>
+        <if test="translationContent != null">
+             , TRANSLATION_CONTENT = #{translationContent}
+        </if>
+         WHERE TRANSLATION_GROUP = #{translationGroup}
+           AND TRANSLATION_TYPE = #{translationType}
+           AND TRANSLATION_CODE = #{translationCode}
            AND TRANSLATION_LOCALE = #{translationLocale}
-    </delete>
+    </update>
 
 </mapper>

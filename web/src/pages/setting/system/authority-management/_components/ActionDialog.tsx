@@ -1,3 +1,4 @@
+import { BooleanInputField } from "@/components/data-form/components/BooleanInputField";
 import { DetailForm } from "@/components/data-form/components/DetailForm";
 import { NumberInputField } from "@/components/data-form/components/NumberInputField";
 import { SelectInputField } from "@/components/data-form/components/SelectInputField";
@@ -9,7 +10,6 @@ import { useTranslate } from "@/hooks/useTranslate";
 import { Action } from "@/models/authority-model";
 import { DetailFormModal } from "@/pages/setting/system/_components/DetailFormModal";
 import { useAction } from "@/resources/authority/useAction";
-import { useActionDelete } from "@/resources/authority/useActionDelete";
 import { useActionSave } from "@/resources/authority/useActionSave";
 import { useActionUpdate } from "@/resources/authority/useActionUpdate";
 
@@ -26,10 +26,7 @@ export function ActionDialog({
   readonly = false,
   onClose,
 }: ActionDialogProps) {
-  const { getCodeOptions: getOptions } = useCodeOptions([
-    "DATA_STATUS",
-    "ACTION_TYPE",
-  ]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["ACTION_TYPE"]);
   const { translate } = useTranslate();
 
   const { data: action, isEnabled: isEditMode } = useAction({
@@ -38,9 +35,6 @@ export function ActionDialog({
 
   const { mutate: saveAction } = useActionSave();
   const { mutate: updateAction } = useActionUpdate({
-    actionCode: actionValue,
-  });
-  const { mutate: deleteAction } = useActionDelete({
     actionCode: actionValue,
   });
 
@@ -52,7 +46,7 @@ export function ActionDialog({
           actionName: data.actionName,
           actionDescription: data.actionDescription,
           sortOrder: data.sortOrder,
-          dataStatus: data.dataStatus,
+          isEnabled: data.isEnabled,
         },
         options,
       );
@@ -66,27 +60,20 @@ export function ActionDialog({
         actionType: data.actionType,
         actionDescription: data.actionDescription,
         sortOrder: data.sortOrder,
-        dataStatus: data.dataStatus,
       },
       options,
     );
   };
 
-  const handleDelete = (options: { onSuccess: () => void }) => {
-    deleteAction({ actionCode: actionValue as string }, options);
-  };
-
   return (
     <DetailFormModal<Action>
       open={open}
-      keyValue={actionValue}
       labelKey={TRANSLATION_KEY.authority.label.ACTION}
       formValue={action}
       isEditMode={isEditMode}
       readonly={readonly}
       getTargetValue={(data) => data.actionCode}
       onSubmit={handleSubmit}
-      onDelete={handleDelete}
       onClose={onClose}
     >
       <DetailForm.Item
@@ -148,18 +135,17 @@ export function ActionDialog({
           }}
         />
       </DetailForm.Item>
-      <DetailForm.Item
-        title={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-        required
-      >
-        <SelectInputField<Action, "dataStatus">
-          name="dataStatus"
-          label={translate(TRANSLATION_KEY.common.label.DATA_STATUS)}
-          required
-          readonly={readonly}
-          options={getOptions("DATA_STATUS")}
-        />
-      </DetailForm.Item>
+      {isEditMode && (
+        <DetailForm.Item
+          title={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+        >
+          <BooleanInputField<Action, "isEnabled">
+            name="isEnabled"
+            label={translate(TRANSLATION_KEY.common.label.IS_ENABLED)}
+            readonly={readonly}
+          />
+        </DetailForm.Item>
+      )}
     </DetailFormModal>
   );
 }

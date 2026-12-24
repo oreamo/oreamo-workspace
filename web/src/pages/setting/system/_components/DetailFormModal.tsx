@@ -16,28 +16,24 @@ interface MutateOptions {
 
 interface DetailFormModalProps<TFieldValues extends FieldValues> {
   open: boolean;
-  keyValue?: string;
   labelKey: string;
   formValue?: TFieldValues;
   isEditMode: boolean;
   readonly?: boolean;
   getTargetValue: (data: TFieldValues) => string;
   onSubmit: (data: TFieldValues, options: MutateOptions) => void;
-  onDelete?: (options: MutateOptions) => void;
   onClose: () => void;
   children: ReactNode;
 }
 
 export function DetailFormModal<TFieldValues extends FieldValues>({
   open,
-  keyValue,
   labelKey,
   formValue,
   isEditMode,
   readonly = false,
   getTargetValue,
   onSubmit,
-  onDelete,
   onClose,
   children,
 }: DetailFormModalProps<TFieldValues>) {
@@ -84,41 +80,12 @@ export function DetailFormModal<TFieldValues extends FieldValues>({
     },
   });
 
-  const handleDelete = () => {
-    if (!onDelete || !keyValue) return;
-
-    confirm({
-      content: translate(TRANSLATION_KEY.common.message.DELETE_CONFIRM, {
-        deleteTarget: labelKey,
-        deleteTargetValue: keyValue,
-      }),
-      onConfirm: () => {
-        onDelete({
-          onSuccess: () => {
-            toast({
-              type: "success",
-              message: translate(
-                TRANSLATION_KEY.common.message.DELETE_SUCCESS,
-                {
-                  deleteTarget: labelKey,
-                  deleteTargetValue: keyValue,
-                },
-              ),
-            });
-            onClose();
-          },
-        });
-      },
-    });
-  };
-
   return (
     <Modal
       open={open}
       title={translate(labelKey)}
       actions={[
         {
-          status: "cancel",
           label: !readonly
             ? translate(TRANSLATION_KEY.common.label.CANCEL)
             : translate(TRANSLATION_KEY.common.label.CLOSE),
@@ -132,15 +99,6 @@ export function DetailFormModal<TFieldValues extends FieldValues>({
                   ? translate(TRANSLATION_KEY.common.label.EDIT)
                   : translate(TRANSLATION_KEY.common.label.SAVE),
                 onClick: handleSubmit,
-              },
-            ]
-          : []),
-        ...(isEditMode && !readonly && onDelete
-          ? [
-              {
-                status: "submit" as const,
-                label: translate(TRANSLATION_KEY.common.label.DELETE),
-                onClick: handleDelete,
               },
             ]
           : []),

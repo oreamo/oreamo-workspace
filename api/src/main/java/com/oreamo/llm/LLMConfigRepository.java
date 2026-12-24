@@ -20,6 +20,4 @@ public interface LLMConfigRepository {
     int insertLLMConfig(LLMConfigSave llmConfigSave);
 
     int updateLLMConfig(LLMConfigUpdate llmConfigUpdate);
-
-    int deleteLLMConfig(LLMConfigSearch llmConfigSearch);
 }

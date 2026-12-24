@@ -14,7 +14,6 @@ import { useAuthorization } from "@/hooks/useAuthorization";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { useKeyConverter } from "@/hooks/useKeyConverter";
 import { useTranslate } from "@/hooks/useTranslate";
-import { DataStatus } from "@/models/common-model";
 import { LLMConfig, LLMConfigSave } from "@/models/llm-model";
 import { useLLMConfigArchive } from "@/resources/llm/useLLMConfigArchive";
 import { useLLMConfigDefaultUpdate } from "@/resources/llm/useLLMConfigDefaultUpdate";
@@ -221,7 +220,7 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
   };
 
   const isRegistered = !!llmConfig;
-  const isArchived = llmConfig?.dataStatus === DataStatus.DISABLED;
+  const isArchived = llmConfig?.isArchived ?? false;
   const isDefault = llmConfig?.isDefault ?? false;
   const readonly = isRegistered && (!hasUpdateAction || isArchived);
   const apiKeyGuideKey = isRegistered
@@ -320,22 +319,21 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
       </DetailForm>
       {!isRegistered ? (
         <Flex justify="end" gap={2}>
-          <Button type="button" status="cancel" onClick={handleCancelClick}>
+          <Button onClick={handleCancelClick}>
             {translate(TRANSLATION_KEY.common.label.CANCEL)}
           </Button>
-          <Button type="button" status="submit" onClick={handleSubmit}>
+          <Button status="submit" onClick={handleSubmit}>
             {translate(TRANSLATION_KEY.common.label.SAVE)}
           </Button>
         </Flex>
       ) : isArchived ? (
         <Flex justify="end" gap={2}>
           {hasDeleteAction && (
-            <Button type="button" status="caution" onClick={handleDeleteClick}>
+            <Button status="caution" onClick={handleDeleteClick}>
               {translate(TRANSLATION_KEY.common.label.DELETE)}
             </Button>
           )}
           <Button
-            type="button"
             status="submit"
             disabled={!hasRestoreAction}
             onClick={handleRestoreClick}
@@ -347,7 +345,6 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
         <Flex justify="between" gap={2}>
           <Flex align="center" gap={2}>
             <Button
-              type="button"
               disabled={!hasConnectionTestAction || isDirty}
               loading={isTesting}
               disabledTooltip={testDisabledTooltip}
@@ -357,7 +354,6 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
             </Button>
             {showDefaultButton && (
               <Button
-                type="button"
                 disabled={!hasSetDefaultAction}
                 onClick={handleDefaultClick}
               >
@@ -374,25 +370,13 @@ export function LLMConfigForm({ llmConfig, onClose }: LLMConfigFormProps) {
           </Flex>
           <Flex gap={2}>
             <Button
-              type="button"
               status="caution"
               disabled={!hasArchiveAction || isDefault}
               onClick={handleArchiveClick}
             >
               {translate(TRANSLATION_KEY.llm.label.LLM_ARCHIVE)}
             </Button>
-            {hasDeleteAction && (
-              <Button
-                type="button"
-                status="caution"
-                disabled={isDefault}
-                onClick={handleDeleteClick}
-              >
-                {translate(TRANSLATION_KEY.common.label.DELETE)}
-              </Button>
-            )}
             <Button
-              type="button"
               status="submit"
               disabled={!hasUpdateAction}
               onClick={handleSubmit}

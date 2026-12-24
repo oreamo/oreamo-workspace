@@ -4,6 +4,5 @@ import { useAction } from "@/resources/_hooks/useAction";
 export function useMenuSave() {
   return useAction<MenuSave, Menu>({
     url: "/menus",
-    method: "post",
   });
 }

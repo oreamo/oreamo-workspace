@@ -37,8 +37,7 @@ export function MenuGrid({
   const [openMenuDialog, setOpenMenuDialog] = useState(false);
   const [editMenuTarget, setEditMenuTarget] = useState<string>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions(["DATA_STATUS", "MENU_TYPE"]);
+  const { getCodeOptions: getOptions } = useCodeOptions(["MENU_TYPE"]);
   const { translate } = useTranslate();
 
   const { data: actionInfos = [] } = useActionInfos();
@@ -74,14 +73,13 @@ export function MenuGrid({
           sortOrder: row.sortOrder,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          dataStatus: row.dataStatus,
         })),
         menuUpdates: editedRows.map((row) => ({
           menuId: row.menuId,
           menuName: row.menuName,
           iconName: row.iconName,
           actionCode: row.actionCode,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         menuDeletes: deletedRows.map((row) => ({
           menuId: row.menuId,
@@ -105,7 +103,6 @@ export function MenuGrid({
     <Card>
       <DataGrid<Menu>
         title={translate(TRANSLATION_KEY.menu.label.MENU)}
-        visibleRowCount={10}
         readonly={!hasWriteActions}
         rowData={rowData}
         columnDefs={[
@@ -209,20 +206,16 @@ export function MenuGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {
@@ -260,6 +253,9 @@ export function MenuGrid({
             },
           },
         ]}
+        deleteWarning={translate(
+          TRANSLATION_KEY.menu.message.MENU_DELETE_WARNING,
+        )}
         onAdd={handleAddMenu}
         onDetail={handleDetailMenu}
         onSave={handleSaveMenus}

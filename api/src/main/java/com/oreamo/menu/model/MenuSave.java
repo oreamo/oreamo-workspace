@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import org.springframework.util.StringUtils;
@@ -53,14 +52,6 @@ public class MenuSave extends OperationAuthor {
 
     @Schema(description = "Action Code")
     private String actionCode;
-
-    @Schema(description = "Data Status")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
-    public boolean isEnabled() {
-        return DataStatus.ofValue(dataStatus).isEnabled();
-    }
 
     public boolean hasParentMenu() {
         return StringUtils.hasText(parentMenuId);

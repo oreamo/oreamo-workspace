@@ -9,13 +9,17 @@ import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class ActionUpdate extends OperationAuthor {
 
     @Schema(description = "Action Code", example = "ACT_ROLE_READ")
@@ -29,12 +33,20 @@ public class ActionUpdate extends OperationAuthor {
     @Schema(description = "Action Description")
     private String actionDescription;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotBlank(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
-
     @Schema(description = "Sort Order")
     @NotNull(message = TranslationKey.Common.Label.SORT_ORDER)
     @Min(value = 1, message = TranslationKey.Common.Label.SORT_ORDER)
     private Integer sortOrder;
+
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
+
+    public static ActionUpdate ofDelete(ActionDelete actionDelete) {
+        return ActionUpdate.builder()
+                .actionCode(actionDelete.getActionCode())
+                .isEnabled(false)
+                .author(actionDelete.getAuthor())
+                .build();
+    }
 }

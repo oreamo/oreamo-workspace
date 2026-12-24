@@ -9,7 +9,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_ENABLED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -29,8 +29,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
          ORDER BY SORT_ORDER
     </select>
@@ -42,7 +42,7 @@
              , COMMON_CODE
              , COMMON_CODE_NAME
              , COMMON_CODE_DESC AS COMMON_CODE_DESCRIPTION
-             , DATA_STATUS
+             , IS_ENABLED
              , SORT_ORDER
              , CREATED_BY
              , CREATED_AT
@@ -56,8 +56,8 @@
         <if test="commonCode != null and commonCode != ''">
            AND COMMON_CODE = #{commonCode}
         </if>
-        <if test="dataStatus != null and dataStatus != ''">
-           AND DATA_STATUS = #{dataStatus}
+        <if test="isEnabled != null">
+           AND IS_ENABLED = #{isEnabled}
         </if>
     </select>
 
@@ -68,7 +68,6 @@
           , COMMON_CODE
           , COMMON_CODE_NAME
           , COMMON_CODE_DESC
-          , DATA_STATUS
           , SORT_ORDER
           , CREATED_BY
           , UPDATED_BY
@@ -77,7 +76,6 @@
           , #{commonCode}
           , #{commonCodeName}
           , #{commonCodeDescription}
-          , #{dataStatus}
           , #{sortOrder}
           , #{author}
           , #{author}
@@ -87,20 +85,19 @@
     <update id="updateCommonCode"
             parameterType="com.oreamo.code.model.CommonCodeUpdate">
         UPDATE TB_COMMON_CODE
-           SET COMMON_CODE_NAME = #{commonCodeName}
+           SET UPDATED_BY = #{author}
+             , UPDATED_AT = NOW()
+        <if test="isEnabled != null">
+             , IS_ENABLED = #{isEnabled}
+        </if>
+        <if test="commonCodeName != null">
+             , COMMON_CODE_NAME = #{commonCodeName}
+        </if>
+        <if test="commonCodeDescription != null">
              , COMMON_CODE_DESC = #{commonCodeDescription}
-             , DATA_STATUS      = #{dataStatus}
-             , UPDATED_BY       = #{author}
-             , UPDATED_AT       = NOW()
-         WHERE GROUP_CODE       = #{groupCode}
-           AND COMMON_CODE      = #{commonCode}
-    </update>
-
-    <delete id="deleteCommonCode"
-            parameterType="com.oreamo.code.model.CommonCodeDelete">
-        DELETE FROM TB_COMMON_CODE
-         WHERE GROUP_CODE  = #{groupCode}
+        </if>
+         WHERE GROUP_CODE = #{groupCode}
            AND COMMON_CODE = #{commonCode}
-    </delete>
+    </update>
 
 </mapper>

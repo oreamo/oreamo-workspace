@@ -5,18 +5,21 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.oreamo.common.constant.TranslationKey;
-import com.oreamo.common.enums.DataStatus;
 import com.oreamo.common.model.OperationAuthor;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
+@AllArgsConstructor
 public class MenuUpdate extends OperationAuthor {
 
     @Schema(description = "Menu ID")
@@ -35,15 +38,15 @@ public class MenuUpdate extends OperationAuthor {
     @Schema(description = "Action Code")
     private String actionCode;
 
-    @Schema(description = "Data Status", example = "ENABLED")
-    @NotNull(message = TranslationKey.Common.Label.DATA_STATUS)
-    private String dataStatus;
+    @Schema(description = "Whether the data is enabled")
+    @NotNull(message = TranslationKey.Common.Label.IS_ENABLED)
+    private Boolean isEnabled;
 
-    public boolean isEnabled() {
-        return DataStatus.ofValue(dataStatus).isEnabled();
-    }
-
-    public boolean hasDataStatusChanged(Menu menu) {
-        return !dataStatus.equals(menu.getDataStatus());
+    public static MenuUpdate ofDelete(MenuDelete menuDelete) {
+        return MenuUpdate.builder()
+                .menuId(menuDelete.getMenuId())
+                .isEnabled(false)
+                .author(menuDelete.getAuthor())
+                .build();
     }
 }

@@ -35,13 +35,11 @@ export function TranslationGrid({
   const [editTranslationTarget, setEditTranslationTarget] =
     useState<Translation>();
 
-  const { getCodeOptions: getOptions, getCodeName: getOptionName } =
-    useCodeOptions([
-      "DATA_STATUS",
-      "TRANSLATION_GROUP",
-      "TRANSLATION_TYPE",
-      "TRANSLATION_LOCALE",
-    ]);
+  const { getCodeOptions: getOptions } = useCodeOptions([
+    "TRANSLATION_GROUP",
+    "TRANSLATION_TYPE",
+    "TRANSLATION_LOCALE",
+  ]);
   const { translate } = useTranslate();
 
   const { hasActions } = useAuthorization();
@@ -69,7 +67,6 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
-          dataStatus: row.dataStatus,
         })),
         translationUpdates: editedRows.map((row) => ({
           translationGroup: row.translationGroup,
@@ -77,7 +74,7 @@ export function TranslationGrid({
           translationCode: row.translationCode,
           translationLocale: row.translationLocale,
           translationContent: row.translationContent,
-          dataStatus: row.dataStatus,
+          isEnabled: row.isEnabled,
         })),
         translationDeletes: deletedRows.map((row) => ({
           translationGroup: row.translationGroup,
@@ -186,20 +183,16 @@ export function TranslationGrid({
             },
           },
           {
-            field: "dataStatus",
-            headerName: translate(TRANSLATION_KEY.common.label.DATA_STATUS),
+            field: "isEnabled",
+            headerName: translate(TRANSLATION_KEY.common.label.IS_ENABLED),
             width: GRID_WIDTH.md,
-            editable: true,
             context: {
               align: "center",
-              required: true,
-              cell: {
-                type: "select",
-                options: getOptions("DATA_STATUS"),
-              },
             },
             valueFormatter: (params) => {
-              return getOptionName("DATA_STATUS", params.value) ?? "";
+              return params.value
+                ? translate(TRANSLATION_KEY.common.label.YES)
+                : translate(TRANSLATION_KEY.common.label.NO);
             },
           },
           {

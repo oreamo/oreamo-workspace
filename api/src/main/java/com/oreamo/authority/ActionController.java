@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.Action;
 import com.oreamo.authority.model.ActionCode;
-import com.oreamo.authority.model.ActionDelete;
 import com.oreamo.authority.model.ActionInfo;
 import com.oreamo.authority.model.ActionOperation;
 import com.oreamo.authority.model.ActionSave;
@@ -72,14 +71,6 @@ public class ActionController {
     public RestResponse<Void> putAction(@Valid @RequestBody ActionUpdate actionUpdate) {
         actionService.updateAction(actionUpdate);
         return RestResponse.ofSuccess(null);
-    }
-
-    @Operation(summary = "Delete Action")
-    @DeleteMapping("/{actionCode}")
-    @Authorize(actions = ActionCode.ACT_ACTION_DELETE)
-    public RestResponse<Boolean> deleteAction(@Valid @RequestBody ActionDelete actionDelete) {
-        actionService.deleteAction(actionDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Actions")

@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import com.github.pagehelper.Page;
 import com.oreamo.authority.model.ActionCode;
 import com.oreamo.code.model.GroupCode;
-import com.oreamo.code.model.GroupCodeDelete;
 import com.oreamo.code.model.GroupCodeOperation;
 import com.oreamo.code.model.GroupCodeSave;
 import com.oreamo.code.model.GroupCodeSearch;
@@ -61,14 +60,6 @@ public class GroupCodeController {
     public RestResponse<GroupCode> putGroupCode(@Valid @RequestBody GroupCodeUpdate groupCodeUpdate) {
         GroupCode updatedGroupCode = groupCodeService.updateGroupCode(groupCodeUpdate);
         return RestResponse.ofSuccess(updatedGroupCode);
-    }
-
-    @Operation(summary = "Delete Group Code")
-    @DeleteMapping("/{groupCode}")
-    @Authorize(actions = ActionCode.ACT_GROUP_CODE_DELETE)
-    public RestResponse<Boolean> deleteGroupCode(@Valid @RequestBody GroupCodeDelete groupCodeDelete) {
-        groupCodeService.deleteGroupCode(groupCodeDelete);
-        return RestResponse.ofSuccess(true);
     }
 
     @Operation(summary = "Operate Group Codes")
