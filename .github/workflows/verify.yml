@@ -1,4 +1,4 @@
-name: Check
+name: verify
 
 on:
   pull_request:
@@ -6,16 +6,14 @@ on:
   push:
     branches: [develop]
 
+permissions:
+  contents: read
+  pull-requests: read
+
+# Every job always runs and skips its steps if the service is not changed.
 jobs:
-  determine-changes:
+  api:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      api: ${{ steps.filter.outputs.api }}
-      web: ${{ steps.filter.outputs.web }}
-      agent: ${{ steps.filter.outputs.agent }}
     steps:
       - uses: actions/checkout@v5
 
@@ -25,91 +23,96 @@ jobs:
           filters: |
             api:
               - "api/**"
-              - ".github/workflows/check.yml"
-            web:
-              - "web/**"
-              - ".github/workflows/check.yml"
-            agent:
-              - "agent/**"
-              - ".github/workflows/check.yml"
-
-  verify-api:
-    needs: determine-changes
-    if: needs.determine-changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
+              - ".github/workflows/verify.yml"
 
       - uses: actions/setup-java@v5
+        if: steps.filter.outputs.api == 'true'
         with:
           distribution: temurin
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.filter.outputs.api == 'true'
 
       - name: Compile
+        if: steps.filter.outputs.api == 'true'
         run: api/gradlew -p api compileJava
 
       - name: Format
+        if: steps.filter.outputs.api == 'true'
         run: make format api
 
-  verify-web:
-    needs: determine-changes
-    if: needs.determine-changes.outputs.web == 'true'
+  web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web:
+              - "web/**"
+              - ".github/workflows/verify.yml"
+
       - uses: pnpm/action-setup@v4
+        if: steps.filter.outputs.web == 'true'
         with:
           version: 12.3.4
 
       - uses: actions/setup-node@v5
+        if: steps.filter.outputs.web == 'true'
         with:
           node-version: 25
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install dependencies
+        if: steps.filter.outputs.web == 'true'
         run: pnpm --dir web install --frozen-lockfile --ignore-scripts
 
       - name: Lint
+        if: steps.filter.outputs.web == 'true'
         run: make lint web
 
       - name: Format
+        if: steps.filter.outputs.web == 'true'
         run: make format web
 
       - name: Type check
+        if: steps.filter.outputs.web == 'true'
         run: pnpm --dir web exec tsc -b
 
-  verify-agent:
-    needs: determine-changes
-    if: needs.determine-changes.outputs.agent == 'true'
+  agent:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            agent:
+              - "agent/**"
+              - ".github/workflows/verify.yml"
+
       - uses: astral-sh/setup-uv@v6
+        if: steps.filter.outputs.agent == 'true'
         with:
           python-version: "3.14"
 
       - name: Install dependencies
+        if: steps.filter.outputs.agent == 'true'
         run: uv sync --frozen --directory agent
 
       - name: Lint
+        if: steps.filter.outputs.agent == 'true'
         run: make lint agent
 
       - name: Format
+        if: steps.filter.outputs.agent == 'true'
         run: make format agent
 
       - name: Type check
+        if: steps.filter.outputs.agent == 'true'
         run: make build agent
-
-  finalize:
-    needs: [verify-api, verify-web, verify-agent]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Verify results
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1

@@ -1,0 +1,62 @@
+name: finalize
+
+on:
+  workflow_run:
+    workflows: [verify, code-review]
+    types: [requested, in_progress, completed]
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+
+jobs:
+  # The required status finalize is left on the pull request directly, since a job cannot wait for other workflows.
+  update-status:
+    if: inputs.sha || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      statuses: write
+    # Update one by one, so that an old result never overwrites the latest one.
+    concurrency:
+      group: finalize-${{ inputs.sha || github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    steps:
+      - name: Update status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha || github.event.workflow_run.head_sha }}
+        run: |
+          requested_context="code-review / requested-review"
+
+          leave_status() {
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+              -f context="$1" \
+              -f state="$2" \
+              -f description="$3" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          }
+
+          workflow_state() {
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow "$1" --commit "$SHA" --event pull_request --limit 1 \
+              --json status,conclusion \
+              --jq '.[0] | if .status != "completed" then "pending" elif .conclusion == "success" then "success" else "failure" end'
+          }
+
+          verify="$(workflow_state verify.yml)"
+          generation="$(workflow_state code-review.yml)"
+          requested="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status?per_page=100" \
+            --jq "[.statuses[] | select(.context == \"$requested_context\") | .state][0] // \"\"")"
+
+          # Pass the requested review until it is requested.
+          if [ -z "$requested" ]; then
+            leave_status "$requested_context" success "No review requested"
+            requested=success
+          fi
+
+          case " $verify $generation $requested " in
+            *" failure "* | *" error "*) leave_status finalize failure "Some checks failed" ;;
+            *" pending "*) leave_status finalize pending "Checks in progress" ;;
+            *) leave_status finalize success "All checks passed" ;;
+          esac
